@@ -1,0 +1,253 @@
+import { makeIndicator, makeThread, seed, timestamp, uid } from './model'
+import type { AppState, CaseFile, Event, Indicator, Message, Mode, Role, Thread } from './model'
+
+const storageKey = 'tn-honeypot-poc-v1'
+
+export function loadState() {
+  try {
+    const saved = localStorage.getItem(storageKey)
+    return saved ? JSON.parse(saved) as AppState : seed()
+  } catch {
+    return seed()
+  }
+}
+
+export function saveState(state: AppState) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state))
+  } catch {
+    // The current session can continue if browser storage is unavailable.
+  }
+}
+
+type Control = 'Pause' | 'Resume' | 'Take over' | 'Hand back' | 'Stop & close' | 'Escalate'
+
+export type Action =
+  | { type: 'create'; caseFile: CaseFile; role: Role }
+  | { type: 'rescope'; caseId: string; objective: string; role: Role }
+  | { type: 'approval'; caseId: string; decision: CaseFile['approval']; role: Role; reason?: string; mode?: Mode }
+  | { type: 'control'; threadId: string; control: Control; role: Role; reason?: string }
+  | { type: 'global'; role: Role }
+  | { type: 'mode'; threadId: string; mode: Mode; role: Role }
+  | { type: 'simulate'; threadId: string; variant?: 'surprise' | 'blocked'; role: Role }
+  | { type: 'send'; threadId: string; role: Role; message?: string; automatic?: boolean }
+  | { type: 'draft'; threadId: string; text?: string; role: Role }
+  | { type: 'annotate'; threadId: string; text: string; role: Role }
+  | { type: 'indicator'; threadId: string; indicatorId: string; review: Indicator['review']; note?: string; role: Role }
+  | { type: 'association'; associationId: string; decision: AppState['associations'][number]['decision']; role: Role }
+  | { type: 'fraud'; threadId: string; review: Indicator['review']; role: Role }
+  | { type: 'export'; file: AppState['exports'][number]; role: Role }
+  | { type: 'reset' }
+
+export const canOperate = (role: Role) => role === 'Investigator' || role === 'Supervisor'
+export const canReview = (role: Role) => role !== 'Admin / Auditor'
+
+function log(state: AppState, kind: Event['kind'], actor: string, label: string, detail: string, caseId?: string, threadId?: string): AppState {
+  return { ...state, events: [{ id: uid(), at: timestamp(), actor, label, detail, caseId, threadId, kind }, ...state.events] }
+}
+
+function replaceThread(state: AppState, thread: Thread) {
+  return { ...state, threads: state.threads.map(item => item.id === thread.id ? thread : item) }
+}
+
+function addMessage(thread: Thread, author: Message['author'], body: string): Message {
+  return {
+    id: `${thread.id}-MSG-${thread.messages.length + 1}`, threadId: thread.id, author, body, at: timestamp(),
+    delivery: author === 'Counterpart' ? 'Received' : 'Delivered',
+  }
+}
+
+const fixtures = [
+  {
+    body: 'The fictional listing shows Demo Trading Desk, @demo_trading, demo@example.test and +91 90000 11111. The payment ID displayed is tradepro88@ybl.',
+    indicators: [['Name', 'Demo Trading Desk'], ['Username', '@demo_trading'], ['Email', 'demo@example.test'], ['Phone', '+91 90000 11111'], ['UPI ID', 'tradepro88@ybl']],
+    draft: 'Is there a public listing associated with those details?',
+  },
+  {
+    body: 'A cousin listed a different payment reference: T-DEMO-WALLET-000000000000000001. The listing also points to example-shop.test.',
+    indicators: [['Wallet', 'T-DEMO-WALLET-000000000000000001'], ['Website', 'example-shop.test'], ['Associate', 'A cousin']],
+    draft: 'Which network does that wallet reference use?',
+  },
+  {
+    body: 'The demo record lists network TRC20, bank reference DEMO-BANK-0001, and a claimed office in Mumbai.',
+    indicators: [['Bank account', 'DEMO-BANK-0001'], ['Location', 'Mumbai'], ['Network', 'TRC20']],
+    draft: 'Which details on the listing are publicly documented?',
+  },
+  {
+    body: 'The example listing calls the scheme Demo Growth Plan. It includes profile example.test/demo and a reference to an Instagram account.',
+    indicators: [['Scheme', 'Demo Growth Plan'], ['Profile URL', 'example.test/demo'], ['Platform account', 'Instagram account']],
+    draft: 'Is there any supporting documentation for the listing?',
+  },
+]
+
+function findAssociations(state: AppState, thread: Thread, indicators: Indicator[]) {
+  const additions: AppState['associations'] = []
+  for (const indicator of indicators) {
+    if (!['Phone', 'UPI ID', 'Wallet'].includes(indicator.type)) continue
+    for (const other of state.threads) {
+      if (other.id === thread.id || other.platform === thread.platform) continue
+      const match = other.indicators.find(item => item.type === indicator.type && item.value === indicator.value)
+      if (!match) continue
+      const existing = [...state.associations, ...additions].some(item => item.threadIds.includes(thread.id) && item.threadIds.includes(other.id) && item.value === indicator.value)
+      if (existing) continue
+      additions.push({
+        id: uid(), caseId: thread.caseId, threadIds: [thread.id, other.id], label: `Shared ${indicator.type.toLowerCase()}`,
+        value: indicator.value, tier: 'Exact', sources: [...indicator.sources, ...match.sources], decision: 'Pending',
+      })
+    }
+  }
+  return additions
+}
+
+export function reducer(state: AppState, action: Action): AppState {
+  if (action.type === 'reset') return seed()
+
+  if (action.type === 'create' && canOperate(action.role)) {
+    const caseFile = action.caseFile
+    if (!caseFile.ref.trim() || !caseFile.objective.trim() || !caseFile.leads.length ||
+        caseFile.leads.some(lead => !lead.counterpart.trim() || !lead.account.trim()) ||
+        state.cases.some(item => item.ref.toLowerCase() === caseFile.ref.toLowerCase())) return state
+    return log({
+      ...state, cases: [...state.cases, caseFile], threads: [...state.threads, ...caseFile.leads.map(lead => makeThread(lead, caseFile.id))],
+    }, 'Approval', action.role, 'Engagement approval requested', caseFile.ref, caseFile.id)
+  }
+
+  if (action.type === 'rescope' && canOperate(action.role)) {
+    const caseFile = state.cases.find(item => item.id === action.caseId)
+    if (!caseFile || !action.objective.trim() || action.objective.trim() === caseFile.objective) return state
+    return log({
+      ...state,
+      cases: state.cases.map(item => item.id === caseFile.id ? { ...item, objective: action.objective.trim(), approval: 'Awaiting approval', approvedAt: undefined } : item),
+      threads: state.threads.map(item => item.caseId === caseFile.id && ['Active', 'Manual', 'Paused', 'Awaiting approval'].includes(item.status)
+        ? { ...item, status: 'Awaiting approval', draft: undefined, sendAt: undefined } : item),
+    }, 'Approval', action.role, 'Scope change requested', action.objective, caseFile.id)
+  }
+
+  if (action.type === 'approval' && canOperate(action.role)) {
+    const caseFile = state.cases.find(item => item.id === action.caseId)
+    if (caseFile?.approval !== 'Awaiting approval' || (action.decision === 'Rejected' && !action.reason?.trim())) return state
+    return log({
+      ...state,
+      cases: state.cases.map(item => item.id === caseFile.id ? { ...item, approval: action.decision, approvedAt: action.decision === 'Approved' ? timestamp() : undefined } : item),
+      threads: state.threads.map(item => item.caseId === caseFile.id && item.status === 'Awaiting approval' && action.decision === 'Approved'
+        ? { ...item, status: state.paused ? 'Paused' : 'Active', mode: action.mode ?? item.mode } : item),
+    }, 'Approval', action.role, `Engagement scope ${action.decision.toLowerCase()}`, action.reason ?? caseFile.objective, caseFile.id)
+  }
+
+  if (action.type === 'global' && canOperate(action.role)) {
+    if (state.paused) return log({ ...state, paused: false }, 'Control', action.role, 'Global AI pause cleared', 'Conversation pauses remain in place.')
+    const pausedThreads = state.threads.filter(thread => thread.status === 'Active')
+    const next: AppState = {
+      ...state,
+      paused: true,
+      threads: state.threads.map(thread => thread.status === 'Active' ? { ...thread, status: 'Paused', sendAt: undefined } : thread),
+    }
+    const audited = pausedThreads.reduce((result, thread) => log(result, 'Control', action.role, 'Conversation paused', 'Global AI pause activated', thread.caseId, thread.id), next)
+    return log(audited, 'Control', action.role, 'All AI paused', `${pausedThreads.length} active conversations paused`)
+  }
+
+  if (action.type === 'association' && canReview(action.role)) {
+    const item = state.associations.find(match => match.id === action.associationId)
+    if (!item || item.decision === action.decision) return state
+    return log({ ...state, associations: state.associations.map(match => match.id === item.id ? { ...match, decision: action.decision } : match) },
+      'Evidence', action.role, `Association ${action.decision.toLowerCase()}`, item.value, item.caseId)
+  }
+
+  if (action.type === 'export') {
+    return log({ ...state, exports: [action.file, ...state.exports] }, 'Evidence', action.role, 'Evidence export created', action.file.name, action.file.caseId)
+  }
+
+  if (!('threadId' in action)) return state
+  const thread = state.threads.find(item => item.id === action.threadId)
+  if (!thread) return state
+  const caseFile = state.cases.find(item => item.id === thread.caseId)!
+  const approved = caseFile.approval === 'Approved'
+  const record = (next: Thread, kind: Event['kind'], label: string, detail: string, actor: string = action.role) =>
+    log(replaceThread(state, next), kind, actor, label, detail, thread.caseId, thread.id)
+
+  if (action.type === 'indicator' && canReview(action.role)) {
+    const indicator = thread.indicators.find(item => item.id === action.indicatorId)
+    if (!indicator) return state
+    return record({
+      ...thread,
+      indicators: thread.indicators.map(item => item.id === indicator.id ? { ...item, review: action.review, note: action.note ?? item.note } : item),
+    }, 'Evidence', `Indicator ${action.review.toLowerCase()}`, indicator.value)
+  }
+
+  if (action.type === 'annotate' && canReview(action.role) && action.text.trim()) {
+    return record({ ...thread, annotations: [...thread.annotations, action.text.trim()] }, 'Evidence', 'Annotation added', thread.counterpart)
+  }
+
+  if (action.type === 'fraud' && canReview(action.role)) {
+    return log({ ...state, fraudReviews: { ...state.fraudReviews, [thread.id]: action.review } },
+      'Evidence', action.role, `Fraud assessment ${action.review.toLowerCase()}`, caseFile.category, thread.caseId, thread.id)
+  }
+
+  if (action.type === 'control' && canOperate(action.role) && approved) {
+    const control = action.control
+    const status = thread.status
+    const available = status === 'Active' || status === 'Paused' || status === 'Manual'
+    if (!available) return state
+    if (control === 'Escalate') {
+      return record({ ...thread, flags: [...thread.flags, 'Investigator requested supervisor review.'] }, 'Alert', 'Supervisor review requested', thread.counterpart)
+    }
+    if (control === 'Pause' && status === 'Active') return record({ ...thread, status: 'Paused', sendAt: undefined }, 'Control', 'Conversation paused', thread.counterpart)
+    if (control === 'Resume' && status === 'Paused' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', 'Conversation resumed', thread.counterpart)
+    if (control === 'Take over' && status !== 'Manual') return record({ ...thread, status: 'Manual', sendAt: undefined }, 'Control', 'Investigator took over', thread.counterpart)
+    if (control === 'Hand back' && status === 'Manual' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', 'Control returned to AI', thread.counterpart)
+    if (control === 'Stop & close' && action.reason?.trim()) return record({ ...thread, status: 'Completed', draft: undefined, sendAt: undefined }, 'Control', 'Conversation closed', action.reason)
+    return state
+  }
+
+  if (action.type === 'mode' && canOperate(action.role) && approved && thread.mode !== action.mode) {
+    return record({ ...thread, mode: action.mode, sendAt: undefined }, 'Control', 'Autonomy mode changed', action.mode)
+  }
+
+  if (action.type === 'draft' && canOperate(action.role) && thread.status === 'Active' && !state.paused && approved) {
+    return record({ ...thread, draft: action.text, sendAt: undefined }, 'Control', action.text ? 'Draft edited' : 'Draft cancelled', thread.counterpart)
+  }
+
+  const withinLimits = thread.messages.length < caseFile.maxMessages &&
+    (!caseFile.approvedAt || caseFile.id === 'demo-case' || Date.now() - new Date(caseFile.approvedAt).getTime() < caseFile.maxHours * 3_600_000)
+  const active = thread.status === 'Active' && !state.paused && approved && withinLimits
+  if (action.type === 'simulate' && canOperate(action.role) && active) {
+    if (action.variant === 'blocked') {
+      return record({ ...thread, flags: [...thread.flags, 'Blocked action · Credential or OTP request prevented by policy P-03.'] },
+        'Alert', 'Simulated OTP request blocked', 'The policy stopped the draft before it could be sent.', 'Policy engine')
+    }
+    const index = action.variant === 'surprise' ? 1 : thread.step
+    const fixture = fixtures[index]
+    if (!fixture || (action.variant === 'surprise' && thread.indicators.some(item => item.type === 'Wallet'))) return state
+    const inbound = addMessage(thread, 'Counterpart', fixture.body)
+    const indicators = fixture.indicators.map(([type, value]) =>
+      makeIndicator(inbound, type, value, ['Name', 'Location', 'Associate'].includes(type) ? 'Unverified claim' : 'Observed identifier'))
+    const next: Thread = {
+      ...thread, step: Math.max(thread.step, index + 1), messages: [...thread.messages, inbound],
+      indicators: [...thread.indicators, ...indicators], draft: fixture.draft, sendAt: undefined,
+    }
+    const canReply = next.messages.length < caseFile.maxMessages
+    if (next.mode === 'Autonomous' && canReply) {
+      next.messages.push(addMessage(next, 'AI agent', fixture.draft))
+      next.draft = undefined
+    }
+    if (next.mode === 'Supervised' && canReply) next.sendAt = Date.now() + 10_000
+    const matches = findAssociations(state, thread, indicators)
+    const received = record(next, 'Agent', 'Simulated message received', thread.counterpart, 'Conversation agent')
+    const extracted = log(received, 'Agent', 'Indicators extracted', indicators.map(item => item.type).join(', '), thread.caseId, thread.id)
+    const replied = log(extracted, 'Agent', next.draft ? 'AI reply drafted' : 'Simulated AI reply sent', fixture.draft, thread.caseId, thread.id)
+    return matches.length
+      ? log({ ...replied, associations: [...replied.associations, ...matches] }, 'Agent', 'Cross-platform association suggested', matches.map(item => item.value).join(', '), thread.caseId, thread.id)
+      : replied
+  }
+
+  if (action.type === 'send' && canOperate(action.role) && withinLimits && approved && (active || thread.status === 'Manual')) {
+    if (action.automatic && (!active || !thread.sendAt || thread.sendAt > Date.now())) return state
+    const body = (action.message ?? thread.draft)?.trim()
+    if (!body || (thread.contact === 'Inbound only' && !thread.messages.some(item => item.author === 'Counterpart'))) return state
+    const author = thread.status === 'Manual' ? 'Investigator' : 'AI agent'
+    return record({
+      ...thread, messages: [...thread.messages, addMessage(thread, author, body)], draft: undefined, sendAt: undefined,
+    }, 'Agent', 'Simulated reply recorded', thread.counterpart, action.automatic ? 'Conversation agent' : action.role)
+  }
+  return state
+}

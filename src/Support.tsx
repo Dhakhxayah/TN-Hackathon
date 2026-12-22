@@ -1,0 +1,102 @@
+import { useState } from 'react'
+import { AlertTriangle, ArrowRight, Bot, Check, ChevronRight, CircleHelp, FlaskConical, Pause, Play, RotateCcw, ShieldCheck } from 'lucide-react'
+import { platforms } from './model'
+import type { Platform } from './model'
+import { canOperate } from './store'
+import { Badge, ButtonLink, Empty, EventList, Modal, PageHead, Panel, PlatformIcon, useWorkspace } from './ui'
+
+const platformKeys = Object.keys(platforms) as Platform[]
+const functions = ['Account connection & authentication', 'Receive messages', 'Send permitted messages', 'Retrieve history', 'Monitor delivery and connection', 'Handle attachments', 'Report restrictions and errors']
+
+export function Integrations({ id }: { id?: string }) {
+  const { go, notify } = useWorkspace()
+  const [connect, setConnect] = useState(false)
+  const platform = platformKeys.find(item => item === id)
+  if (platform) {
+    const item = platforms[platform]
+    return <><PageHead title={platform} description={item.note} parent={{ title: 'Integrations', click: () => go('integrations') }} actions={<><Badge dot>{item.state}</Badge><Badge>SIMULATED</Badge></>} />
+      <div className="dashboard-row"><Panel title="Connector account"><div className="panel-body stack"><PlatformIcon platform={platform} /><p>{item.accounts} simulated {item.accounts === 1 ? 'account' : 'accounts'}</p><p className="dim">Live demonstration status: No</p><button className="btn primary" onClick={() => setConnect(true)}>Connect account</button>{platform === 'E-commerce' && <div className="action-group"><ButtonLink onClick={() => go('web/C4')}>ShopNest session</ButtonLink><ButtonLink onClick={() => go('web/C5')}>MegaDeal session</ButtonLink></div>}</div></Panel>
+      <Panel title="Standard functions"><div className="panel-body stack">{functions.map((name, index) => <div className="finding" key={name}><span>{name}</span><Badge>{index === 6 || item.state === 'Connected' ? 'Simulated' : item.accounts ? 'Limited' : 'Unavailable'}</Badge></div>)}</div></Panel></div>
+      {connect && <Modal title={`Simulate connection to ${platform}`} close={() => setConnect(false)}><div className="stack"><p>{item.note}</p><Badge>SIMULATED</Badge><button className="btn primary" onClick={() => { setConnect(false); notify(`${platform}: simulated result · ${item.state}`) }}>Run mock connection</button></div></Modal>}
+    </>
+  }
+  return <><PageHead title="Integrations" description="Review simulated connectors and their documented permission limits." actions={<button className="btn" onClick={() => go('capabilities')}>Capability matrix<ChevronRight size={16} /></button>} />
+    <div className="integration-grid">{platformKeys.map(name => <Panel key={name}><div className="panel-body stack"><div className="integration-card-top"><PlatformIcon platform={name} /><Badge>SIMULATED</Badge></div><h2>{name}</h2><Badge dot>{platforms[name].state}</Badge><p className="dim">{platforms[name].note}</p><ButtonLink onClick={() => go(`integrations/${encodeURIComponent(name)}`)}>Connector details</ButtonLink></div></Panel>)}</div>
+  </>
+}
+
+export function Capabilities() {
+  const { go } = useWorkspace()
+  const [readiness, setReadiness] = useState(false)
+  const submissions = [['Working app and source', 'POC'], ['Install instructions', 'POC'], ['Connector documentation', 'POC'], ['API and permission list', 'Pending access'], ['Evidence of live integrations', 'Pending access'], ['Demo accounts', 'SIMULATED'], ['Sample records', 'POC'], ['Example report', 'POC'], ['Known limitations', 'Documented']]
+  return <><PageHead title="Capability matrix" description="Track connector status, live demonstrations and submission readiness." actions={<ButtonLink onClick={() => go('integrations')}>Integrations</ButtonLink>} />
+    <Panel><div className="tabs"><button className={!readiness ? 'selected' : ''} onClick={() => setReadiness(false)}>Capabilities</button><button className={readiness ? 'selected' : ''} onClick={() => setReadiness(true)}>Submission readiness</button></div>
+      <div className="table-wrap">{readiness ? <table><thead><tr><th>Submission requirement</th><th>Status</th></tr></thead><tbody>{submissions.map(([label, status]) => <tr key={label}><td>{label}</td><td><Badge>{status}</Badge></td></tr>)}</tbody></table> : <table><thead><tr><th>Platform</th><th>Mode</th><th>Status</th><th>Live-demonstrated</th><th>Limit or outstanding access</th></tr></thead><tbody>{platformKeys.map(name => <tr key={name}><td><button className="text-btn" onClick={() => go(`integrations/${encodeURIComponent(name)}`)}>{name}</button></td><td><Badge>SIMULATED</Badge></td><td><Badge>{platforms[name].state}</Badge></td><td>No</td><td>{platforms[name].note}</td></tr>)}</tbody></table>}</div>
+    </Panel>
+  </>
+}
+
+export function Audit({ agents = false }: { agents?: boolean }) {
+  const { state } = useWorkspace()
+  const [filter, setFilter] = useState('')
+  const events = state.events.filter(event => (!agents || event.kind === 'Agent' || event.actor === 'Policy engine') && (!filter || `${event.label} ${event.detail} ${event.actor} ${event.kind}`.toLowerCase().includes(filter.toLowerCase())))
+  return <><PageHead title={agents ? 'Agent activity' : 'Audit log'} description={agents ? 'Follow simulated agent activity and policy decisions.' : 'Review timestamped actions, approvals and evidence decisions.'} />
+    {agents && <div className="integration-grid">{['Conversation agent', 'Extraction agent', 'Correlation agent', 'Reporting agent'].map(name => <Panel key={name}><div className="panel-body stack"><span className="feature-icon violet"><Bot size={18} /></span><strong>{name}</strong><Badge>SIMULATED</Badge></div></Panel>)}</div>}
+    <Panel title={agents ? 'Agent events' : 'Activity history'}><div className="filters"><input aria-label="Search audit events" placeholder="Search events…" value={filter} onChange={event => setFilter(event.target.value)} /></div><EventList events={events} /></Panel>
+  </>
+}
+
+export function Policy() {
+  const { state, dispatch, role, go } = useWorkspace()
+  const demo = state.threads.find(item => item.id === 'C1')
+  return <><PageHead title="Policy & guardrails" description="Inspect locked engagement boundaries and simulated policy blocks." />
+    <Panel title="Locked rules"><div className="panel-body stack">{['Approval is required before engagement.', 'New scope requires fresh authorization.', 'Credential and OTP requests are blocked.', 'Payment execution is blocked.', 'Browser sessions stop at CAPTCHA or an authentication barrier.', 'All demo contacts and message delivery are simulated.'].map(rule => <div className="finding" key={rule}><span className="inline-meta"><ShieldCheck size={16} />{rule}</span><Badge>Locked</Badge></div>)}
+      <button className="btn" disabled={!canOperate(role) || state.paused || demo?.status !== 'Active'} onClick={() => dispatch({ type: 'simulate', variant: 'blocked', threadId: 'C1', role })}>Run blocked OTP example</button>
+      <ButtonLink onClick={() => go('conversation/C1')}>Open demo conversation</ButtonLink>
+    </div></Panel><Panel title="Blocked-action log"><EventList events={state.events.filter(event => event.actor === 'Policy engine')} /></Panel>
+  </>
+}
+
+export function WebSession({ id }: { id: string }) {
+  const { state, go } = useWorkspace()
+  const [step, setStep] = useState(0)
+  const thread = state.threads.find(item => item.id === id && item.platform === 'E-commerce')
+  if (!thread) return <Empty title="Web session unavailable" />
+  const blocked = id === 'C5'
+  const timeline = blocked ? ['Opened fictional storefront snapshot', 'Located simulated enquiry form', 'CAPTCHA appeared. Session stopped and reported.'] : ['Opened fictional storefront snapshot', 'Layout changed. Reidentified the contact panel.', 'Recorded simulated seller contact details.']
+  return <><PageHead title="Web agent session" description={thread.counterpart} parent={{ title: 'Integrations', click: () => go('integrations/E-commerce') }} actions={<Badge>SIMULATED</Badge>} />
+    <div className="dashboard-row"><Panel title="Session timeline"><div className="panel-body stack">{timeline.slice(0, step + 1).map((item, index) => <div className={`notice ${blocked && index === 2 ? 'warning' : ''}`} key={item}>{blocked && index === 2 ? <AlertTriangle size={17} /> : <Check size={17} />}{item}</div>)}<div className="action-group"><button className="btn primary" disabled={step === timeline.length - 1} onClick={() => setStep(step + 1)}><Play size={16} />Advance simulation</button><button className="btn" onClick={() => setStep(0)}><RotateCcw size={16} />Restart</button></div></div></Panel>
+      <Panel title="Simulated snapshot"><div className="panel-body"><div className="browser-demo"><div className="browser-bar"><i /><i /><i /><code>{thread.counterpart}</code></div><div className="browser-page"><strong>{blocked ? 'MegaDeal Bazaar' : 'ShopNest'}</strong>{blocked && step === 2 ? <div className="notice warning"><AlertTriangle size={17} />CAPTCHA · Agent stopped</div> : <div className={`browser-skeleton step-${step}`}><i /><i /><i /></div>}</div></div></div></Panel></div>
+  </>
+}
+
+export function Security() {
+  const [redact, setRedact] = useState(true)
+  const [routing, setRouting] = useState('Local AI')
+  return <><PageHead title="Security & privacy" description="Inspect simulated role access and data handling settings." />
+    <div className="dashboard-row"><Panel title="AI routing preview" action={<Badge>SIMULATED</Badge>}><div className="panel-body stack"><label className="field"><span>Model routing</span><select value={routing} onChange={event => setRouting(event.target.value)}><option>Local AI</option><option>External AI</option><option>Disabled</option></select></label><label className="toggle-label"><input type="checkbox" checked={redact} onChange={event => setRedact(event.target.checked)} />Redact sensitive identifiers</label><div className="draft-box">{redact ? '[NAME] · [PHONE] · [PAYMENT_ID]' : 'Demo Seller · +91 90000 11111 · tradepro88@ybl'}</div></div></Panel>
+    <Panel title="Role access">{[['Investigator', 'Case and conversation controls'], ['Supervisor', 'Scope approvals and interventions'], ['Analyst', 'Evidence and association review'], ['Admin / Auditor', 'Audit and connector visibility']].map(([role, access]) => <div className="finding role-row" key={role}><strong>{role}</strong><span>{access}</span></div>)}</Panel></div>
+  </>
+}
+
+const walkthrough = [
+  ['Review connector status', 'Inspect simulated connector status and permission limits.', 'integrations'],
+  ['Review or approve a case', 'Open the seeded case or approve a fresh engagement.', 'cases'],
+  ['Simulate an unexpected disclosure', 'Inject a new wallet into the Telegram conversation and observe the updated planner.', 'conversation/C1'],
+  ['Trace an extracted identifier', 'Open the original message from the Indicators screen.', 'indicators'],
+  ['Review an account association', 'Compare supporting messages and record an investigator decision.', 'graph'],
+  ['Verify and export evidence', 'Verify the original record chain or download the linked report.', 'evidence'],
+] as const
+
+export function TestLab() {
+  const { state, dispatch, role, go, setCase, notify } = useWorkspace()
+  const [step, setStep] = useState(0)
+  const [reset, setReset] = useState(false)
+  const [title, details, path] = walkthrough[step]
+  return <><PageHead title="Test lab" description="Rehearse the investigation with fictional data and scripted agent behaviour." actions={<button className="btn danger" disabled={!canOperate(role)} onClick={() => setReset(true)}><RotateCcw size={16} />Reset demo</button>} />
+    <div className="report-layout"><Panel title="Guided walkthrough"><div className="step-list">{walkthrough.map(([name], index) => <button key={name} className={index === step ? 'current' : ''} onClick={() => setStep(index)}><span>{index + 1}</span>{name}</button>)}</div></Panel>
+      <Panel title={title} action={<Badge>SIMULATED</Badge>}><div className="panel-body stack"><span className="feature-icon violet"><FlaskConical size={19} /></span><p>{details}</p><div className="action-group"><button className="btn primary" onClick={() => { setCase('demo-case'); go(path) }}>Open step<ArrowRight size={16} /></button><button className="btn" disabled={step === walkthrough.length - 1} onClick={() => setStep(step + 1)}>Next step</button></div>
+      <div className="draft-box"><strong><CircleHelp size={16} />Demo controls</strong><p>{state.paused ? 'The global AI pause is active.' : 'The simulation is available.'}</p><button className="btn" disabled={!canOperate(role) || state.paused || state.threads.find(thread => thread.id === 'C1')?.status !== 'Active'} onClick={() => dispatch({ type: 'control', threadId: 'C1', control: 'Pause', role })}><Pause size={15} />Pause Telegram scenario</button></div></div></Panel></div>
+    {reset && <Modal title="Reset fictional demo data" close={() => setReset(false)}><div className="stack"><p>Reset removes local cases, review decisions and export history, and restores the seeded scenario.</p><div className="action-group"><button className="btn" onClick={() => setReset(false)}>Cancel</button><button className="btn danger" onClick={() => { dispatch({ type: 'reset' }); setCase('demo-case'); setStep(0); setReset(false); notify('Demo reset') }}>Reset demo</button></div></div></Modal>}
+  </>
+}
