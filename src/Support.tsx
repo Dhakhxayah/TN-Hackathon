@@ -28,11 +28,26 @@ export function Integrations({ id }: { id?: string }) {
 export function Capabilities() {
   const { go } = useWorkspace()
   const [readiness, setReadiness] = useState(false)
-  const submissions = [['Working app and source', 'POC'], ['Install instructions', 'POC'], ['Connector documentation', 'POC'], ['API and permission list', 'Pending access'], ['Evidence of live integrations', 'Pending access'], ['Demo accounts', 'SIMULATED'], ['Sample records', 'POC'], ['Example report', 'POC'], ['Known limitations', 'Documented']]
+  const submissions = [
+    { name: 'Working app and source', status: 'Ready', owner: 'Frontend', route: 'dashboard' },
+    { name: 'Install instructions', status: 'Ready', owner: 'Frontend', file: 'run-instructions.md' },
+    { name: 'Connector documentation', status: 'Ready', owner: 'Integrations', file: 'connector-notes.md' },
+    { name: 'API and permission list', status: 'Documented', owner: 'Integrations', file: 'connector-notes.md' },
+    { name: 'Evidence of live integrations', status: 'Later milestone', owner: 'Integrations', route: 'integrations' },
+    { name: 'Demo accounts', status: 'SIMULATED', owner: 'Integrations', file: 'connector-notes.md' },
+    { name: 'Sample records', status: 'Ready', owner: 'Evidence', file: 'sample-evidence.json' },
+    { name: 'Example report', status: 'Ready', owner: 'Evidence', file: 'sample-report.pdf' },
+    { name: 'Known limitations', status: 'Documented', owner: 'Frontend', file: 'known-limitations.md' },
+  ]
   return <><PageHead title="Capability matrix" description="Track connector status, live demonstrations and submission readiness." actions={<ButtonLink onClick={() => go('integrations')}>Integrations</ButtonLink>} />
     <Panel><div className="tabs"><button className={!readiness ? 'selected' : ''} onClick={() => setReadiness(false)}>Capabilities</button><button className={readiness ? 'selected' : ''} onClick={() => setReadiness(true)}>Submission readiness</button></div>
-      <div className="table-wrap">{readiness ? <table><thead><tr><th>Submission requirement</th><th>Status</th></tr></thead><tbody>{submissions.map(([label, status]) => <tr key={label}><td>{label}</td><td><Badge>{status}</Badge></td></tr>)}</tbody></table> : <table><thead><tr><th>Platform</th><th>Mode</th><th>Status</th><th>Live-demonstrated</th><th>Limit or outstanding access</th></tr></thead><tbody>{platformKeys.map(name => <tr key={name}><td><button className="text-btn" onClick={() => go(`integrations/${encodeURIComponent(name)}`)}>{name}</button></td><td><Badge>SIMULATED</Badge></td><td><Badge>{platforms[name].state}</Badge></td><td>No</td><td>{platforms[name].note}</td></tr>)}</tbody></table>}</div>
+      <div className="table-wrap">{readiness ? <table><thead><tr><th>Submission requirement</th><th>Status</th><th>Owner</th><th>Artifact</th></tr></thead><tbody>{submissions.map(item => <tr key={item.name}><td>{item.name}</td><td><Badge>{item.status}</Badge></td><td>{item.owner}</td><td>{item.file ? <a className="text-btn" href={`${import.meta.env.BASE_URL}submission/${item.file}`}>Open artifact</a> : <button className="text-btn" onClick={() => go(item.route!)}>Open screen</button>}</td></tr>)}</tbody></table> : <table><thead><tr><th>Platform</th><th>Mode</th><th>Status</th><th>Live-demonstrated</th><th>Limit or outstanding access</th></tr></thead><tbody>{platformKeys.map(name => <tr key={name}><td><button className="text-btn" onClick={() => go(`integrations/${encodeURIComponent(name)}`)}>{name}</button></td><td><Badge>SIMULATED</Badge></td><td><Badge>{platforms[name].state}</Badge></td><td>No</td><td>{platforms[name].note}</td></tr>)}</tbody></table>}</div>
     </Panel>
+    {readiness && <Panel title="Demo materials"><div className="case-links">
+      <a className="btn" href={`${import.meta.env.BASE_URL}submission/abstract.md`}>Abstract and screenshots</a>
+      <a className="btn" href={`${import.meta.env.BASE_URL}submission/sample-evidence.manifest.json`}>Evidence manifest</a>
+      <a className="btn" href={`${import.meta.env.BASE_URL}submission/demo-backup.webm`}>Backup recording</a>
+    </div></Panel>}
   </>
 }
 

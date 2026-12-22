@@ -24,4 +24,12 @@ Open the localhost URL printed by Vite. Run `npm run build` to type-check and pa
 
 **Test Lab** contains the guided walkthrough and the local demo reset. A reset restores the seeded cases and clears local changes.
 
+## Submission materials
+
+- [Abstract with screenshots](public/submission/abstract.md)
+- [Sample PDF report](public/submission/sample-report.pdf)
+- [Sample evidence package](public/submission/sample-evidence.json) and [SHA-256 manifest](public/submission/sample-evidence.manifest.json)
+- [Backup demo recording](public/submission/demo-backup.webm)
+- [Connector notes](public/submission/connector-notes.md) and [known limitations](public/submission/known-limitations.md)
+
 [Application specification](agentcontext/Agentic_Honeypot_UI_Feature_Spec.md)

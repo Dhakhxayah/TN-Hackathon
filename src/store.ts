@@ -1,12 +1,13 @@
-import { makeIndicator, makeThread, seed, timestamp, uid } from './model'
+import { addDemoCoverage, makeIndicator, makeThread, seed, timestamp, uid } from './model'
 import type { AppState, CaseFile, Event, Indicator, Message, Mode, Role, Thread } from './model'
+import { accountProfile } from './profile'
 
 const storageKey = 'tn-honeypot-poc-v1'
 
 export function loadState() {
   try {
     const saved = localStorage.getItem(storageKey)
-    return saved ? JSON.parse(saved) as AppState : seed()
+    return saved ? addDemoCoverage(JSON.parse(saved) as AppState) : seed()
   } catch {
     return seed()
   }
@@ -36,6 +37,8 @@ export type Action =
   | { type: 'indicator'; threadId: string; indicatorId: string; review: Indicator['review']; note?: string; role: Role }
   | { type: 'association'; associationId: string; decision: AppState['associations'][number]['decision']; role: Role }
   | { type: 'fraud'; threadId: string; review: Indicator['review']; role: Role }
+  | { type: 'profile-review'; threadId: string; fieldId: string; review: Indicator['review']; role: Role }
+  | { type: 'follow-up'; threadId: string; question: string; role: Role }
   | { type: 'export'; file: AppState['exports'][number]; role: Role }
   | { type: 'reset' }
 
@@ -176,6 +179,21 @@ export function reducer(state: AppState, action: Action): AppState {
 
   if (action.type === 'annotate' && canReview(action.role) && action.text.trim()) {
     return record({ ...thread, annotations: [...thread.annotations, action.text.trim()] }, 'Evidence', 'Annotation added', thread.counterpart)
+  }
+
+  if (action.type === 'profile-review' && canReview(action.role)) {
+    const profile = accountProfile(state, caseFile, thread)
+    const field = [...profile.findings, ...profile.contradictions].find(item => item.id === action.fieldId)
+    if (!field || field.review === action.review) return state
+    const profileReviews = { ...state.profileReviews, [`${thread.id}/${field.id}`]: action.review }
+    return log({ ...state, profileReviews }, 'Evidence', action.role, `Profile field ${action.review.toLowerCase()}`, field.label, thread.caseId, thread.id)
+  }
+
+  if (action.type === 'follow-up' && canReview(action.role)) {
+    const question = action.question.trim()
+    const followups = thread.followups ?? []
+    if (!question || followups.includes(question)) return state
+    return record({ ...thread, followups: [...followups, question] }, 'Evidence', 'Follow-up task added', question)
   }
 
   if (action.type === 'fraud' && canReview(action.role)) {

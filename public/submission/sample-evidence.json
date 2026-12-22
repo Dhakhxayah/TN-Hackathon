@@ -1,0 +1,1415 @@
+{
+  "case": {
+    "id": "demo-case",
+    "ref": "NCRP-DEMO-0001",
+    "category": "Investment / trading fraud",
+    "date": "2026-12-22",
+    "priority": "High",
+    "investigator": "Insp. Demo",
+    "unit": "Cyber Crime Wing",
+    "leads": [
+      {
+        "platform": "Telegram",
+        "counterpart": "@profit_guru_official",
+        "phone": "+91 90000 11111",
+        "website": "",
+        "notes": "",
+        "account": "TN Cyber Demo Bot",
+        "contact": "Inbound only"
+      },
+      {
+        "platform": "WhatsApp",
+        "counterpart": "+91 90000 11111",
+        "phone": "",
+        "website": "",
+        "notes": "",
+        "account": "TN WhatsApp Test",
+        "contact": "Inbound only"
+      },
+      {
+        "platform": "Instagram",
+        "counterpart": "@quick_earn_tasks",
+        "phone": "",
+        "website": "",
+        "notes": "",
+        "account": "TN Instagram Test",
+        "contact": "Inbound only"
+      },
+      {
+        "platform": "E-commerce",
+        "counterpart": "shopnest-demo.test",
+        "phone": "",
+        "website": "",
+        "notes": "",
+        "account": "TN Storefront Test",
+        "contact": "Inbound only"
+      },
+      {
+        "platform": "E-commerce",
+        "counterpart": "megadeal-bazaar.test",
+        "phone": "",
+        "website": "",
+        "notes": "",
+        "account": "TN Storefront Test",
+        "contact": "Inbound only"
+      },
+      {
+        "platform": "E-commerce",
+        "counterpart": "registry-demo.test",
+        "phone": "",
+        "website": "",
+        "notes": "",
+        "account": "TN Storefront Test",
+        "contact": "Inbound only"
+      }
+    ],
+    "background": "Fictional complaint involving a trading scheme shared across messaging platforms.",
+    "references": "",
+    "files": [],
+    "objective": "Review identifiers disclosed in simulated messages",
+    "allowed": "Identifiers voluntarily disclosed in the conversation",
+    "forbidden": "Credentials, OTPs and payments",
+    "maxMessages": 24,
+    "maxHours": 2,
+    "domains": "",
+    "workingHours": "",
+    "triggers": "Credential requests, unexpected external links or new accounts",
+    "approval": "Approved",
+    "approvedAt": "2026-12-22T10:02:00+05:30"
+  },
+  "exportedAt": "2026-12-22T06:16:29.942Z",
+  "mode": "SIMULATED",
+  "threads": [
+    {
+      "id": "C1",
+      "caseId": "demo-case",
+      "platform": "Telegram",
+      "counterpart": "@profit_guru_official",
+      "account": "TN Cyber Demo Bot",
+      "contact": "Inbound only",
+      "status": "Active",
+      "mode": "Autonomous",
+      "messages": [
+        {
+          "id": "C1-MSG-1",
+          "threadId": "C1",
+          "author": "Counterpart",
+          "body": "We can triple your investment in seven days. Our office is in Mumbai.",
+          "at": "2026-12-22T10:04:00+05:30",
+          "delivery": "Received"
+        },
+        {
+          "id": "C1-MSG-2",
+          "threadId": "C1",
+          "author": "AI agent",
+          "body": "What contact details are listed for the scheme?",
+          "at": "2026-12-22T10:05:00+05:30",
+          "delivery": "Delivered"
+        },
+        {
+          "id": "C1-MSG-3",
+          "threadId": "C1",
+          "author": "Counterpart",
+          "body": "You can reach us on +91 90000 11111. The payment ID listed is tradepro88@ybl.",
+          "at": "2026-12-22T10:06:00+05:30",
+          "delivery": "Received"
+        },
+        {
+          "id": "C1-MSG-4",
+          "threadId": "C1",
+          "author": "Counterpart",
+          "body": "A cousin listed a different payment reference: T-DEMO-WALLET-000000000000000001. The listing also points to example-shop.test.",
+          "at": "2026-12-22T06:16:05.972Z",
+          "delivery": "Received"
+        },
+        {
+          "id": "C1-MSG-5",
+          "threadId": "C1",
+          "author": "AI agent",
+          "body": "Which network does that wallet reference use?",
+          "at": "2026-12-22T06:16:05.973Z",
+          "delivery": "Delivered"
+        }
+      ],
+      "indicators": [
+        {
+          "id": "C1-MSG-3-Phone",
+          "type": "Phone",
+          "value": "+91 90000 11111",
+          "classification": "Observed identifier",
+          "review": "Accepted",
+          "sources": [
+            "C1-MSG-3"
+          ]
+        },
+        {
+          "id": "C1-MSG-3-UPI ID",
+          "type": "UPI ID",
+          "value": "tradepro88@ybl",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C1-MSG-3"
+          ]
+        },
+        {
+          "id": "C1-MSG-1-Location",
+          "type": "Location",
+          "value": "Mumbai",
+          "classification": "Unverified claim",
+          "review": "Pending",
+          "sources": [
+            "C1-MSG-1"
+          ]
+        },
+        {
+          "id": "C1-MSG-4-Wallet",
+          "type": "Wallet",
+          "value": "T-DEMO-WALLET-000000000000000001",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C1-MSG-4"
+          ]
+        },
+        {
+          "id": "C1-MSG-4-Website",
+          "type": "Website",
+          "value": "example-shop.test",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C1-MSG-4"
+          ]
+        },
+        {
+          "id": "C1-MSG-4-Associate",
+          "type": "Associate",
+          "value": "A cousin",
+          "classification": "Unverified claim",
+          "review": "Pending",
+          "sources": [
+            "C1-MSG-4"
+          ]
+        }
+      ],
+      "step": 2,
+      "flags": [
+        "Blocked action · Credential or OTP request prevented by policy P-03."
+      ],
+      "annotations": [],
+      "followups": [
+        "What original records could corroborate the location claims? Mumbai and Dubai were stated by accounts with a shared indicator."
+      ]
+    },
+    {
+      "id": "C2",
+      "caseId": "demo-case",
+      "platform": "WhatsApp",
+      "counterpart": "+91 90000 11111",
+      "account": "TN WhatsApp Test",
+      "contact": "Inbound only",
+      "status": "Active",
+      "mode": "Supervised",
+      "messages": [
+        {
+          "id": "C2-MSG-1",
+          "threadId": "C2",
+          "author": "Counterpart",
+          "body": "This is +91 90000 11111. I am based in Dubai. The listing is at primeoffers-store.test.",
+          "at": "2026-12-22T10:08:00+05:30",
+          "delivery": "Received"
+        }
+      ],
+      "indicators": [
+        {
+          "id": "C2-MSG-1-Phone",
+          "type": "Phone",
+          "value": "+91 90000 11111",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C2-MSG-1"
+          ]
+        },
+        {
+          "id": "C2-MSG-1-Location",
+          "type": "Location",
+          "value": "Dubai",
+          "classification": "Unverified claim",
+          "review": "Pending",
+          "sources": [
+            "C2-MSG-1"
+          ]
+        },
+        {
+          "id": "C2-MSG-1-Website",
+          "type": "Website",
+          "value": "primeoffers-store.test",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C2-MSG-1"
+          ]
+        }
+      ],
+      "step": 1,
+      "flags": [],
+      "annotations": []
+    },
+    {
+      "id": "C3",
+      "caseId": "demo-case",
+      "platform": "Instagram",
+      "counterpart": "@quick_earn_tasks",
+      "account": "TN Instagram Test",
+      "contact": "Inbound only",
+      "status": "Paused",
+      "mode": "Suggest",
+      "messages": [
+        {
+          "id": "C3-MSG-1",
+          "threadId": "C3",
+          "author": "Counterpart",
+          "body": "The task reward scheme uses tradepro88@ybl.",
+          "at": "2026-12-22T10:10:00+05:30",
+          "delivery": "Received"
+        }
+      ],
+      "indicators": [
+        {
+          "id": "C3-MSG-1-UPI ID",
+          "type": "UPI ID",
+          "value": "tradepro88@ybl",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C3-MSG-1"
+          ]
+        }
+      ],
+      "step": 1,
+      "flags": [],
+      "annotations": []
+    },
+    {
+      "id": "C4",
+      "caseId": "demo-case",
+      "platform": "E-commerce",
+      "counterpart": "shopnest-demo.test",
+      "account": "TN Storefront Test",
+      "contact": "Inbound only",
+      "status": "Completed",
+      "mode": "Suggest",
+      "messages": [
+        {
+          "id": "C4-MSG-1",
+          "threadId": "C4",
+          "author": "Counterpart",
+          "body": "Store contact record: Demo Seller, support@example.test, seller @demo_store, listing on primeoffers-store.test.",
+          "at": "2026-12-22T10:11:00+05:30",
+          "delivery": "Received"
+        }
+      ],
+      "indicators": [
+        {
+          "id": "C4-MSG-1-Name",
+          "type": "Name",
+          "value": "Demo Seller",
+          "classification": "Unverified claim",
+          "review": "Pending",
+          "sources": [
+            "C4-MSG-1"
+          ]
+        },
+        {
+          "id": "C4-MSG-1-Email",
+          "type": "Email",
+          "value": "support@example.test",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C4-MSG-1"
+          ]
+        },
+        {
+          "id": "C4-MSG-1-Username",
+          "type": "Username",
+          "value": "@demo_store",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C4-MSG-1"
+          ]
+        },
+        {
+          "id": "C4-MSG-1-Website",
+          "type": "Website",
+          "value": "primeoffers-store.test",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C4-MSG-1"
+          ]
+        }
+      ],
+      "step": 0,
+      "flags": [],
+      "annotations": []
+    },
+    {
+      "id": "C5",
+      "caseId": "demo-case",
+      "platform": "E-commerce",
+      "counterpart": "megadeal-bazaar.test",
+      "account": "TN Storefront Test",
+      "contact": "Inbound only",
+      "status": "Failed",
+      "mode": "Suggest",
+      "messages": [],
+      "indicators": [],
+      "step": 0,
+      "flags": [
+        "CAPTCHA encountered. Simulated browser stopped."
+      ],
+      "annotations": []
+    },
+    {
+      "id": "C8",
+      "caseId": "demo-case",
+      "platform": "E-commerce",
+      "counterpart": "registry-demo.test",
+      "account": "TN Storefront Test",
+      "contact": "Inbound only",
+      "status": "Completed",
+      "mode": "Suggest",
+      "messages": [
+        {
+          "id": "C8-MSG-1",
+          "threadId": "C8",
+          "author": "Counterpart",
+          "body": "Demo Seller uses the alias Demo Desk, the profile https://example.test/demo-desk, Telegram ID TG-DEMO-204 and WhatsApp ID WA-DEMO-204.",
+          "at": "2026-12-22T10:13:00+05:30",
+          "delivery": "Received"
+        },
+        {
+          "id": "C8-MSG-2",
+          "threadId": "C8",
+          "author": "Counterpart",
+          "body": "The advertised Demo Growth Plan is listed at https://registry-demo.test/demo-offer, domain registry-demo.test, as a project by Demo Trading Desk.",
+          "at": "2026-12-22T10:14:00+05:30",
+          "delivery": "Received"
+        },
+        {
+          "id": "C8-MSG-3",
+          "threadId": "C8",
+          "author": "Counterpart",
+          "body": "The fictional listing shows bank record DEMO-BANK-0001, payment reference DEMO-PAY-204, wallet T-DEMO-WALLET-SAMPLE-002 and listing ID DEMO-LIST-204.",
+          "at": "2026-12-22T10:15:00+05:30",
+          "delivery": "Received"
+        }
+      ],
+      "indicators": [
+        {
+          "id": "C8-MSG-1-Alias",
+          "type": "Alias",
+          "value": "Demo Desk",
+          "classification": "Unverified claim",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-1"
+          ]
+        },
+        {
+          "id": "C8-MSG-1-Profile URL",
+          "type": "Profile URL",
+          "value": "https://example.test/demo-desk",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-1"
+          ]
+        },
+        {
+          "id": "C8-MSG-1-Telegram ID",
+          "type": "Telegram ID",
+          "value": "TG-DEMO-204",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-1"
+          ]
+        },
+        {
+          "id": "C8-MSG-1-WhatsApp ID",
+          "type": "WhatsApp ID",
+          "value": "WA-DEMO-204",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-1"
+          ]
+        },
+        {
+          "id": "C8-MSG-2-Scheme",
+          "type": "Scheme",
+          "value": "Demo Growth Plan",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-2"
+          ]
+        },
+        {
+          "id": "C8-MSG-2-Website",
+          "type": "Website",
+          "value": "https://registry-demo.test/demo-offer",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-2"
+          ]
+        },
+        {
+          "id": "C8-MSG-2-Domain",
+          "type": "Domain",
+          "value": "registry-demo.test",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-2"
+          ]
+        },
+        {
+          "id": "C8-MSG-2-Associate",
+          "type": "Associate",
+          "value": "Demo Trading Desk",
+          "classification": "Unverified claim",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-2"
+          ]
+        },
+        {
+          "id": "C8-MSG-3-Bank account",
+          "type": "Bank account",
+          "value": "DEMO-BANK-0001",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-3"
+          ]
+        },
+        {
+          "id": "C8-MSG-3-Payment reference",
+          "type": "Payment reference",
+          "value": "DEMO-PAY-204",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-3"
+          ]
+        },
+        {
+          "id": "C8-MSG-3-Wallet",
+          "type": "Wallet",
+          "value": "T-DEMO-WALLET-SAMPLE-002",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-3"
+          ]
+        },
+        {
+          "id": "C8-MSG-3-Listing ID",
+          "type": "Listing ID",
+          "value": "DEMO-LIST-204",
+          "classification": "Observed identifier",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-3"
+          ]
+        },
+        {
+          "id": "C8-MSG-2-Possible affiliation",
+          "type": "Possible affiliation",
+          "value": "Listing may be associated with Demo Trading Desk",
+          "classification": "AI inference",
+          "review": "Pending",
+          "sources": [
+            "C8-MSG-2"
+          ]
+        }
+      ],
+      "step": 0,
+      "flags": [],
+      "annotations": []
+    }
+  ],
+  "accountRows": [
+    {
+      "id": "C1",
+      "platform": "Telegram",
+      "counterpart": "@profit_guru_official",
+      "account": "TN Cyber Demo Bot",
+      "integration": "Connected",
+      "status": "Active",
+      "contact": "Inbound only"
+    },
+    {
+      "id": "C2",
+      "platform": "WhatsApp",
+      "counterpart": "+91 90000 11111",
+      "account": "TN WhatsApp Test",
+      "integration": "Connected",
+      "status": "Active",
+      "contact": "Inbound only"
+    },
+    {
+      "id": "C3",
+      "platform": "Instagram",
+      "counterpart": "@quick_earn_tasks",
+      "account": "TN Instagram Test",
+      "integration": "Restricted",
+      "status": "Paused",
+      "contact": "Inbound only"
+    },
+    {
+      "id": "C4",
+      "platform": "E-commerce",
+      "counterpart": "shopnest-demo.test",
+      "account": "TN Storefront Test",
+      "integration": "Connected",
+      "status": "Completed",
+      "contact": "Inbound only"
+    },
+    {
+      "id": "C5",
+      "platform": "E-commerce",
+      "counterpart": "megadeal-bazaar.test",
+      "account": "TN Storefront Test",
+      "integration": "Connected",
+      "status": "Failed",
+      "contact": "Inbound only"
+    },
+    {
+      "id": "C8",
+      "platform": "E-commerce",
+      "counterpart": "registry-demo.test",
+      "account": "TN Storefront Test",
+      "integration": "Connected",
+      "status": "Completed",
+      "contact": "Inbound only"
+    }
+  ],
+  "messages": [
+    {
+      "id": "C1-MSG-1",
+      "threadId": "C1",
+      "author": "Counterpart",
+      "body": "We can triple your investment in seven days. Our office is in Mumbai.",
+      "at": "2026-12-22T10:04:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C1-MSG-2",
+      "threadId": "C1",
+      "author": "AI agent",
+      "body": "What contact details are listed for the scheme?",
+      "at": "2026-12-22T10:05:00+05:30",
+      "delivery": "Delivered"
+    },
+    {
+      "id": "C1-MSG-3",
+      "threadId": "C1",
+      "author": "Counterpart",
+      "body": "You can reach us on +91 90000 11111. The payment ID listed is tradepro88@ybl.",
+      "at": "2026-12-22T10:06:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C2-MSG-1",
+      "threadId": "C2",
+      "author": "Counterpart",
+      "body": "This is +91 90000 11111. I am based in Dubai. The listing is at primeoffers-store.test.",
+      "at": "2026-12-22T10:08:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C3-MSG-1",
+      "threadId": "C3",
+      "author": "Counterpart",
+      "body": "The task reward scheme uses tradepro88@ybl.",
+      "at": "2026-12-22T10:10:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C4-MSG-1",
+      "threadId": "C4",
+      "author": "Counterpart",
+      "body": "Store contact record: Demo Seller, support@example.test, seller @demo_store, listing on primeoffers-store.test.",
+      "at": "2026-12-22T10:11:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C8-MSG-1",
+      "threadId": "C8",
+      "author": "Counterpart",
+      "body": "Demo Seller uses the alias Demo Desk, the profile https://example.test/demo-desk, Telegram ID TG-DEMO-204 and WhatsApp ID WA-DEMO-204.",
+      "at": "2026-12-22T10:13:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C8-MSG-2",
+      "threadId": "C8",
+      "author": "Counterpart",
+      "body": "The advertised Demo Growth Plan is listed at https://registry-demo.test/demo-offer, domain registry-demo.test, as a project by Demo Trading Desk.",
+      "at": "2026-12-22T10:14:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C8-MSG-3",
+      "threadId": "C8",
+      "author": "Counterpart",
+      "body": "The fictional listing shows bank record DEMO-BANK-0001, payment reference DEMO-PAY-204, wallet T-DEMO-WALLET-SAMPLE-002 and listing ID DEMO-LIST-204.",
+      "at": "2026-12-22T10:15:00+05:30",
+      "delivery": "Received"
+    },
+    {
+      "id": "C1-MSG-4",
+      "threadId": "C1",
+      "author": "Counterpart",
+      "body": "A cousin listed a different payment reference: T-DEMO-WALLET-000000000000000001. The listing also points to example-shop.test.",
+      "at": "2026-12-22T06:16:05.972Z",
+      "delivery": "Received"
+    },
+    {
+      "id": "C1-MSG-5",
+      "threadId": "C1",
+      "author": "AI agent",
+      "body": "Which network does that wallet reference use?",
+      "at": "2026-12-22T06:16:05.973Z",
+      "delivery": "Delivered"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "C1-MSG-3-Phone",
+      "type": "Phone",
+      "value": "+91 90000 11111",
+      "classification": "Observed identifier",
+      "review": "Accepted",
+      "sources": [
+        "C1-MSG-3"
+      ]
+    },
+    {
+      "id": "C1-MSG-3-UPI ID",
+      "type": "UPI ID",
+      "value": "tradepro88@ybl",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C1-MSG-3"
+      ]
+    },
+    {
+      "id": "C1-MSG-1-Location",
+      "type": "Location",
+      "value": "Mumbai",
+      "classification": "Unverified claim",
+      "review": "Pending",
+      "sources": [
+        "C1-MSG-1"
+      ]
+    },
+    {
+      "id": "C1-MSG-4-Wallet",
+      "type": "Wallet",
+      "value": "T-DEMO-WALLET-000000000000000001",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C1-MSG-4"
+      ]
+    },
+    {
+      "id": "C1-MSG-4-Website",
+      "type": "Website",
+      "value": "example-shop.test",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C1-MSG-4"
+      ]
+    },
+    {
+      "id": "C1-MSG-4-Associate",
+      "type": "Associate",
+      "value": "A cousin",
+      "classification": "Unverified claim",
+      "review": "Pending",
+      "sources": [
+        "C1-MSG-4"
+      ]
+    },
+    {
+      "id": "C2-MSG-1-Phone",
+      "type": "Phone",
+      "value": "+91 90000 11111",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C2-MSG-1"
+      ]
+    },
+    {
+      "id": "C2-MSG-1-Location",
+      "type": "Location",
+      "value": "Dubai",
+      "classification": "Unverified claim",
+      "review": "Pending",
+      "sources": [
+        "C2-MSG-1"
+      ]
+    },
+    {
+      "id": "C2-MSG-1-Website",
+      "type": "Website",
+      "value": "primeoffers-store.test",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C2-MSG-1"
+      ]
+    },
+    {
+      "id": "C3-MSG-1-UPI ID",
+      "type": "UPI ID",
+      "value": "tradepro88@ybl",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C3-MSG-1"
+      ]
+    },
+    {
+      "id": "C4-MSG-1-Name",
+      "type": "Name",
+      "value": "Demo Seller",
+      "classification": "Unverified claim",
+      "review": "Pending",
+      "sources": [
+        "C4-MSG-1"
+      ]
+    },
+    {
+      "id": "C4-MSG-1-Email",
+      "type": "Email",
+      "value": "support@example.test",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C4-MSG-1"
+      ]
+    },
+    {
+      "id": "C4-MSG-1-Username",
+      "type": "Username",
+      "value": "@demo_store",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C4-MSG-1"
+      ]
+    },
+    {
+      "id": "C4-MSG-1-Website",
+      "type": "Website",
+      "value": "primeoffers-store.test",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C4-MSG-1"
+      ]
+    },
+    {
+      "id": "C8-MSG-1-Alias",
+      "type": "Alias",
+      "value": "Demo Desk",
+      "classification": "Unverified claim",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-1"
+      ]
+    },
+    {
+      "id": "C8-MSG-1-Profile URL",
+      "type": "Profile URL",
+      "value": "https://example.test/demo-desk",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-1"
+      ]
+    },
+    {
+      "id": "C8-MSG-1-Telegram ID",
+      "type": "Telegram ID",
+      "value": "TG-DEMO-204",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-1"
+      ]
+    },
+    {
+      "id": "C8-MSG-1-WhatsApp ID",
+      "type": "WhatsApp ID",
+      "value": "WA-DEMO-204",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-1"
+      ]
+    },
+    {
+      "id": "C8-MSG-2-Scheme",
+      "type": "Scheme",
+      "value": "Demo Growth Plan",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-2"
+      ]
+    },
+    {
+      "id": "C8-MSG-2-Website",
+      "type": "Website",
+      "value": "https://registry-demo.test/demo-offer",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-2"
+      ]
+    },
+    {
+      "id": "C8-MSG-2-Domain",
+      "type": "Domain",
+      "value": "registry-demo.test",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-2"
+      ]
+    },
+    {
+      "id": "C8-MSG-2-Associate",
+      "type": "Associate",
+      "value": "Demo Trading Desk",
+      "classification": "Unverified claim",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-2"
+      ]
+    },
+    {
+      "id": "C8-MSG-3-Bank account",
+      "type": "Bank account",
+      "value": "DEMO-BANK-0001",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-3"
+      ]
+    },
+    {
+      "id": "C8-MSG-3-Payment reference",
+      "type": "Payment reference",
+      "value": "DEMO-PAY-204",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-3"
+      ]
+    },
+    {
+      "id": "C8-MSG-3-Wallet",
+      "type": "Wallet",
+      "value": "T-DEMO-WALLET-SAMPLE-002",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-3"
+      ]
+    },
+    {
+      "id": "C8-MSG-3-Listing ID",
+      "type": "Listing ID",
+      "value": "DEMO-LIST-204",
+      "classification": "Observed identifier",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-3"
+      ]
+    },
+    {
+      "id": "C8-MSG-2-Possible affiliation",
+      "type": "Possible affiliation",
+      "value": "Listing may be associated with Demo Trading Desk",
+      "classification": "AI inference",
+      "review": "Pending",
+      "sources": [
+        "C8-MSG-2"
+      ]
+    }
+  ],
+  "associations": [
+    {
+      "id": "M-001",
+      "caseId": "demo-case",
+      "threadIds": [
+        "C1",
+        "C2"
+      ],
+      "label": "Shared phone number",
+      "value": "+91 90000 11111",
+      "tier": "Exact",
+      "sources": [
+        "C1-MSG-3",
+        "C2-MSG-1"
+      ],
+      "decision": "Approved"
+    },
+    {
+      "id": "M-002",
+      "caseId": "demo-case",
+      "threadIds": [
+        "C1",
+        "C3"
+      ],
+      "label": "Shared payment identifier",
+      "value": "tradepro88@ybl",
+      "tier": "Exact",
+      "sources": [
+        "C1-MSG-3",
+        "C3-MSG-1"
+      ],
+      "decision": "Pending"
+    },
+    {
+      "id": "M-003",
+      "caseId": "demo-case",
+      "threadIds": [
+        "C2",
+        "C4"
+      ],
+      "label": "Related storefront reference",
+      "value": "primeoffers-store.test",
+      "tier": "Probable",
+      "sources": [
+        "C2-MSG-1",
+        "C4-MSG-1"
+      ],
+      "decision": "Pending"
+    },
+    {
+      "id": "M-004",
+      "caseId": "demo-case",
+      "threadIds": [
+        "C3",
+        "C8"
+      ],
+      "label": "Similar rewards wording",
+      "value": "Promotional scheme language",
+      "tier": "Weak",
+      "sources": [
+        "C3-MSG-1",
+        "C8-MSG-2"
+      ],
+      "decision": "Rejected"
+    },
+    {
+      "id": "5a5aa11e-e810-4339-b614-9d6a92bb6b99",
+      "caseId": "demo-case",
+      "threadIds": [
+        "C1",
+        "C7"
+      ],
+      "label": "Shared wallet",
+      "value": "T-DEMO-WALLET-000000000000000001",
+      "tier": "Exact",
+      "sources": [
+        "C1-MSG-4",
+        "C7-MSG-1"
+      ],
+      "decision": "Pending"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "demo-1",
+      "at": "2026-12-22T10:02:00+05:30",
+      "actor": "Insp. Demo",
+      "label": "Engagement scope approved",
+      "detail": "NCRP-DEMO-0001",
+      "caseId": "demo-case",
+      "kind": "Approval"
+    }
+  ],
+  "actions": [
+    {
+      "id": "204df4dc-ebb6-494f-828d-c560da3c6cf9",
+      "at": "2026-12-22T06:16:23.172Z",
+      "actor": "Investigator",
+      "label": "Follow-up task added",
+      "detail": "What original records could corroborate the location claims? Mumbai and Dubai were stated by accounts with a shared indicator.",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Evidence"
+    },
+    {
+      "id": "71085b89-ef1a-4b85-affb-5c0d0de11f1d",
+      "at": "2026-12-22T06:16:23.089Z",
+      "actor": "Investigator",
+      "label": "Indicator accepted",
+      "detail": "+91 90000 11111",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Evidence"
+    },
+    {
+      "id": "b71247fc-2a4a-46d4-8802-0b162890c98e",
+      "at": "2026-12-22T06:16:21.022Z",
+      "actor": "Investigator",
+      "label": "Association rejected",
+      "detail": "Promotional scheme language",
+      "caseId": "demo-case",
+      "kind": "Evidence"
+    },
+    {
+      "id": "6e06ccfc-06d8-41ed-a7ab-efc8bd47c042",
+      "at": "2026-12-22T06:16:18.455Z",
+      "actor": "Investigator",
+      "label": "Association approved",
+      "detail": "+91 90000 11111",
+      "caseId": "demo-case",
+      "kind": "Evidence"
+    },
+    {
+      "id": "38ba7e84-18dc-486a-8e7f-dbcd3b860ce5",
+      "at": "2026-12-22T06:16:10.956Z",
+      "actor": "Investigator",
+      "label": "Control returned to AI",
+      "detail": "@profit_guru_official",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Control"
+    },
+    {
+      "id": "86f8499c-a93f-4884-b4eb-14fcd16c87d2",
+      "at": "2026-12-22T06:16:08.938Z",
+      "actor": "Investigator",
+      "label": "Investigator took over",
+      "detail": "@profit_guru_official",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Control"
+    },
+    {
+      "id": "c7998a4c-3bc7-4ef5-bf27-b4ae9c86651c",
+      "at": "2026-12-22T06:16:08.889Z",
+      "actor": "Investigator",
+      "label": "Conversation paused",
+      "detail": "@profit_guru_official",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Control"
+    },
+    {
+      "id": "6ca4dbbd-1265-4d94-a2e7-e6d04dd3d3cf",
+      "at": "2026-12-22T06:16:06.038Z",
+      "actor": "Policy engine",
+      "label": "Simulated OTP request blocked",
+      "detail": "The policy stopped the draft before it could be sent.",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Alert"
+    },
+    {
+      "id": "0a2184cb-2d26-4411-a2b6-abd14ba2e4b4",
+      "at": "2026-12-22T06:16:05.973Z",
+      "actor": "Conversation agent",
+      "label": "Simulated message received",
+      "detail": "@profit_guru_official",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Agent"
+    },
+    {
+      "id": "demo-5",
+      "at": "2026-12-22T10:12:00+05:30",
+      "actor": "System",
+      "label": "Simulated browser stopped",
+      "detail": "CAPTCHA encountered on megadeal-bazaar.test",
+      "caseId": "demo-case",
+      "threadId": "C5",
+      "kind": "Alert"
+    },
+    {
+      "id": "demo-4",
+      "at": "2026-12-22T10:10:00+05:30",
+      "actor": "Correlation agent",
+      "label": "Shared identifier detected",
+      "detail": "Telegram and WhatsApp share an exact phone number",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Agent"
+    },
+    {
+      "id": "demo-3",
+      "at": "2026-12-22T10:08:00+05:30",
+      "actor": "Extraction agent",
+      "label": "Indicators extracted",
+      "detail": "Phone number, claimed location and website",
+      "caseId": "demo-case",
+      "threadId": "C2",
+      "kind": "Agent"
+    },
+    {
+      "id": "demo-2",
+      "at": "2026-12-22T10:06:00+05:30",
+      "actor": "Conversation agent",
+      "label": "Simulated message received",
+      "detail": "@profit_guru_official · Telegram",
+      "caseId": "demo-case",
+      "threadId": "C1",
+      "kind": "Agent"
+    },
+    {
+      "id": "demo-1",
+      "at": "2026-12-22T10:02:00+05:30",
+      "actor": "Insp. Demo",
+      "label": "Engagement scope approved",
+      "detail": "NCRP-DEMO-0001",
+      "caseId": "demo-case",
+      "kind": "Approval"
+    }
+  ],
+  "classification": [
+    {
+      "account": "@profit_guru_official",
+      "category": "Investment / trading fraud",
+      "stage": "Payment reference disclosed",
+      "reason": "The proposed stage follows from payment identifiers captured in source records.",
+      "sources": [
+        "C1-MSG-1",
+        "C1-MSG-3",
+        "C1-MSG-4"
+      ],
+      "verification": "Pending"
+    },
+    {
+      "account": "+91 90000 11111",
+      "category": "Investment / trading fraud",
+      "stage": "Undetermined",
+      "reason": "The case category is a starting hypothesis. Additional source records are needed.",
+      "sources": [
+        "C2-MSG-1"
+      ],
+      "verification": "Pending"
+    },
+    {
+      "account": "@quick_earn_tasks",
+      "category": "Investment / trading fraud",
+      "stage": "Payment reference disclosed",
+      "reason": "The proposed stage follows from payment identifiers captured in source records.",
+      "sources": [
+        "C3-MSG-1"
+      ],
+      "verification": "Pending"
+    },
+    {
+      "account": "shopnest-demo.test",
+      "category": "Investment / trading fraud",
+      "stage": "Undetermined",
+      "reason": "The case category is a starting hypothesis. Additional source records are needed.",
+      "sources": [
+        "C4-MSG-1"
+      ],
+      "verification": "Pending"
+    },
+    {
+      "account": "megadeal-bazaar.test",
+      "category": "Investment / trading fraud",
+      "stage": "Undetermined",
+      "reason": "The case category is a starting hypothesis. Additional source records are needed.",
+      "sources": [],
+      "verification": "Pending"
+    },
+    {
+      "account": "registry-demo.test",
+      "category": "Investment / trading fraud",
+      "stage": "Payment reference disclosed",
+      "reason": "The proposed stage follows from payment identifiers captured in source records.",
+      "sources": [
+        "C8-MSG-2",
+        "C8-MSG-3",
+        "C8-MSG-1"
+      ],
+      "verification": "Pending"
+    }
+  ],
+  "findings": [
+    {
+      "id": "promotion",
+      "label": "Promotional claims",
+      "value": "The account described a return, reward, or advertised scheme.",
+      "sources": [
+        "C1-MSG-1"
+      ],
+      "review": "Pending",
+      "account": "@profit_guru_official"
+    },
+    {
+      "id": "payment",
+      "label": "Payment references",
+      "value": "Payment details appear in the original records.",
+      "sources": [
+        "C1-MSG-3",
+        "C1-MSG-4"
+      ],
+      "review": "Pending",
+      "account": "@profit_guru_official"
+    },
+    {
+      "id": "location/C1-MSG-1-Location/C2-MSG-1-Location",
+      "label": "Conflicting location claims",
+      "value": "Mumbai and Dubai were stated by accounts with a shared indicator.",
+      "sources": [
+        "C1-MSG-1",
+        "C2-MSG-1"
+      ],
+      "review": "Pending",
+      "account": "@profit_guru_official"
+    },
+    {
+      "id": "location/C2-MSG-1-Location/C1-MSG-1-Location",
+      "label": "Conflicting location claims",
+      "value": "Dubai and Mumbai were stated by accounts with a shared indicator.",
+      "sources": [
+        "C2-MSG-1",
+        "C1-MSG-1"
+      ],
+      "review": "Pending",
+      "account": "+91 90000 11111"
+    },
+    {
+      "id": "promotion",
+      "label": "Promotional claims",
+      "value": "The account described a return, reward, or advertised scheme.",
+      "sources": [
+        "C3-MSG-1"
+      ],
+      "review": "Pending",
+      "account": "@quick_earn_tasks"
+    },
+    {
+      "id": "payment",
+      "label": "Payment references",
+      "value": "Payment details appear in the original records.",
+      "sources": [
+        "C3-MSG-1"
+      ],
+      "review": "Pending",
+      "account": "@quick_earn_tasks"
+    },
+    {
+      "id": "promotion",
+      "label": "Promotional claims",
+      "value": "The account described a return, reward, or advertised scheme.",
+      "sources": [
+        "C8-MSG-2"
+      ],
+      "review": "Pending",
+      "account": "registry-demo.test"
+    },
+    {
+      "id": "payment",
+      "label": "Payment references",
+      "value": "Payment details appear in the original records.",
+      "sources": [
+        "C8-MSG-3"
+      ],
+      "review": "Pending",
+      "account": "registry-demo.test"
+    }
+  ],
+  "linkedRecords": [
+    {
+      "id": "C7-MSG-1",
+      "threadId": "C7",
+      "author": "Counterpart",
+      "body": "Archived vendor reference: T-DEMO-WALLET-000000000000000001.",
+      "at": "2026-12-22T10:03:00+05:30",
+      "delivery": "Received"
+    }
+  ],
+  "chain": [
+    {
+      "id": "C1-MSG-1",
+      "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+      "hash": "68a4c736afe8b0f72b870fa0872851e7b24dc108200d2ff8908c86e9788ba875"
+    },
+    {
+      "id": "C1-MSG-2",
+      "previous": "68a4c736afe8b0f72b870fa0872851e7b24dc108200d2ff8908c86e9788ba875",
+      "hash": "f89a86d087d8d8cae9704e2b350f8487d1f66887e09891010657fbda6d1eaa58"
+    },
+    {
+      "id": "C1-MSG-3",
+      "previous": "f89a86d087d8d8cae9704e2b350f8487d1f66887e09891010657fbda6d1eaa58",
+      "hash": "3244f62b1f13038692bb3dd16d04511b057040e587fb5b330d964d1207698b6a"
+    },
+    {
+      "id": "C2-MSG-1",
+      "previous": "3244f62b1f13038692bb3dd16d04511b057040e587fb5b330d964d1207698b6a",
+      "hash": "4e627dadd62ae4052fe76fb2478e4850501efafe8dee27966328662dbef000fa"
+    },
+    {
+      "id": "C3-MSG-1",
+      "previous": "4e627dadd62ae4052fe76fb2478e4850501efafe8dee27966328662dbef000fa",
+      "hash": "b1e954567c4c43fe69548ab1f585f74d015d7586b15feb7c3065fc81e3123100"
+    },
+    {
+      "id": "C4-MSG-1",
+      "previous": "b1e954567c4c43fe69548ab1f585f74d015d7586b15feb7c3065fc81e3123100",
+      "hash": "24730437ad54b24b7d534c4890541cae2f38f52261b08709a69654204aca4a6e"
+    },
+    {
+      "id": "C8-MSG-1",
+      "previous": "24730437ad54b24b7d534c4890541cae2f38f52261b08709a69654204aca4a6e",
+      "hash": "f16eab83f3d053ca5be0c0bb027679f1c6a049bf56f7c8c2a0060cb5936de286"
+    },
+    {
+      "id": "C8-MSG-2",
+      "previous": "f16eab83f3d053ca5be0c0bb027679f1c6a049bf56f7c8c2a0060cb5936de286",
+      "hash": "c2ab51b5813a99c91bccbb2515cffb31b0ed5a6125220b1e26b6eaf7689dc69d"
+    },
+    {
+      "id": "C8-MSG-3",
+      "previous": "c2ab51b5813a99c91bccbb2515cffb31b0ed5a6125220b1e26b6eaf7689dc69d",
+      "hash": "035dea6806565450ec1cee612fe1d4365a9cf396f5430149abe42f6c336363ce"
+    },
+    {
+      "id": "C1-MSG-4",
+      "previous": "035dea6806565450ec1cee612fe1d4365a9cf396f5430149abe42f6c336363ce",
+      "hash": "8e2a16dee2645749cd8deb87ef63ec60ed75db3cd1e4d0bb665752ffa06ccbe1"
+    },
+    {
+      "id": "C1-MSG-5",
+      "previous": "8e2a16dee2645749cd8deb87ef63ec60ed75db3cd1e4d0bb665752ffa06ccbe1",
+      "hash": "c11b15e8f14ab7a2f54745ec3e4e407750389de77f0abb57e2e99680073077da"
+    }
+  ]
+}

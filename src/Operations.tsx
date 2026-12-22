@@ -1,3 +1,4 @@
+import ConsolidatedRecord from './ConsolidatedRecord'
 import { cloneElement, isValidElement, useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, FileDown, Flag, Hand, Layers, ListChecks, Pause, Play, Plus, Send, ShieldCheck, Square, Trash2 } from 'lucide-react'
@@ -264,6 +265,12 @@ export function Conversation({ id }: { id: string }) {
   const events = state.events.filter(event => event.threadId === id)
   const caseAssociations = state.associations.filter(item => item.threadIds.includes(id))
   const result = ['Phone', 'UPI ID', 'Wallet', 'Website', 'Location', 'Bank account'].map(type => ({ type, indicator: thread.indicators.find(item => item.type === type) }))
+  const walletFound = thread.indicators.some(item => item.type === 'Wallet')
+  const walletQuestion = 'Which network does that wallet reference use?'
+  const walletQuestionAsked = thread.messages.some(item => item.author === 'AI agent' && item.body === walletQuestion)
+  const nextQuestion = thread.draft ?? (walletFound
+    ? walletQuestionAsked ? 'Is there supporting documentation for that wallet reference?' : walletQuestion
+    : 'Is there another contact or listing reference?')
   return <>
     <PageHead title={thread.counterpart} description={`${thread.platform} · ${caseFile.ref}`} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>SIMULATED</Badge></>} />
     <div className="conversation-toolbar">
@@ -298,7 +305,7 @@ export function Conversation({ id }: { id: string }) {
         </div>}
         {layer === 'AI summary' && <div className="panel-body stack"><Badge>AI inference</Badge><p>{thread.indicators.length} source-linked indicators and {caseAssociations.length} suggested associations have been recorded.</p>{thread.indicators.map(item => <SourceButton ids={item.sources} key={item.id} title={item.value}>{item.type}: {item.value}</SourceButton>)}</div>}
         {layer === 'Annotations' && <div className="panel-body stack">{thread.annotations.map((note, index) => <div className="notice" key={index}>{note}</div>)}{!thread.annotations.length && <p className="dim">No investigator annotations.</p>}<form className="stack" onSubmit={event => { event.preventDefault(); dispatch({ type: 'annotate', threadId: id, text: annotation, role }); setAnnotation('') }}><Field label="Investigator annotation"><textarea rows={3} value={annotation} onChange={event => setAnnotation(event.target.value)} /></Field><button className="btn" disabled={!annotation.trim() || !canReview(role)}>Add annotation</button></form></div>}
-        {layer === 'Record' && <div className="panel-body stack"><ScopeSummary caseFile={caseFile} /><div className="inline-meta"><Badge>{platforms[thread.platform].state}</Badge><Badge>{thread.status}</Badge><Badge>{state.fraudReviews[id] ?? 'Pending'}</Badge></div><p>{thread.messages.length} messages · {events.length} actions · {thread.indicators.length} indicators · {caseAssociations.length} associated accounts · {thread.annotations.length} annotations</p><SourceButton ids={thread.messages.map(item => item.id)}>Original evidence</SourceButton><ButtonLink onClick={() => { setCase(caseFile.id); go(`reports?thread=${id}`) }}>Consolidated report</ButtonLink></div>}
+        {layer === 'Record' && <ConsolidatedRecord caseFile={caseFile} thread={thread} />}
         {layer === 'Original' && <div className="composer stack">
           {thread.status === 'Manual' && <form className="compose-row" onSubmit={event => { event.preventDefault(); dispatch({ type: 'send', threadId: id, message: compose, role }); setCompose('') }}><input aria-label="Manual simulated reply" value={compose} onChange={event => setCompose(event.target.value)} placeholder="Write a simulated reply…" /><button className="btn primary" disabled={!writable || !compose.trim() || !hasBudget || !replyPermitted}><Send size={16} />Send</button></form>}
           {thread.draft && thread.status !== 'Manual' && <div className="draft-box"><strong><Bot size={16} />{thread.sendAt ? `Sending in ${Math.max(0, Math.ceil((thread.sendAt - clock) / 1000))}s` : 'AI draft'}</strong>{draftEdit === null ? <p>{thread.draft}</p> : <input aria-label="Edit AI draft" value={draftEdit} onChange={event => setDraftEdit(event.target.value)} />}
@@ -312,8 +319,8 @@ export function Conversation({ id }: { id: string }) {
       <Panel title="AI reasoning" className="reasoning-panel" action={<Bot size={17} className="dim" />}>
         <div className="tabs" role="group" aria-label="AI reasoning sections">{['Planner', 'Findings', 'Actions'].map(item => <button key={item} className={tab === item ? 'selected' : ''} onClick={() => setTab(item)}>{item}</button>)}</div>
         {tab === 'Planner' && <div className="panel-body stack"><strong className="inline-meta"><ListChecks size={17} />Intelligence checklist</strong>{result.map(({ type, indicator }) => <div className="check-line" key={type}>{indicator ? <><Check size={15} /><SourceButton ids={indicator.sources} title={indicator.value}>{type}</SourceButton></> : <><span className="check-empty" />{type}</>}</div>)}
-          <div className="draft-box"><strong>Next question</strong><p>{thread.draft ?? (thread.indicators.some(item => item.type === 'Wallet') ? 'Which network does that wallet reference use?' : 'Is there another contact or listing reference?')}</p><small>{thread.indicators.some(item => item.type === 'Wallet') ? 'A new wallet reference changed the investigation focus.' : 'Follow up on information missing from the approved objective.'}</small></div>
-          <button className="btn" disabled={!canDraft || thread.indicators.some(item => item.type === 'Wallet')} onClick={() => dispatch({ type: 'simulate', threadId: id, role, variant: 'surprise' })}><Flag size={15} />Inject surprise</button>
+          <div className="draft-box"><strong>Next question</strong><p>{nextQuestion}</p><small>{walletFound ? 'A new wallet reference changed the investigation focus.' : 'Follow up on information missing from the approved objective.'}</small></div>
+          <button className="btn" disabled={!canDraft || walletFound} onClick={() => dispatch({ type: 'simulate', threadId: id, role, variant: 'surprise' })}><Flag size={15} />Inject surprise</button>
           <button className="btn" disabled={!canDraft} onClick={() => dispatch({ type: 'simulate', threadId: id, role, variant: 'blocked' })}>Run blocked-action demo</button>
         </div>}
         {tab === 'Findings' && <div className="panel-body stack">{thread.indicators.map(item => <div key={item.id} className="finding"><SourceButton ids={item.sources} title={item.value}>{item.type}: {item.value}</SourceButton><Badge>{item.review}</Badge></div>)}{caseAssociations.some(item => item.id === 'M-001') && <div className="notice warning"><CircleAlert size={16} /><span>Conflicting location claims: Mumbai and Dubai. <SourceButton ids={['C1-MSG-1', 'C2-MSG-1']}>Compare sources</SourceButton></span></div>}{!thread.indicators.length && <Empty title="No findings" />}</div>}

@@ -1,0 +1,1502 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 6462
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 19 Tf
+21.8499999999999979 TL
+0 g
+51.0236220472441033 785.1970866141732586 Td
+(Investigation report) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 762.5199212598424765 Td
+(SIMULATED | Exported 2026-12-22T06:16:30.139Z) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 732.7561417322834814 Td
+(Case information) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 717.1655905511811397 Td
+(NCRP-DEMO-0001 | Investment / trading fraud | Insp. Demo) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 701.5750393700786844 Td
+(Objective: Review identifiers disclosed in simulated messages) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 685.9844881889763428 Td
+(Engagement approval: Approved) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 670.3939370078740012 Td
+(Fictional complaint involving a trading scheme shared across messaging platforms.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 640.6301574803148924 Td
+(Platforms and accounts involved) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 625.0396062992125508 Td
+(Telegram \(SIMULATED\) | Counterpart: @profit_guru_official | Engaging account: TN Cyber Demo Bot |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 609.4490551181102092 Td
+(Integration: Connected | Conversation: Active | Inbound only) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 593.8585039370078675 Td
+(WhatsApp \(SIMULATED\) | Counterpart: +91 90000 11111 | Engaging account: TN WhatsApp Test | Integration:) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 578.2679527559055259 Td
+(Connected | Conversation: Active | Inbound only) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 562.6774015748030706 Td
+(Instagram \(SIMULATED\) | Counterpart: @quick_earn_tasks | Engaging account: TN Instagram Test |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 547.086850393700729 Td
+(Integration: Restricted | Conversation: Paused | Inbound only) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 531.4962992125983874 Td
+(E-commerce \(SIMULATED\) | Counterpart: shopnest-demo.test | Engaging account: TN Storefront Test |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 515.9057480314959321 Td
+(Integration: Connected | Conversation: Completed | Inbound only) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 500.3151968503936473 Td
+(E-commerce \(SIMULATED\) | Counterpart: megadeal-bazaar.test | Engaging account: TN Storefront Test |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 484.7246456692913057 Td
+(Integration: Connected | Conversation: Failed | Inbound only) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 469.1340944881889072 Td
+(E-commerce \(SIMULATED\) | Counterpart: registry-demo.test | Engaging account: TN Storefront Test |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 453.5435433070865656 Td
+(Integration: Connected | Conversation: Completed | Inbound only) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 423.7797637795275136 Td
+(Conversation summary and timeline) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 408.1892125984251152 Td
+(2026-12-22T10:04:00+05:30 | Counterpart | Received | [C1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 392.5986614173227736 Td
+(2026-12-22T10:05:00+05:30 | AI agent | Delivered | [C1-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 377.0081102362204319 Td
+(2026-12-22T10:06:00+05:30 | Counterpart | Received | [C1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 361.4175590551180335 Td
+(2026-12-22T10:08:00+05:30 | Counterpart | Received | [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 345.8270078740156919 Td
+(2026-12-22T10:10:00+05:30 | Counterpart | Received | [C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 330.2364566929132934 Td
+(2026-12-22T10:11:00+05:30 | Counterpart | Received | [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 314.6459055118109518 Td
+(2026-12-22T10:13:00+05:30 | Counterpart | Received | [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 299.0553543307086102 Td
+(2026-12-22T10:14:00+05:30 | Counterpart | Received | [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 283.4648031496062686 Td
+(2026-12-22T10:15:00+05:30 | Counterpart | Received | [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 267.8742519685038133 Td
+(2026-12-22T06:16:05.972Z | Counterpart | Received | [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 252.2837007874014716 Td
+(2026-12-22T06:16:05.973Z | AI agent | Delivered | [C1-MSG-5]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 236.69314960629913 Td
+(2026-12-22T06:16:29.958Z | Investigator | Evidence export created |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 221.1025984251967884 Td
+(NCRP-DEMO-0001-evidence-20261222061629942.json) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 205.5120472440944468 Td
+(2026-12-22T06:16:23.172Z | Investigator | Follow-up task added | What original records could corroborate the) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 189.9214960629919915 Td
+(location claims? Mumbai and Dubai were stated by accounts with a shared indicator.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 174.3309448818896499 Td
+(2026-12-22T06:16:23.089Z | Investigator | Indicator accepted | +91 90000 11111) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 158.7403937007873083 Td
+(2026-12-22T06:16:21.022Z | Investigator | Association rejected | Promotional scheme language) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 143.1498425196849666 Td
+(2026-12-22T06:16:18.455Z | Investigator | Association approved | +91 90000 11111) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 127.559291338582625 Td
+(2026-12-22T06:16:10.956Z | Investigator | Control returned to AI | @profit_guru_official) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 111.9687401574801697 Td
+(2026-12-22T06:16:08.938Z | Investigator | Investigator took over | @profit_guru_official) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 96.3781889763778281 Td
+(2026-12-22T06:16:08.889Z | Investigator | Conversation paused | @profit_guru_official) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 80.7876377952754865 Td
+(2026-12-22T06:16:06.038Z | Policy engine | Simulated OTP request blocked | The policy stopped the draft) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 65.1970866141731449 Td
+(before it could be sent.) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 6523
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 785.1970866141732586 Td
+(2026-12-22T06:16:05.973Z | Conversation agent | Simulated message received | @profit_guru_official) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 769.6065354330708033 Td
+(2026-12-22T10:12:00+05:30 | System | Simulated browser stopped | CAPTCHA encountered on) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 754.0159842519684616 Td
+(megadeal-bazaar.test) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 738.42543307086612 Td
+(2026-12-22T10:10:00+05:30 | Correlation agent | Shared identifier detected | Telegram and WhatsApp share an) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 722.8348818897637784 Td
+(exact phone number) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 707.2443307086614368 Td
+(2026-12-22T10:08:00+05:30 | Extraction agent | Indicators extracted | Phone number, claimed location and) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 691.6537795275589815 Td
+(website) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 676.0632283464566399 Td
+(2026-12-22T10:06:00+05:30 | Conversation agent | Simulated message received | @profit_guru_official ·) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 660.4726771653542983 Td
+(Telegram) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 644.8821259842519567 Td
+(2026-12-22T10:02:00+05:30 | Insp. Demo | Engagement scope approved | NCRP-DEMO-0001) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 615.1183464566928478 Td
+(Extracted investigative identifiers) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 599.5277952755905062 Td
+(Phone: +91 90000 11111 | Observed identifier | Accepted [C1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 583.9372440944881646 Td
+(UPI ID: tradepro88@ybl | Observed identifier | Pending [C1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 568.346692913385823 Td
+(Location: Mumbai | Unverified claim | Pending [C1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 552.7561417322833677 Td
+(Wallet: T-DEMO-WALLET-000000000000000001 | Observed identifier | Pending [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 537.1655905511811397 Td
+(Website: example-shop.test | Observed identifier | Pending [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 521.5750393700786844 Td
+(Associate: A cousin | Unverified claim | Pending [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 505.9844881889763428 Td
+(Phone: +91 90000 11111 | Observed identifier | Pending [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 490.3939370078739444 Td
+(Location: Dubai | Unverified claim | Pending [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 474.8033858267716028 Td
+(Website: primeoffers-store.test | Observed identifier | Pending [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 459.2128346456692611 Td
+(UPI ID: tradepro88@ybl | Observed identifier | Pending [C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 443.6222834645668627 Td
+(Name: Demo Seller | Unverified claim | Pending [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 428.0317322834645211 Td
+(Email: support@example.test | Observed identifier | Pending [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 412.4411811023621226 Td
+(Username: @demo_store | Observed identifier | Pending [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 396.850629921259781 Td
+(Website: primeoffers-store.test | Observed identifier | Pending [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 381.2600787401574394 Td
+(Alias: Demo Desk | Unverified claim | Pending [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 365.6695275590550409 Td
+(Profile URL: https://example.test/demo-desk | Observed identifier | Pending [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 350.0789763779526993 Td
+(Telegram ID: TG-DEMO-204 | Observed identifier | Pending [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 334.4884251968503008 Td
+(WhatsApp ID: WA-DEMO-204 | Observed identifier | Pending [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 318.8978740157480161 Td
+(Scheme: Demo Growth Plan | Observed identifier | Pending [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 303.3073228346455608 Td
+(Website: https://registry-demo.test/demo-offer | Observed identifier | Pending [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 287.7167716535432191 Td
+(Domain: registry-demo.test | Observed identifier | Pending [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 272.1262204724408775 Td
+(Associate: Demo Trading Desk | Unverified claim | Pending [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 256.5356692913385359 Td
+(Bank account: DEMO-BANK-0001 | Observed identifier | Pending [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 240.9451181102361943 Td
+(Payment reference: DEMO-PAY-204 | Observed identifier | Pending [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 225.354566929133739 Td
+(Wallet: T-DEMO-WALLET-SAMPLE-002 | Observed identifier | Pending [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 209.7640157480313974 Td
+(Listing ID: DEMO-LIST-204 | Observed identifier | Pending [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 194.1734645669290558 Td
+(Possible affiliation: Listing may be associated with Demo Trading Desk | AI inference | Pending [C8-MSG-2]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 164.4096850393699469 Td
+(Correlated accounts and shared indicators) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 148.8191338582676053 Td
+(@profit_guru_official / +91 90000 11111 | Shared phone number: +91 90000 11111 | Exact | Approved) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 133.2285826771652637 Td
+([C1-MSG-3, C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 117.6380314960629221 Td
+(@profit_guru_official / @quick_earn_tasks | Shared payment identifier: tradepro88@ybl | Exact | Pending) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 102.0474803149605805 Td
+([C1-MSG-3, C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 86.4569291338581252 Td
+(+91 90000 11111 / shopnest-demo.test | Related storefront reference: primeoffers-store.test | Probable |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 70.8663779527557836 Td
+(Pending [C2-MSG-1, C4-MSG-1]) Tj
+ET
+endstream
+endobj
+7 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 8 0 R
+>>
+endobj
+8 0 obj
+<<
+/Length 6849
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 785.1970866141732586 Td
+(@quick_earn_tasks / registry-demo.test | Similar rewards wording: Promotional scheme language | Weak |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 769.6065354330708033 Td
+(Rejected [C3-MSG-1, C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 754.0159842519684616 Td
+(@profit_guru_official / archive-shop.test | Shared wallet: T-DEMO-WALLET-000000000000000001 | Exact |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 738.42543307086612 Td
+(Pending [C1-MSG-4, C7-MSG-1]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 708.6616535433070112 Td
+(Suggested fraud classifications) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 693.0711023622046696 Td
+(@profit_guru_official | Investment / trading fraud | Payment reference disclosed | Pending | The proposed stage) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 677.480551181102328 Td
+(follows from payment identifiers captured in source records. [C1-MSG-1, C1-MSG-3, C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 661.8899999999999864 Td
+(+91 90000 11111 | Investment / trading fraud | Undetermined | Pending | The case category is a starting) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 646.2994488188976447 Td
+(hypothesis. Additional source records are needed. [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 630.7088976377951894 Td
+(@quick_earn_tasks | Investment / trading fraud | Payment reference disclosed | Pending | The proposed stage) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 615.1183464566928478 Td
+(follows from payment identifiers captured in source records. [C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 599.5277952755905062 Td
+(shopnest-demo.test | Investment / trading fraud | Undetermined | Pending | The case category is a starting) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 583.9372440944881646 Td
+(hypothesis. Additional source records are needed. [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 568.346692913385823 Td
+(megadeal-bazaar.test | Investment / trading fraud | Undetermined | Pending | The case category is a starting) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 552.7561417322833677 Td
+(hypothesis. Additional source records are needed. []) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 537.1655905511811397 Td
+(registry-demo.test | Investment / trading fraud | Payment reference disclosed | Pending | The proposed stage) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 521.5750393700786844 Td
+(follows from payment identifiers captured in source records. [C8-MSG-2, C8-MSG-3, C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 505.9844881889763428 Td
+(@profit_guru_official | Promotional claims: The account described a return, reward, or advertised scheme. |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 490.3939370078739444 Td
+(Pending [C1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 474.8033858267716028 Td
+(@profit_guru_official | Payment references: Payment details appear in the original records. | Pending) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 459.2128346456692611 Td
+([C1-MSG-3, C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 443.6222834645668627 Td
+(@profit_guru_official | Conflicting location claims: Mumbai and Dubai were stated by accounts with a shared) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 428.0317322834645211 Td
+(indicator. | Pending [C1-MSG-1, C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 412.4411811023621226 Td
+(+91 90000 11111 | Conflicting location claims: Dubai and Mumbai were stated by accounts with a shared) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 396.850629921259781 Td
+(indicator. | Pending [C2-MSG-1, C1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 381.2600787401574394 Td
+(@quick_earn_tasks | Promotional claims: The account described a return, reward, or advertised scheme. |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 365.6695275590550409 Td
+(Pending [C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 350.0789763779526993 Td
+(@quick_earn_tasks | Payment references: Payment details appear in the original records. | Pending) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 334.4884251968503008 Td
+([C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 318.8978740157480161 Td
+(registry-demo.test | Promotional claims: The account described a return, reward, or advertised scheme. |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 303.3073228346455608 Td
+(Pending [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 287.7167716535432191 Td
+(registry-demo.test | Payment references: Payment details appear in the original records. | Pending [C8-MSG-3]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 257.952992125984224 Td
+(Supporting messages and evidence references) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 242.3624409448817687 Td
+([C1-MSG-1] We can triple your investment in seven days. Our office is in Mumbai.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 226.7718897637794271 Td
+([C1-MSG-2] What contact details are listed for the scheme?) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 211.1813385826770855 Td
+([C1-MSG-3] You can reach us on +91 90000 11111. The payment ID listed is tradepro88@ybl.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 195.5907874015747439 Td
+([C2-MSG-1] This is +91 90000 11111. I am based in Dubai. The listing is at primeoffers-store.test.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 180.0002362204724022 Td
+([C3-MSG-1] The task reward scheme uses tradepro88@ybl.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 164.4096850393699469 Td
+([C4-MSG-1] Store contact record: Demo Seller, support@example.test, seller @demo_store, listing on) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 148.8191338582676053 Td
+(primeoffers-store.test.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 133.2285826771652637 Td
+([C8-MSG-1] Demo Seller uses the alias Demo Desk, the profile https://example.test/demo-desk, Telegram ID) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 117.6380314960629221 Td
+(TG-DEMO-204 and WhatsApp ID WA-DEMO-204.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 102.0474803149605805 Td
+([C8-MSG-2] The advertised Demo Growth Plan is listed at https://registry-demo.test/demo-offer, domain) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 86.4569291338581252 Td
+(registry-demo.test, as a project by Demo Trading Desk.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 70.8663779527557836 Td
+([C8-MSG-3] The fictional listing shows bank record DEMO-BANK-0001, payment reference DEMO-PAY-204,) Tj
+ET
+endstream
+endobj
+9 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Length 4834
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 785.1970866141732586 Td
+(wallet T-DEMO-WALLET-SAMPLE-002 and listing ID DEMO-LIST-204.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 769.6065354330708033 Td
+([C1-MSG-4] A cousin listed a different payment reference: T-DEMO-WALLET-000000000000000001. The listing) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 754.0159842519684616 Td
+(also points to example-shop.test.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 738.42543307086612 Td
+([C1-MSG-5] Which network does that wallet reference use?) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 722.8348818897637784 Td
+([C7-MSG-1] Archived vendor reference: T-DEMO-WALLET-000000000000000001.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 693.0711023622046696 Td
+(Unverified information requiring further examination) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 677.480551181102328 Td
+(UPI ID: tradepro88@ybl [C1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 661.8899999999999864 Td
+(Location: Mumbai [C1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 646.2994488188976447 Td
+(Wallet: T-DEMO-WALLET-000000000000000001 [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 630.7088976377951894 Td
+(Website: example-shop.test [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 615.1183464566928478 Td
+(Associate: A cousin [C1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 599.5277952755905062 Td
+(Phone: +91 90000 11111 [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 583.9372440944881646 Td
+(Location: Dubai [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 568.346692913385823 Td
+(Website: primeoffers-store.test [C2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 552.7561417322833677 Td
+(UPI ID: tradepro88@ybl [C3-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 537.1655905511811397 Td
+(Name: Demo Seller [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 521.5750393700786844 Td
+(Email: support@example.test [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 505.9844881889763428 Td
+(Username: @demo_store [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 490.3939370078739444 Td
+(Website: primeoffers-store.test [C4-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 474.8033858267716028 Td
+(Alias: Demo Desk [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 459.2128346456692611 Td
+(Profile URL: https://example.test/demo-desk [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 443.6222834645668627 Td
+(Telegram ID: TG-DEMO-204 [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 428.0317322834645211 Td
+(WhatsApp ID: WA-DEMO-204 [C8-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 412.4411811023621226 Td
+(Scheme: Demo Growth Plan [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 396.850629921259781 Td
+(Website: https://registry-demo.test/demo-offer [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 381.2600787401574394 Td
+(Domain: registry-demo.test [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 365.6695275590550409 Td
+(Associate: Demo Trading Desk [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 350.0789763779526993 Td
+(Bank account: DEMO-BANK-0001 [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 334.4884251968503008 Td
+(Payment reference: DEMO-PAY-204 [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 318.8978740157480161 Td
+(Wallet: T-DEMO-WALLET-SAMPLE-002 [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 303.3073228346455608 Td
+(Listing ID: DEMO-LIST-204 [C8-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 287.7167716535432191 Td
+(Possible affiliation: Listing may be associated with Demo Trading Desk [C8-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 272.1262204724408775 Td
+(Shared payment identifier: tradepro88@ybl) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 256.5356692913385359 Td
+(Related storefront reference: primeoffers-store.test) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 240.9451181102361943 Td
+(Shared wallet: T-DEMO-WALLET-000000000000000001) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 211.1813385826770855 Td
+(Investigative follow-up and remarks) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 195.5907874015747439 Td
+(Review supporting messages before relying on a finding.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 180.0002362204724022 Td
+(What original records could corroborate the location claims? Mumbai and Dubai were stated by accounts with a) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 164.4096850393699469 Td
+(shared indicator.) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R 7 0 R 9 0 R ]
+/Count 4
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+21 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+22 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+23 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+24 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 11 0 R
+/F2 12 0 R
+/F3 13 0 R
+/F4 14 0 R
+/F5 15 0 R
+/F6 16 0 R
+/F7 17 0 R
+/F8 18 0 R
+/F9 19 0 R
+/F10 20 0 R
+/F11 21 0 R
+/F12 22 0 R
+/F13 23 0 R
+/F14 24 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+25 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Investigation report - NCRP-DEMO-0001)
+/CreationDate (D:20261222114630+05'30')
+>>
+endobj
+26 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 27
+0000000000 65535 f 
+0000025441 00000 n 
+0000027281 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000006666 00000 n 
+0000006803 00000 n 
+0000013378 00000 n 
+0000013515 00000 n 
+0000020416 00000 n 
+0000020554 00000 n 
+0000025516 00000 n 
+0000025642 00000 n 
+0000025773 00000 n 
+0000025907 00000 n 
+0000026045 00000 n 
+0000026169 00000 n 
+0000026298 00000 n 
+0000026430 00000 n 
+0000026566 00000 n 
+0000026694 00000 n 
+0000026821 00000 n 
+0000026950 00000 n 
+0000027083 00000 n 
+0000027185 00000 n 
+0000027534 00000 n 
+0000027667 00000 n 
+trailer
+<<
+/Size 27
+/Root 26 0 R
+/Info 25 0 R
+/ID [ <717296CFBE768F39FDEBD42F75665A8F> <717296CFBE768F39FDEBD42F75665A8F> ]
+>>
+startxref
+27771
+%%EOF

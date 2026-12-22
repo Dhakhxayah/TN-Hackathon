@@ -82,6 +82,7 @@ export interface Thread {
   sendAt?: number
   flags: string[]
   annotations: string[]
+  followups?: string[]
 }
 
 export interface Association {
@@ -123,6 +124,7 @@ export interface AppState {
   exports: ExportItem[]
   paused: boolean
   fraudReviews: Record<string, Verification>
+  profileReviews?: Record<string, Verification>
 }
 
 export const categories = ['Investment / trading fraud', 'Fake employment / recruitment', 'Task-based scam', 'Fraudulent e-commerce', 'Customer-care impersonation', 'Loan / financial-service fraud', 'Other online financial fraud']
@@ -169,6 +171,46 @@ const demoLeads: Lead[] = [
   { ...initialLead(), platform: 'E-commerce', counterpart: 'shopnest-demo.test', account: 'TN Storefront Test' },
   { ...initialLead(), platform: 'E-commerce', counterpart: 'megadeal-bazaar.test', account: 'TN Storefront Test' },
 ]
+
+const registerLead: Lead = { ...initialLead(), platform: 'E-commerce', counterpart: 'registry-demo.test', account: 'TN Storefront Test' }
+
+export function addDemoCoverage(state: AppState): AppState {
+  if (!state.cases.some(item => item.id === 'demo-case')) return state
+  if (!state.threads.some(item => item.id === 'C8')) {
+    const register = makeThread(registerLead, 'demo-case', 'C8')
+    register.status = 'Completed'
+    register.messages = [
+      demoMessage('C8', 1, 'Counterpart', 'Demo Seller uses the alias Demo Desk, the profile https://example.test/demo-desk, Telegram ID TG-DEMO-204 and WhatsApp ID WA-DEMO-204.', '13'),
+      demoMessage('C8', 2, 'Counterpart', 'The advertised Demo Growth Plan is listed at https://registry-demo.test/demo-offer, domain registry-demo.test, as a project by Demo Trading Desk.', '14'),
+      demoMessage('C8', 3, 'Counterpart', 'The fictional listing shows bank record DEMO-BANK-0001, payment reference DEMO-PAY-204, wallet T-DEMO-WALLET-SAMPLE-002 and listing ID DEMO-LIST-204.', '15'),
+    ]
+    const [identity, offer, payment] = register.messages
+    register.indicators = [
+      makeIndicator(identity, 'Alias', 'Demo Desk', 'Unverified claim'),
+      makeIndicator(identity, 'Profile URL', 'https://example.test/demo-desk'),
+      makeIndicator(identity, 'Telegram ID', 'TG-DEMO-204'),
+      makeIndicator(identity, 'WhatsApp ID', 'WA-DEMO-204'),
+      makeIndicator(offer, 'Scheme', 'Demo Growth Plan'),
+      makeIndicator(offer, 'Website', 'https://registry-demo.test/demo-offer'),
+      makeIndicator(offer, 'Domain', 'registry-demo.test'),
+      makeIndicator(offer, 'Associate', 'Demo Trading Desk', 'Unverified claim'),
+      makeIndicator(payment, 'Bank account', 'DEMO-BANK-0001'),
+      makeIndicator(payment, 'Payment reference', 'DEMO-PAY-204'),
+      makeIndicator(payment, 'Wallet', 'T-DEMO-WALLET-SAMPLE-002'),
+      makeIndicator(payment, 'Listing ID', 'DEMO-LIST-204'),
+      makeIndicator(offer, 'Possible affiliation', 'Listing may be associated with Demo Trading Desk', 'AI inference'),
+    ]
+    state = {
+      ...state,
+      cases: state.cases.map(item => item.id === register.caseId ? { ...item, leads: [...item.leads, registerLead] } : item),
+      threads: [...state.threads, register],
+    }
+  }
+  if (!state.associations.some(item => item.id === 'M-004')) {
+    state = { ...state, associations: [...state.associations, { id: 'M-004', caseId: 'demo-case', threadIds: ['C3', 'C8'], label: 'Similar rewards wording', value: 'Promotional scheme language', tier: 'Weak', sources: ['C3-MSG-1', 'C8-MSG-2'], decision: 'Pending' }] }
+  }
+  return state
+}
 
 export function seed(): AppState {
   const caseFile: CaseFile = {
@@ -227,7 +269,7 @@ export function seed(): AppState {
   archived.status = 'Completed'
   archived.messages = [demoMessage('C7', 1, 'Counterpart', 'Archived vendor reference: T-DEMO-WALLET-000000000000000001.', '03')]
   archived.indicators = [makeIndicator(archived.messages[0], 'Wallet', 'T-DEMO-WALLET-000000000000000001')]
-  return {
+  return addDemoCoverage({
     cases: [caseFile, secondary, older],
     threads: [...threads, makeThread(secondary.leads[0], secondary.id, 'C6'), archived],
     associations: [
@@ -243,5 +285,5 @@ export function seed(): AppState {
       { id: 'demo-1', at: demoDate('02'), actor: 'Insp. Demo', label: 'Engagement scope approved', detail: caseFile.ref, caseId: caseFile.id, kind: 'Approval' },
     ],
     exports: [], paused: false, fraudReviews: {},
-  }
+  })
 }

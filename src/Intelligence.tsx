@@ -3,7 +3,9 @@ import { AlertTriangle, Check, Download, FileDown, FileText, Fingerprint, GitFor
 import { buildChain, consolidate, download, generateExport, reportData } from './evidence'
 import type { Format } from './evidence'
 import { formatDate, formatTime } from './model'
-import type { Association, Thread } from './model'
+import type { Association, Thread, Verification } from './model'
+import { accountProfile } from './profile'
+import type { ProfileFinding } from './profile'
 import { canReview } from './store'
 import { Badge, ButtonLink, Empty, Modal, PageHead, Panel, PlatformIcon, SourceButton, useWorkspace } from './ui'
 
@@ -34,7 +36,8 @@ export function Graph() {
   const matches = state.associations.filter(item => item.caseId === caseFile.id || item.threadIds.some(id => state.threads.find(thread => thread.id === id)?.caseId === caseFile.id))
   const [selected, setSelected] = useState('')
   const [decision, setDecision] = useState('')
-  const filtered = matches.filter(item => !decision || item.decision === decision)
+  const [showWeak, setShowWeak] = useState(false)
+  const filtered = matches.filter(item => (showWeak || item.tier !== 'Weak') && (!decision || item.decision === decision))
   const match = filtered.find(item => item.id === selected) ?? filtered[0]
   const accounts = match?.threadIds.map(id => state.threads.find(thread => thread.id === id)) ?? []
   const update = (value: Association['decision']) => match && dispatch({ type: 'association', associationId: match.id, decision: value, role })
@@ -50,6 +53,7 @@ export function Graph() {
         {match && <div className="panel-body stack"><strong>Why linked</strong><p>{match.label}. The indicated value appears in the linked source records.</p><SourceButton ids={match.sources} title={match.value}>Compare original messages</SourceButton><div className="action-group"><button className="btn primary" disabled={!canReview(role) || match.decision === 'Approved'} onClick={() => update('Approved')}><Check size={16} />Approve association</button><button className="btn" disabled={!canReview(role) || match.decision === 'Needs evidence'} onClick={() => update('Needs evidence')}>Needs evidence</button><button className="btn danger" disabled={!canReview(role) || match.decision === 'Rejected'} onClick={() => update('Rejected')}>Reject</button></div></div>}
       </Panel>
       <Panel title="Suggestion queue" action={<select aria-label="Association decision" value={decision} onChange={event => setDecision(event.target.value)}><option value="">All decisions</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Needs evidence</option></select>}>
+        {matches.some(item => item.tier === 'Weak') && <div className="panel-body"><label className="toggle-label"><input type="checkbox" checked={showWeak} onChange={event => setShowWeak(event.target.checked)} />Show weak matches</label></div>}
         {filtered.length ? <div className="match-list">{filtered.map(item => <button key={item.id} className={`match-choice ${item.id === match?.id ? 'current' : ''}`} onClick={() => setSelected(item.id)}><strong>{item.label}</strong><span>{item.value}</span><span className="inline-meta"><Badge>{item.tier}</Badge><Badge>{item.decision}</Badge></span></button>)}</div> : <Empty title="No matches in this view" />}
       </Panel>
     </div>
@@ -142,34 +146,122 @@ export function Reports({ threadId }: { threadId?: string }) {
         <div className="export-buttons">{(['PDF', 'CSV', 'XLSX'] as const).map(format => <button disabled={busy !== null} className={`btn ${format === 'PDF' ? 'primary' : ''}`} key={format} onClick={() => generate(format)}><FileDown size={17} />{busy === format ? `Preparing ${format}…` : `Download ${format}`}</button>)}</div>{error && <p role="alert" className="form-error">{error}</p>}
       </div></Panel>
       <Panel title="Report preview" action={<Badge>SIMULATED</Badge>}><div className="report-preview">{sections.map(section => <section key={section.title}><h3>{section.title}</h3>{section.lines.length ? <ul>{section.lines.map((line, index) => <li key={index}>{line}</li>)}</ul> : <p className="dim">No records in scope.</p>}
-        {section.title === 'Supporting messages and evidence references' && <SourceButton ids={data.messages.map(item => item.id)}>Review original records</SourceButton>}</section>)}</div></Panel>
+        {section.title === 'Supporting messages and evidence references' && <SourceButton ids={[...data.messages, ...data.linkedRecords].map(item => item.id)}>Review original records</SourceButton>}</section>)}</div></Panel>
     </div>
     <ExportHistory />
   </>
 }
 
 export function Profiles({ fraud = false }: { fraud?: boolean }) {
-  const { state, caseFile, dispatch, role, go } = useWorkspace()
+  const { state, caseFile, dispatch, role, go, notify } = useWorkspace()
   const threads = state.threads.filter(item => item.caseId === caseFile.id)
   const [selected, setSelected] = useState('')
+  const [compareId, setCompareId] = useState('')
+  const [annotating, setAnnotating] = useState(false)
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
   const thread = threads.find(item => item.id === selected) ?? threads[0]
-  const review = thread ? state.fraudReviews[thread.id] ?? 'Pending' : 'Pending'
-  const categories = thread?.indicators.filter(item => item.type === 'Location' || item.type === 'Associate') ?? []
-  return <><PageHead title={fraud ? 'Fraud analysis' : 'Account profiles'} description={fraud ? 'Review suggested patterns and the evidence behind them.' : 'Review source-linked insights for accounts in the selected case.'} actions={<CasePicker />} />
-    {!thread ? <Panel><Empty title="No accounts in this case" /></Panel> : <div className="report-layout">
-      <Panel title="Accounts"><div className="match-list">{threads.map(item => <button key={item.id} className={`match-choice ${item.id === thread.id ? 'current' : ''}`} onClick={() => setSelected(item.id)}><span className="inline-meta"><PlatformIcon platform={item.platform} small /><strong>{item.counterpart}</strong></span><span>{item.platform}</span></button>)}</div></Panel>
-      <Panel title={fraud ? 'Suggested fraud classification' : thread.counterpart} action={<Badge>{review}</Badge>}>
-        <div className="panel-body stack">
-          <div className="notice"><Fingerprint size={17} />Account profile findings require investigator verification.</div>
-          <div><small>Suspected category</small><p>{caseFile.category}</p></div>
-          <div><small>Observed behaviour</small><p>{thread.indicators.some(item => ['UPI ID', 'Wallet', 'Bank account'].includes(item.type)) ? 'Payment reference disclosed in a simulated conversation.' : 'Review the original messages for behaviour relevant to the case.'}</p></div>
-          {categories.map(item => <div className="finding" key={item.id}><SourceButton ids={item.sources} title={item.value}>{item.type}: {item.value}</SourceButton><Badge>{item.review}</Badge></div>)}
-          {!fraud && thread.indicators.filter(item => !categories.includes(item)).map(item => <div className="finding" key={item.id}><SourceButton ids={item.sources} title={item.value}>{item.type}: {item.value}</SourceButton><Badge>{item.review}</Badge></div>)}
-          <SourceButton ids={thread.messages.filter(item => item.author === 'Counterpart').map(item => item.id)}>Review supporting messages</SourceButton>
-          <div className="action-group">{(['Accepted', 'Rejected'] as const).map(value => <button className={`btn ${value === 'Accepted' ? 'primary' : ''}`} key={value} disabled={!canReview(role) || value === review || !thread.messages.length} onClick={() => dispatch({ type: 'fraud', threadId: thread.id, review: value, role })}>{value === 'Accepted' ? 'Accept assessment' : 'Reject assessment'}</button>)}
-            <ButtonLink onClick={() => go(fraud ? 'profiles' : 'graph')}>{fraud ? 'Account profiles' : 'View associations'}</ButtonLink></div>
-        </div>
-      </Panel>
-    </div>}
+  const compare = threads.find(item => item.id === compareId && item.id !== thread?.id)
+  const messages = useMemo(() => reportData(state, caseFile, true).messages, [state.threads, caseFile])
+  const [hashes, setHashes] = useState<Record<string, string>>({})
+  useEffect(() => {
+    let cancelled = false
+    setHashes({})
+    buildChain(messages).then(chain => {
+      if (!cancelled) setHashes(Object.fromEntries(chain.map(item => [item.id, item.hash])))
+    }).catch(() => {
+      if (!cancelled) setHashes({})
+    })
+    return () => { cancelled = true }
+  }, [messages])
+
+  const title = fraud ? 'Fraud analysis' : 'Account profiles'
+  const description = fraud ? 'Review suggested patterns and the evidence behind them.' : 'Review source-linked insights for accounts in the selected case.'
+  if (!thread) return <><PageHead title={title} description={description} actions={<CasePicker />} /><Panel><Empty title="No accounts in this case" /></Panel></>
+  const profile = accountProfile(state, caseFile, thread)
+  const profileVerified = canReview(role)
+  const indicators = thread.indicators.filter(item => item.type !== 'Location')
+  const reviewButtons = (item: ProfileFinding) => <ReviewButtons value={item.review} update={review => dispatch({ type: 'profile-review', threadId: thread.id, fieldId: item.id, review, role })} />
+  const followups = thread.followups ?? []
+
+  async function exportProfile() {
+    if (!thread) return
+    setBusy(true)
+    try {
+      const { item, blob } = await generateExport(state, caseFile, 'PDF', true, thread.id)
+      download(blob, item.name)
+      dispatch({ type: 'export', file: item, role })
+      notify('Profile PDF downloaded and hashed')
+    } catch (error) {
+      notify(error instanceof Error ? error.message : 'Unable to export the profile')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <>
+    <PageHead title={title} description={description} actions={<CasePicker />} />
+    <div className="report-layout">
+      <Panel title="Accounts"><div className="match-list">{threads.map(item => <button key={item.id} className={`match-choice ${item.id === thread.id ? 'current' : ''}`} onClick={() => { setSelected(item.id); setCompareId('') }}><span className="inline-meta"><PlatformIcon platform={item.platform} small /><strong>{item.counterpart}</strong></span><span>{item.platform}</span></button>)}</div></Panel>
+      <div className="profile-content">
+        <Panel title={fraud ? 'Suggested fraud classification' : thread.counterpart} description={`${thread.platform} · ${caseFile.ref} · ${thread.id}`} action={<Badge>{fraud ? profile.assessment.verification : profile.status}</Badge>}>
+          <div className="panel-body stack">
+            <div className="notice"><Fingerprint size={17} />This profile contains investigative intelligence. A person’s identity requires independent verification.</div>
+            <div><small>Suspected category and stage</small><p>{profile.assessment.category} · {profile.assessment.stage}</p><p>{profile.assessment.reason}</p></div>
+            <div className="action-group">
+              <SourceButton ids={profile.assessment.sources}>Assessment evidence</SourceButton>
+              <ReviewButtons label="assessment" value={profile.assessment.verification} disabled={!profile.assessment.sources.length} update={review => dispatch({ type: 'fraud', threadId: thread.id, review, role })} />
+            </div>
+            {!fraud && <div className="action-group">
+              <button className="btn" disabled={!profileVerified} onClick={() => { setNote(''); setAnnotating(true) }}>Add profile annotation</button>
+              <button className="btn" disabled={busy || !thread.messages.length} onClick={exportProfile}><FileDown size={16} />Export profile PDF</button>
+              <button className="btn" onClick={() => go(`reports?thread=${thread.id}`)}>Open profile in report</button>
+              <select aria-label="Compare profile" value={compareId} onChange={event => setCompareId(event.target.value)}><option value="">Compare profile</option>{threads.filter(item => item.id !== thread.id).map(item => <option key={item.id} value={item.id}>{item.counterpart}</option>)}</select>
+            </div>}
+          </div>
+        </Panel>
+        {compare && <Panel title="Account comparison"><div className="table-wrap"><table><thead><tr><th>Account</th><th>Platform</th><th>Claimed locations</th><th>Evidence</th></tr></thead><tbody>
+          {[thread, compare].map(item => <tr key={item.id}><td>{item.counterpart}</td><td>{item.platform}</td><td>{item.indicators.filter(indicator => indicator.type === 'Location').map(indicator => indicator.value).join(', ') || 'No claim recorded'}</td><td><SourceButton ids={item.messages.map(message => message.id)} /></td></tr>)}
+        </tbody></table></div></Panel>}
+        {!fraud && <><Panel title="Identifiers & claimed locations">
+          {thread.indicators.length ? <div className="table-wrap"><table><thead><tr><th>Field</th><th>Value and source</th><th>Class</th><th>Verification</th><th>Review</th></tr></thead><tbody>
+            {[...indicators, ...profile.claims].map(item => <tr key={item.id}><td>{item.type === 'Location' ? 'Claimed location' : item.type}</td><td><SourceButton ids={item.sources} title={item.value}>{item.value}</SourceButton>{item.note && <small className="line dim">{item.note}</small>}</td><td><Badge>{item.classification}</Badge></td><td><Badge>{item.review}</Badge></td><td><ReviewButtons value={item.review} update={review => dispatch({ type: 'indicator', threadId: thread.id, indicatorId: item.id, review, role })} /></td></tr>)}
+          </tbody></table></div> : <Empty title="No disclosed identifiers" />}
+        </Panel>
+        <Panel title="Account associations" action={<ButtonLink onClick={() => go('graph')}>Review graph</ButtonLink>}>
+          {profile.links.length ? <div className="table-wrap"><table><thead><tr><th>Related account</th><th>Match tier</th><th>Review</th><th>Evidence</th></tr></thead><tbody>
+            {profile.links.map(item => <tr key={item.id}><td>{item.counterpart.counterpart}<small className="line dim">{item.counterpart.platform} · {item.caseRef}{item.counterpart.caseId !== caseFile.id ? ' · Cross-case' : ''}</small></td><td><Badge>{item.tier}</Badge></td><td><Badge>{item.decision}</Badge></td><td><SourceButton ids={item.sources} title={item.value} /></td></tr>)}
+          </tbody></table></div> : <Empty title="No associations recorded" />}
+        </Panel></>}
+        <Panel title="Significant findings & contradictions">
+          {[...profile.findings, ...profile.contradictions].length ? <div className="panel-body stack">
+            {[...profile.findings, ...profile.contradictions].map(item => <div className="finding" key={item.id}><div><strong>{item.label}</strong><p>{item.value}</p><SourceButton ids={item.sources} /></div><div className="action-group"><Badge>{item.review}</Badge>{reviewButtons(item)}</div></div>)}
+          </div> : <Empty title="No source-linked findings yet" />}
+        </Panel>
+        {!fraud && <><Panel title="Open questions & follow-up"><div className="panel-body stack">
+          {profile.questions.map(item => <div className="finding" key={item.text}><div><p>{item.text}</p><SourceButton ids={item.sources} /></div><button className="btn small-btn" disabled={!profileVerified || followups.includes(item.text)} onClick={() => dispatch({ type: 'follow-up', threadId: thread.id, question: item.text, role })}>{followups.includes(item.text) ? 'Task added' : 'Add follow-up task'}</button></div>)}
+          {followups.map(item => <p key={item} className="dim">Follow-up task: {item}</p>)}
+          {!followups.length && !profile.questions.length && <p className="dim">No unresolved questions recorded.</p>}
+          {thread.annotations.map((item, index) => <p key={index}>Investigator annotation: {item}</p>)}
+        </div></Panel>
+        <Panel title="Evidence references" action={<ButtonLink onClick={() => go(`evidence?thread=${thread.id}`)}>Evidence vault</ButtonLink>}>
+          {thread.messages.length ? <div className="table-wrap"><table><thead><tr><th>Record</th><th>Author</th><th>Case-chain SHA-256</th></tr></thead><tbody>
+            {thread.messages.map(item => <tr key={item.id}><td><SourceButton ids={[item.id]}>{item.id}</SourceButton></td><td>{item.author}</td><td><code className="hash-full">{hashes[item.id] ?? 'Unavailable'}</code></td></tr>)}
+          </tbody></table></div> : <Empty title="No original evidence records" />}
+        </Panel></>}
+      </div>
+    </div>
+    {annotating && <Modal title="Add profile annotation" close={() => setAnnotating(false)}><form className="stack" onSubmit={event => {
+      event.preventDefault()
+      dispatch({ type: 'annotate', threadId: thread.id, text: note, role })
+      setAnnotating(false)
+    }}><label className="field"><span>Investigator annotation</span><textarea rows={4} value={note} onChange={event => setNote(event.target.value)} /></label><button className="btn primary" disabled={!note.trim()}>Save annotation</button></form></Modal>}
   </>
+}
+
+function ReviewButtons({ value, update, label, disabled = false }: { value: Verification; update: (review: Verification) => void; label?: string; disabled?: boolean }) {
+  const { role } = useWorkspace()
+  return <span className="action-group">{(['Accepted', 'Rejected'] as const).map(review =>
+    <button className="btn small-btn" key={review} disabled={disabled || !canReview(role) || value === review} onClick={() => update(review)}>{review === 'Accepted' ? 'Accept' : 'Reject'}{label ? ` ${label}` : ''}</button>
+  )}</span>
 }

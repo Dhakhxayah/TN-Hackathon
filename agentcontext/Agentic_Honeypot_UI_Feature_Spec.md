@@ -646,22 +646,24 @@ Several of these come from the other AI's suggestions; notes show where I've adj
 
 ## 13. Acceptance checklist (POC is "done" when...)
 
-- [ ] Every mocked connector shows **SIMULATED**; statuses Connected, Restricted, Pending Approval, Error all appear (REQ-a8, D10).
-- [ ] A case can be created with all required fields, and an engagement scope approved (REQ-c, j1).
-- [ ] The conversation view shows incoming/outgoing messages with platform, IDs, timestamps and delivery state (REQ-a, l).
-- [ ] The AI reacts to an unexpected disclosure and changes its next question without repeating (E2).
-- [ ] Extracted identifiers of all listed types exist in the mock, each opens its original message and carries a class badge (E3, REQ-f).
-- [ ] An exact cross-platform match is shown with "Why linked" and the same-person warning (E4, REQ-g).
-- [ ] A conversation can be paused, taken over and handed back, and a suggested association can be approved or rejected (E5, REQ-j).
-- [ ] The kill switch pauses everything in one click.
-- [ ] A blocked-action example is visible (OTP request) (D6).
-- [ ] The web agent viewer shows adaptation to a changed layout and a CAPTCHA stop (REQ-b7, b10).
-- [ ] The evidence vault verifies a hash chain, and a tampering demo fails verification (REQ-l).
-- [ ] A PDF report plus CSV/XLSX files export with SHA-256 hashes and export times (E6, REQ-m).
-- [ ] All Section C record fields are visible somewhere in the UI.
-- [ ] Capability Matrix says "Live-demonstrated: No" for mocked connectors, and the Submission Readiness list is complete (D1, F).
-- [ ] Profiles include every field in REQ-k, are marked as intelligence (not identification), and show verification states.
-- [ ] Original records remain read-only and distinct from AI and annotation layers everywhere (R5).
+- [x] Every mocked connector shows **SIMULATED**; statuses Connected, Restricted, Pending Approval, Error all appear (REQ-a8, D10).
+- [x] A case can be created with all required fields, and an engagement scope approved (REQ-c, j1).
+- [x] The conversation view shows incoming/outgoing messages with platform, IDs, timestamps and delivery state (REQ-a, l).
+- [x] The AI reacts to an unexpected disclosure and changes its next question without repeating (E2).
+- [x] Extracted identifiers of all listed types exist in the mock, each opens its original message and carries a class badge (E3, REQ-f).
+- [x] An exact cross-platform match is shown with "Why linked" and the same-person warning (E4, REQ-g).
+- [x] A conversation can be paused, taken over and handed back, and a suggested association can be approved or rejected (E5, REQ-j).
+- [x] The kill switch pauses everything in one click.
+- [x] A blocked-action example is visible (OTP request) (D6).
+- [x] The web agent viewer shows adaptation to a changed layout and a CAPTCHA stop (REQ-b7, b10).
+- [x] The evidence vault verifies a hash chain, and a tampering demo fails verification (REQ-l).
+- [x] A PDF report plus CSV/XLSX files export with SHA-256 hashes and export times (E6, REQ-m).
+- [x] All Section C record fields are visible somewhere in the UI.
+- [x] Capability Matrix says "Live-demonstrated: No" for mocked connectors, and the Submission Readiness list is complete (D1, F).
+- [x] Profiles include every field in REQ-k, are marked as intelligence (not identification), and show verification states.
+- [x] Original records remain read-only and distinct from AI and annotation layers everywhere (R5).
+
+The [submission materials](../README.md#submission-materials) document the simulated acceptance run. Live connector demonstrations are tracked as a later milestone.
 
 ---
 

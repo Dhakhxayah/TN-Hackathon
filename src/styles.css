@@ -410,3 +410,6 @@ tbody tr:hover { background-color: var(--hover); }
   .btn.global-pause span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+.profile-content { display: grid; min-width: 0; gap: 16px; }
+.profile-content .finding p { margin-bottom: 4px; }
