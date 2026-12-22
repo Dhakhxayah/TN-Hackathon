@@ -1,3 +1,4 @@
+import { caseAssociations } from './model'
 import type { AppState, CaseFile, Thread, Verification } from './model'
 
 export interface ProfileFinding {
@@ -12,10 +13,10 @@ export function accountProfile(state: AppState, caseFile: CaseFile, thread: Thre
   const incoming = thread.messages.filter(message => message.author === 'Counterpart')
   const sources = incoming.map(message => message.id)
   const claims = thread.indicators.filter(item => item.type === 'Location')
-  const links = state.associations.filter(item => item.threadIds.includes(thread.id)).flatMap(item => {
+  const links = caseAssociations(state, caseFile.id).filter(item => item.threadIds.includes(thread.id)).flatMap(item => {
     const counterpart = state.threads.find(other => other.id === item.threadIds.find(id => id !== thread.id))
     if (!counterpart) return []
-    return [{ ...item, counterpart, caseRef: state.cases.find(record => record.id === counterpart.caseId)?.ref ?? counterpart.caseId }]
+    return [{ ...item, counterpart }]
   })
   const relatedIds = new Set(links.filter(link => link.tier === 'Exact' && link.decision !== 'Rejected').map(link => link.counterpart.id))
   const otherClaims = state.threads.filter(other => relatedIds.has(other.id)).flatMap(other => other.indicators.filter(item => item.type === 'Location' && item.review !== 'Rejected'))
@@ -27,11 +28,14 @@ export function accountProfile(state: AppState, caseFile: CaseFile, thread: Thre
   const promotion = incoming.find(message => /triple|reward|scheme|advertised/i.test(message.body))
   if (promotion) findings.push(finding('promotion', 'Promotional claims', 'The account described a return, reward, or advertised scheme.', [promotion.id]))
   if (payments.length) findings.push(finding('payment', 'Payment references', 'Payment details appear in the original records.', payments.flatMap(item => item.sources)))
-  const contradictions: ProfileFinding[] = []
+  const contradictions: (ProfileFinding & { claimIds: [string, string] })[] = []
   for (const claim of claims.filter(item => item.review !== 'Rejected')) {
     for (const other of otherClaims) {
       if (claim.value.trim().toLowerCase() === other.value.trim().toLowerCase()) continue
-      contradictions.push(finding(`location/${claim.id}/${other.id}`, 'Conflicting location claims', `${claim.value} and ${other.value} were stated by accounts with a shared indicator.`, [...claim.sources, ...other.sources]))
+      contradictions.push({
+        ...finding(`location/${claim.id}/${other.id}`, 'Conflicting location claims', `${claim.value} and ${other.value} were stated by accounts with a shared indicator.`, [...claim.sources, ...other.sources]),
+        claimIds: [claim.id, other.id],
+      })
     }
   }
   const questions = [

@@ -7,22 +7,6 @@ import type { CaseFile, Lead, Message, Mode, Platform, Thread } from './model'
 import { canOperate, canReview } from './store'
 import { Badge, ButtonLink, Empty, EventList, Modal, PageHead, Panel, PlatformIcon, SourceButton, useWorkspace } from './ui'
 
-export function Cases() {
-  const { state, go, setCase, role } = useWorkspace()
-  const [filter, setFilter] = useState('')
-  const [query, setQuery] = useState('')
-  const cases = state.cases.filter(item => (!filter || item.approval === filter) && `${item.ref} ${item.category} ${item.investigator}`.toLowerCase().includes(query.toLowerCase()))
-  return <>
-    <PageHead title="Cases" description="Create cases and review investigation progress." actions={<button className="btn primary" disabled={!canOperate(role)} onClick={() => go('cases/new')}><Plus size={17} />New case</button>} />
-    <Panel>
-      <div className="filters"><input aria-label="Search cases" placeholder="Search cases…" value={query} onChange={event => setQuery(event.target.value)} /><select aria-label="Approval status" value={filter} onChange={event => setFilter(event.target.value)}><option value="">All approval states</option><option>Approved</option><option>Awaiting approval</option><option>Rejected</option></select></div>
-      {cases.length ? <div className="table-wrap"><table><thead><tr><th>Case reference</th><th>Category</th><th>Lead investigator</th><th>Priority</th><th>Engagement</th><th>Date</th><th /></tr></thead><tbody>
-        {cases.map(item => <tr key={item.id}><td><button className="text-btn" onClick={() => { setCase(item.id); go(`case/${item.id}`) }}>{item.ref}</button></td><td>{item.category}</td><td>{item.investigator}</td><td><Badge>{item.priority}</Badge></td><td><Badge>{item.approval}</Badge></td><td>{formatDate(item.date)}</td><td><ChevronRight size={16} className="dim" /></td></tr>)}
-      </tbody></table></div> : <Empty title="No matching cases" />}
-    </Panel>
-  </>
-}
-
 const steps = ['Case basics', 'Counterpart leads', 'Background', 'Accounts and scope', 'Objective and limits', 'Review']
 const eligible = (Object.keys(platforms) as Platform[]).filter(platform => platforms[platform].accounts > 0)
 
@@ -101,7 +85,7 @@ export function Wizard() {
               <Field label="Working hours"><input value={form.workingHours} onChange={event => change('workingHours', event.target.value)} /></Field>
               <Field label="Escalation triggers" wide><input value={form.triggers} onChange={event => change('triggers', event.target.value)} /></Field>
             </>}
-            {step === 5 && <div className="wide"><ScopeSummary caseFile={form} /><div className="notice"><ShieldCheck size={18} />The engagement stays awaiting approval until an investigator or supervisor reviews its scope.</div></div>}
+            {step === 5 && <div className="wide"><ScopeSummary caseFile={form} showReference /><div className="notice"><ShieldCheck size={18} />The engagement stays awaiting approval until an investigator or supervisor reviews its scope.</div></div>}
             {error && <p className="form-error wide" role="alert">{error}</p>}
           </div>
           <div className="form-actions"><button className="btn" type="button" onClick={() => step ? setStep(step - 1) : go('cases')}><ArrowLeft size={16} />{step ? 'Back' : 'Cancel'}</button><button className="btn primary" type="submit" disabled={!canOperate(role)}>{step === 5 ? 'Submit for approval' : 'Continue'}<ArrowRight size={16} /></button></div>
@@ -111,9 +95,9 @@ export function Wizard() {
   </>
 }
 
-function ScopeSummary({ caseFile }: { caseFile: CaseFile }) {
+function ScopeSummary({ caseFile, showReference = false }: { caseFile: CaseFile; showReference?: boolean }) {
   return <dl className="details">
-    <div><dt>Case reference</dt><dd>{caseFile.ref}</dd></div><div><dt>Category</dt><dd>{caseFile.category}</dd></div>
+    {showReference && <div><dt>Case reference</dt><dd>{caseFile.ref}</dd></div>}<div><dt>Category</dt><dd>{caseFile.category}</dd></div>
     <div><dt>Investigator</dt><dd>{caseFile.investigator} · {caseFile.unit}</dd></div><div><dt>Objective</dt><dd>{caseFile.objective}</dd></div>
     <div><dt>Lead and account</dt><dd>{caseFile.leads.map(lead => <span className="line" key={`${lead.platform}-${lead.counterpart}`}>{lead.counterpart} · {lead.platform} · {lead.account} · {lead.contact}</span>)}</dd></div>
     <div><dt>Limits</dt><dd>{caseFile.maxMessages} messages · {caseFile.maxHours} hours</dd></div>
@@ -125,18 +109,18 @@ function ScopeSummary({ caseFile }: { caseFile: CaseFile }) {
 }
 
 export function CaseWorkspace({ id }: { id: string }) {
-  const { state, go, setCase, dispatch, role } = useWorkspace()
+  const { state, go, dispatch, role } = useWorkspace()
   const item = state.cases.find(candidate => candidate.id === id)
   if (!item) return <Empty title="Case unavailable" />
   const threads = state.threads.filter(thread => thread.caseId === item.id)
   const related = [{ title: 'Indicators', path: 'indicators' }, { title: 'Intelligence graph', path: 'graph' }, { title: 'Fraud analysis', path: 'fraud' }, { title: 'Profiles', path: 'profiles' }, { title: 'Evidence', path: 'evidence' }, { title: 'Reports', path: 'reports' }]
   return <>
-    <PageHead title={item.ref} parent={{ title: 'Cases', click: () => go('cases') }} description={item.category} actions={<><Badge dot>{item.approval}</Badge><button className="btn" disabled={!canOperate(role) || !threads.some(thread => thread.status === 'Active')} onClick={() => threads.filter(thread => thread.status === 'Active').forEach(thread => dispatch({ type: 'control', threadId: thread.id, control: 'Pause', role }))}><Pause size={16} />Pause case</button></>} />
+    <PageHead title="Case workspace" description={item.category} actions={<><button className="btn primary" disabled={!canOperate(role)} onClick={() => go('cases/new')}><Plus size={16} />New case</button><Badge dot>{item.approval}</Badge><button className="btn" disabled={!canOperate(role) || !threads.some(thread => thread.status === 'Active')} onClick={() => threads.filter(thread => thread.status === 'Active').forEach(thread => dispatch({ type: 'control', threadId: thread.id, control: 'Pause', role }))}><Pause size={16} />Pause case</button></>} />
     <div className="dashboard-row">
-      <Panel title="Case overview" action={<ButtonLink onClick={() => go(`approval/${item.id}`)}>Engagement scope</ButtonLink>}><ScopeSummary caseFile={item} /></Panel>
+      <Panel title="Case overview" action={<ButtonLink onClick={() => go(`approval/${item.id}`)}>Engagement scope</ButtonLink>}><ScopeSummary caseFile={item} /><dl className="details"><div><dt>Priority</dt><dd>{item.priority}</dd></div><div><dt>Date</dt><dd>{formatDate(item.date)}</dd></div></dl></Panel>
       <Panel title="Conversations"><ThreadRows threads={threads} /></Panel>
     </div>
-    <Panel title="Investigation records"><div className="case-links">{related.map(link => <button className="btn" key={link.path} onClick={() => { setCase(item.id); go(link.path) }}>{link.title}<ArrowUpRightIcon /></button>)}</div></Panel>
+    <Panel title="Investigation records"><div className="case-links">{related.map(link => <button className="btn" key={link.path} onClick={() => go(link.path)}>{link.title}<ArrowUpRightIcon /></button>)}</div></Panel>
   </>
 }
 
@@ -153,7 +137,7 @@ export function Approval({ id }: { id: string }) {
   const threads = state.threads.filter(thread => thread.caseId === id)
   const pending = item.approval === 'Awaiting approval'
   return <>
-    <PageHead title="Engagement approval" description={item.ref} parent={{ title: 'Approvals & alerts', click: () => go('approvals') }} actions={<Badge dot>{item.approval}</Badge>} />
+    <PageHead title="Engagement approval" parent={{ title: 'Approvals & alerts', click: () => go('approvals') }} actions={<Badge dot>{item.approval}</Badge>} />
     <div className="dashboard-row">
       <Panel title="Proposed scope"><ScopeSummary caseFile={item} /></Panel>
       <Panel title="Authorization" description="Review permissions and autonomy before approving.">
@@ -181,36 +165,34 @@ export function Approval({ id }: { id: string }) {
 }
 
 export function Approvals() {
-  const { state, go, setCase } = useWorkspace()
-  const waiting = state.cases.filter(item => item.approval === 'Awaiting approval')
+  const { state, caseFile, go } = useWorkspace()
+  const waiting = caseFile.approval === 'Awaiting approval'
   return <><PageHead title="Approvals & alerts" description="Review pending engagement scopes and operational alerts." />
-    <Panel title="Pending approvals" action={<Badge>{String(waiting.length)}</Badge>}>{waiting.length ? <div className="attention-list">{waiting.map(item => <button className="attention-item" key={item.id} onClick={() => { setCase(item.id); go(`approval/${item.id}`) }}><span className="feature-icon amber"><ShieldCheck size={17} /></span><span className="attention-copy"><strong>{item.ref}</strong><small>{item.category} · {item.investigator}</small></span><Badge>{item.approval}</Badge><ChevronRight size={15} /></button>)}</div> : <Empty title="No pending approvals" />}</Panel>
-    <Panel title="Alerts"><EventList events={state.events.filter(item => item.kind === 'Alert')} /></Panel>
+    <Panel title="Pending approvals" action={<Badge>{waiting ? '1' : '0'}</Badge>}>{waiting ? <div className="attention-list"><button className="attention-item" onClick={() => go(`approval/${caseFile.id}`)}><span className="feature-icon amber"><ShieldCheck size={17} /></span><span className="attention-copy"><strong>{caseFile.category}</strong><small>{caseFile.investigator}</small></span><Badge>{caseFile.approval}</Badge><ChevronRight size={15} /></button></div> : <Empty title="No pending approvals" />}</Panel>
+    <Panel title="Alerts"><EventList events={state.events.filter(item => item.kind === 'Alert' && (!item.caseId || item.caseId === caseFile.id))} /></Panel>
   </>
 }
 
-export function ThreadRows({ threads }: { threads: Thread[] }) {
-  const { go, state } = useWorkspace()
+function ThreadRows({ threads }: { threads: Thread[] }) {
+  const { go } = useWorkspace()
   if (!threads.length) return <Empty title="No matching conversations" />
   return <div className="thread-list">{threads.map(thread => <button className="thread-row" key={thread.id} onClick={() => go(`conversation/${thread.id}`)}>
-    <PlatformIcon platform={thread.platform} /><span className="attention-copy"><strong>{thread.counterpart}</strong><small>{thread.platform} · {state.cases.find(item => item.id === thread.caseId)?.ref}</small></span>
+    <PlatformIcon platform={thread.platform} /><span className="attention-copy"><strong>{thread.counterpart}</strong><small>{thread.platform}</small></span>
     <span className="thread-preview">{thread.messages.at(-1)?.body ?? 'No messages recorded'}</span><Badge dot>{thread.status}</Badge><ChevronRight size={16} className="dim" />
   </button>)}</div>
 }
 
 export function Inbox({ search }: { search: string }) {
-  const { state } = useWorkspace()
+  const { state, caseFile } = useWorkspace()
   const [status, setStatus] = useState(new URLSearchParams(search).get('status') ?? '')
   const [platform, setPlatform] = useState('')
   const [query, setQuery] = useState('')
-  const [caseId, setCaseId] = useState('')
-  const threads = state.threads.filter(thread => (!status || thread.status === status) && (!platform || thread.platform === platform) &&
-    (!caseId || thread.caseId === caseId) && `${thread.counterpart} ${thread.messages.at(-1)?.body ?? ''}`.toLowerCase().includes(query.toLowerCase()))
+  const threads = state.threads.filter(thread => thread.caseId === caseFile.id && (!status || thread.status === status) && (!platform || thread.platform === platform) &&
+    `${thread.counterpart} ${thread.messages.at(-1)?.body ?? ''}`.toLowerCase().includes(query.toLowerCase()))
   return <><PageHead title="Unified inbox" description="Review conversations and intervene in simulated engagements." />
     <Panel><div className="filters"><input aria-label="Search conversations" placeholder="Search conversations…" value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Conversation status" value={status} onChange={event => setStatus(event.target.value)}><option value="">All states</option>{['Active', 'Paused', 'Manual', 'Awaiting approval', 'Completed', 'Failed'].map(item => <option key={item}>{item}</option>)}</select>
       <select aria-label="Platform" value={platform} onChange={event => setPlatform(event.target.value)}><option value="">All platforms</option>{Object.keys(platforms).map(item => <option key={item}>{item}</option>)}</select>
-      <select aria-label="Case" value={caseId} onChange={event => setCaseId(event.target.value)}><option value="">All cases</option>{state.cases.map(item => <option value={item.id} key={item.id}>{item.ref}</option>)}</select>
     </div><ThreadRows threads={threads} /></Panel>
   </>
 }
@@ -227,7 +209,7 @@ function MessageBody({ message, thread }: { message: Message; thread: Thread }) 
 }
 
 export function Conversation({ id }: { id: string }) {
-  const { state, dispatch, role, go, setCase, notify } = useWorkspace()
+  const { state, dispatch, role, go, notify } = useWorkspace()
   const thread = state.threads.find(item => item.id === id)
   const caseFile = state.cases.find(item => item.id === thread?.caseId)
   const [layer, setLayer] = useState('Original')
@@ -272,7 +254,7 @@ export function Conversation({ id }: { id: string }) {
     ? walletQuestionAsked ? 'Is there supporting documentation for that wallet reference?' : walletQuestion
     : 'Is there another contact or listing reference?')
   return <>
-    <PageHead title={thread.counterpart} description={`${thread.platform} · ${caseFile.ref}`} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>SIMULATED</Badge></>} />
+    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>SIMULATED</Badge></>} />
     <div className="conversation-toolbar">
       <div className="action-group">
         {thread.status === 'Active' && <button className="btn" disabled={!writable} onClick={() => control('Pause')}><Pause size={16} />Pause</button>}
@@ -281,7 +263,7 @@ export function Conversation({ id }: { id: string }) {
         {live && <><button className="btn" disabled={!writable} onClick={() => { control('Escalate'); notify('Supervisor review requested') }}><Flag size={16} />Escalate</button><button className="btn danger" disabled={!writable} onClick={() => setClosing(true)}><Square size={15} />Stop & close</button></>}
         {thread.status === 'Awaiting approval' && <button className="btn primary" onClick={() => go(`approval/${caseFile.id}`)}><ShieldCheck size={16} />Review engagement</button>}
       </div>
-      <div className="action-group"><select aria-label="Autonomy mode" disabled={!writable || !live} value={thread.mode} onChange={event => dispatch({ type: 'mode', threadId: id, role, mode: event.target.value as Mode })}><option>Suggest</option><option>Supervised</option><option>Autonomous</option></select><button className="btn" onClick={() => { setCase(caseFile.id); go(`reports?thread=${id}`) }}><FileDown size={16} />Export</button></div>
+      <div className="action-group"><select aria-label="Autonomy mode" disabled={!writable || !live} value={thread.mode} onChange={event => dispatch({ type: 'mode', threadId: id, role, mode: event.target.value as Mode })}><option>Suggest</option><option>Supervised</option><option>Autonomous</option></select><button className="btn" onClick={() => go(`reports?thread=${id}`)}><FileDown size={16} />Export</button></div>
     </div>
     {thread.status === 'Manual' && <div className="notice"><Hand size={17} />You are in control.</div>}
     {thread.flags.map((flag, index) => <div className="notice warning" key={index}><CircleAlert size={17} />{flag}</div>)}

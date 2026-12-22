@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { AlertTriangle, ArrowRight, Bot, Check, ChevronRight, CircleHelp, FlaskConical, Pause, Play, RotateCcw, ShieldCheck } from 'lucide-react'
+import { ClueCard } from './ClueQueue'
+import { caseClues } from './clues'
 import { platforms } from './model'
 import type { Platform } from './model'
 import { canOperate } from './store'
@@ -9,13 +11,14 @@ const platformKeys = Object.keys(platforms) as Platform[]
 const functions = ['Account connection & authentication', 'Receive messages', 'Send permitted messages', 'Retrieve history', 'Monitor delivery and connection', 'Handle attachments', 'Report restrictions and errors']
 
 export function Integrations({ id }: { id?: string }) {
-  const { go, notify } = useWorkspace()
+  const { state, caseFile, go, notify } = useWorkspace()
   const [connect, setConnect] = useState(false)
   const platform = platformKeys.find(item => item === id)
+  const webSessions = state.threads.filter(thread => thread.caseId === caseFile.id && ['C4', 'C5'].includes(thread.id))
   if (platform) {
     const item = platforms[platform]
     return <><PageHead title={platform} description={item.note} parent={{ title: 'Integrations', click: () => go('integrations') }} actions={<><Badge dot>{item.state}</Badge><Badge>SIMULATED</Badge></>} />
-      <div className="dashboard-row"><Panel title="Connector account"><div className="panel-body stack"><PlatformIcon platform={platform} /><p>{item.accounts} simulated {item.accounts === 1 ? 'account' : 'accounts'}</p><p className="dim">Live demonstration status: No</p><button className="btn primary" onClick={() => setConnect(true)}>Connect account</button>{platform === 'E-commerce' && <div className="action-group"><ButtonLink onClick={() => go('web/C4')}>ShopNest session</ButtonLink><ButtonLink onClick={() => go('web/C5')}>MegaDeal session</ButtonLink></div>}</div></Panel>
+      <div className="dashboard-row"><Panel title="Connector account"><div className="panel-body stack"><PlatformIcon platform={platform} /><p>{item.accounts} simulated {item.accounts === 1 ? 'account' : 'accounts'}</p><p className="dim">Live demonstration status: No</p><button className="btn primary" onClick={() => setConnect(true)}>Connect account</button>{platform === 'E-commerce' && webSessions.length > 0 && <div className="action-group">{webSessions.map(thread => <ButtonLink key={thread.id} onClick={() => go(`web/${thread.id}`)}>{thread.id === 'C4' ? 'ShopNest session' : 'MegaDeal session'}</ButtonLink>)}</div>}</div></Panel>
       <Panel title="Standard functions"><div className="panel-body stack">{functions.map((name, index) => <div className="finding" key={name}><span>{name}</span><Badge>{index === 6 || item.state === 'Connected' ? 'Simulated' : item.accounts ? 'Limited' : 'Unavailable'}</Badge></div>)}</div></Panel></div>
       {connect && <Modal title={`Simulate connection to ${platform}`} close={() => setConnect(false)}><div className="stack"><p>{item.note}</p><Badge>SIMULATED</Badge><button className="btn primary" onClick={() => { setConnect(false); notify(`${platform}: simulated result · ${item.state}`) }}>Run mock connection</button></div></Modal>}
     </>
@@ -52,9 +55,9 @@ export function Capabilities() {
 }
 
 export function Audit({ agents = false }: { agents?: boolean }) {
-  const { state } = useWorkspace()
+  const { state, caseFile } = useWorkspace()
   const [filter, setFilter] = useState('')
-  const events = state.events.filter(event => (!agents || event.kind === 'Agent' || event.actor === 'Policy engine') && (!filter || `${event.label} ${event.detail} ${event.actor} ${event.kind}`.toLowerCase().includes(filter.toLowerCase())))
+  const events = state.events.filter(event => (!event.caseId || event.caseId === caseFile.id) && (!agents || event.kind === 'Agent' || event.actor === 'Policy engine') && (!filter || `${event.label} ${event.detail} ${event.actor} ${event.kind}`.toLowerCase().includes(filter.toLowerCase())))
   return <><PageHead title={agents ? 'Agent activity' : 'Audit log'} description={agents ? 'Follow simulated agent activity and policy decisions.' : 'Review timestamped actions, approvals and evidence decisions.'} />
     {agents && <div className="integration-grid">{['Conversation agent', 'Extraction agent', 'Correlation agent', 'Reporting agent'].map(name => <Panel key={name}><div className="panel-body stack"><span className="feature-icon violet"><Bot size={18} /></span><strong>{name}</strong><Badge>SIMULATED</Badge></div></Panel>)}</div>}
     <Panel title={agents ? 'Agent events' : 'Activity history'}><div className="filters"><input aria-label="Search audit events" placeholder="Search events…" value={filter} onChange={event => setFilter(event.target.value)} /></div><EventList events={events} /></Panel>
@@ -62,13 +65,13 @@ export function Audit({ agents = false }: { agents?: boolean }) {
 }
 
 export function Policy() {
-  const { state, dispatch, role, go } = useWorkspace()
-  const demo = state.threads.find(item => item.id === 'C1')
+  const { state, caseFile, dispatch, role, go } = useWorkspace()
+  const demo = state.threads.find(item => item.id === 'C1' && item.caseId === caseFile.id)
   return <><PageHead title="Policy & guardrails" description="Inspect locked engagement boundaries and simulated policy blocks." />
     <Panel title="Locked rules"><div className="panel-body stack">{['Approval is required before engagement.', 'New scope requires fresh authorization.', 'Credential and OTP requests are blocked.', 'Payment execution is blocked.', 'Browser sessions stop at CAPTCHA or an authentication barrier.', 'All demo contacts and message delivery are simulated.'].map(rule => <div className="finding" key={rule}><span className="inline-meta"><ShieldCheck size={16} />{rule}</span><Badge>Locked</Badge></div>)}
-      <button className="btn" disabled={!canOperate(role) || state.paused || demo?.status !== 'Active'} onClick={() => dispatch({ type: 'simulate', variant: 'blocked', threadId: 'C1', role })}>Run blocked OTP example</button>
-      <ButtonLink onClick={() => go('conversation/C1')}>Open demo conversation</ButtonLink>
-    </div></Panel><Panel title="Blocked-action log"><EventList events={state.events.filter(event => event.actor === 'Policy engine')} /></Panel>
+      {demo && <><button className="btn" disabled={!canOperate(role) || state.paused || demo.status !== 'Active'} onClick={() => dispatch({ type: 'simulate', variant: 'blocked', threadId: 'C1', role })}>Run blocked OTP example</button>
+      <ButtonLink onClick={() => go('conversation/C1')}>Open demo conversation</ButtonLink></>}
+    </div></Panel><Panel title="Blocked-action log"><EventList events={state.events.filter(event => event.actor === 'Policy engine' && event.caseId === caseFile.id)} /></Panel>
   </>
 }
 
@@ -103,15 +106,59 @@ const walkthrough = [
   ['Verify and export evidence', 'Verify the original record chain or download the linked report.', 'evidence'],
 ] as const
 
+const clueSteps = ['Reveal a clue', 'Inspect the source', 'Record a decision', 'Export the report']
+
+function ClueWalkthrough() {
+  const { state, dispatch, role, go, setCase, source } = useWorkspace()
+  const [inspectedClue, setInspectedClue] = useState('')
+  const thread = state.threads.find(item => item.id === 'C1' && item.caseId === 'demo-case')
+  const review = caseClues(state, 'demo-case').find(item => item.clue.id.startsWith('demo-case/wallet/C1/'))
+  const reviewed = review?.status === 'Follow-up' || review?.status === 'Completed'
+  const ready = reviewed && review.includeInReport
+  const exported = ready && state.exports.some(item => item.caseId === 'demo-case' && !item.name.endsWith('.json') && item.clueIds?.includes(review.clue.id))
+  const step = !review ? 0 : inspectedClue !== review.clue.id && review.status === 'Needs review' ? 1 : ready ? 3 : 2
+
+  function openReport() {
+    setCase('demo-case')
+    go('reports?demo=clue')
+  }
+
+  return <Panel title="Guided clue demo" action={<Badge>SIMULATED</Badge>}>
+    <div className="panel-body stack">
+      <ol className="clue-steps">{clueSteps.map((label, index) => <li key={label} aria-current={!exported && step === index ? 'step' : undefined}>
+        {(exported || index < step) && <Check size={15} />}{label}
+      </li>)}</ol>
+      {!review && <>
+        <p>Reveal a wallet disclosure in the seeded Telegram conversation.</p>
+        <div className="action-group"><button className="btn primary" disabled={!canOperate(role) || state.paused || thread?.status !== 'Active'} onClick={() => {
+          setCase('demo-case')
+          dispatch({ type: 'simulate', threadId: 'C1', variant: 'surprise', role })
+        }}>Reveal wallet clue</button></div>
+        {(state.paused || thread?.status !== 'Active') && <p className="dim">Use Reset demo to restore the active Telegram scenario.</p>}
+      </>}
+      {review && step === 1 && <div className="action-group"><button className="btn primary" onClick={() => {
+        setCase('demo-case')
+        setInspectedClue(review.clue.id)
+        source(review.clue.sources)
+      }}>Inspect wallet disclosure</button></div>}
+      {review && step >= 2 && <ClueCard review={review} />}
+      {ready && <div className="action-group"><button className="btn primary" onClick={openReport}>Open evidence-linked report<ArrowRight size={16} /></button></div>}
+      {exported && <p role="status">Demo complete. The exported report includes the clue, its review status, and the original record references.</p>}
+    </div>
+  </Panel>
+}
+
 export function TestLab() {
   const { state, dispatch, role, go, setCase, notify } = useWorkspace()
   const [step, setStep] = useState(0)
   const [reset, setReset] = useState(false)
+  const [demoRun, setDemoRun] = useState(0)
   const [title, details, path] = walkthrough[step]
   return <><PageHead title="Test lab" description="Rehearse the investigation with fictional data and scripted agent behaviour." actions={<button className="btn danger" disabled={!canOperate(role)} onClick={() => setReset(true)}><RotateCcw size={16} />Reset demo</button>} />
+    <ClueWalkthrough key={demoRun} />
     <div className="report-layout"><Panel title="Guided walkthrough"><div className="step-list">{walkthrough.map(([name], index) => <button key={name} className={index === step ? 'current' : ''} onClick={() => setStep(index)}><span>{index + 1}</span>{name}</button>)}</div></Panel>
       <Panel title={title} action={<Badge>SIMULATED</Badge>}><div className="panel-body stack"><span className="feature-icon violet"><FlaskConical size={19} /></span><p>{details}</p><div className="action-group"><button className="btn primary" onClick={() => { setCase('demo-case'); go(path) }}>Open step<ArrowRight size={16} /></button><button className="btn" disabled={step === walkthrough.length - 1} onClick={() => setStep(step + 1)}>Next step</button></div>
       <div className="draft-box"><strong><CircleHelp size={16} />Demo controls</strong><p>{state.paused ? 'The global AI pause is active.' : 'The simulation is available.'}</p><button className="btn" disabled={!canOperate(role) || state.paused || state.threads.find(thread => thread.id === 'C1')?.status !== 'Active'} onClick={() => dispatch({ type: 'control', threadId: 'C1', control: 'Pause', role })}><Pause size={15} />Pause Telegram scenario</button></div></div></Panel></div>
-    {reset && <Modal title="Reset fictional demo data" close={() => setReset(false)}><div className="stack"><p>Reset removes local cases, review decisions and export history, and restores the seeded scenario.</p><div className="action-group"><button className="btn" onClick={() => setReset(false)}>Cancel</button><button className="btn danger" onClick={() => { dispatch({ type: 'reset' }); setCase('demo-case'); setStep(0); setReset(false); notify('Demo reset') }}>Reset demo</button></div></div></Modal>}
+    {reset && <Modal title="Reset fictional demo data" close={() => setReset(false)}><div className="stack"><p>Reset removes local cases, review decisions and export history, and restores the seeded scenario.</p><div className="action-group"><button className="btn" onClick={() => setReset(false)}>Cancel</button><button className="btn danger" onClick={() => { dispatch({ type: 'reset' }); setCase('demo-case'); setStep(0); setDemoRun(run => run + 1); setReset(false); notify('Demo reset') }}>Reset demo</button></div></div></Modal>}
   </>
 }

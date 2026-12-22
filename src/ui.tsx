@@ -32,8 +32,8 @@ export function PlatformIcon({ platform, small = false }: { platform: Platform; 
 
 const badgeColors: Record<string, string> = {
   Active: 'green', Connected: 'green', Accepted: 'green', Approved: 'green', Verified: 'green',
-  High: 'amber', Paused: 'amber', Restricted: 'amber', Pending: 'amber', 'Needs evidence': 'amber', 'Unverified claim': 'amber',
-  Medium: 'sky', 'Awaiting approval': 'sky', 'Pending approval': 'sky', Exact: 'sky', Manual: 'sky', 'Observed identifier': 'sky',
+  High: 'amber', Paused: 'amber', Restricted: 'amber', Pending: 'amber', 'Needs evidence': 'amber', 'Unverified claim': 'amber', 'Needs review': 'amber',
+  Medium: 'sky', 'Awaiting approval': 'sky', 'Pending approval': 'sky', Exact: 'sky', Manual: 'sky', 'Observed identifier': 'sky', 'Follow-up': 'sky',
   Error: 'red', Failed: 'red', Rejected: 'red', 'Tamper detected': 'red',
   SIMULATED: 'violet', 'AI inference': 'violet', Probable: 'violet',
 }
@@ -78,7 +78,7 @@ export function EventList({ events, compact = false }: { events: AppState['event
       const Icon = event.kind === 'Alert' ? CircleAlert : event.kind === 'Evidence' ? Fingerprint : event.kind === 'Approval' ? Check : event.kind === 'Agent' ? Link2 : MessageSquare
       return <div className="event-row" key={event.id}>
         <span className={`event-icon ${event.kind.toLowerCase()}`}><Icon size={16} /></span>
-        <div className="event-text">{event.threadId ? <button onClick={() => go(`conversation/${event.threadId}`)}>{event.label}</button> : <strong>{event.label}</strong>}<p>{event.detail}{!compact && ` · ${event.actor}`}</p></div>
+        <div className="event-text">{event.threadId ? <button onClick={() => go(`conversation/${event.threadId}`)}>{event.label}</button> : <strong>{event.label}</strong>}<p>{event.detail}{!compact && ` · ${event.actor}`}</p>{!compact && !!event.sources?.length && <SourceButton ids={event.sources} />}</div>
         <time dateTime={event.at}>{formatTime(event.at)}</time>
       </div>
     })}

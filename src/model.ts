@@ -104,7 +104,27 @@ export interface Event {
   detail: string
   caseId?: string
   threadId?: string
+  sources?: string[]
+  clueId?: string
   kind: 'Control' | 'Agent' | 'Evidence' | 'Approval' | 'Alert'
+}
+
+export interface CaseClue {
+  id: string
+  caseId: string
+  threadIds: string[]
+  sources: string[]
+  title: string
+  finding: string
+  reason: string
+  nextStep: string
+}
+
+export interface ClueReview {
+  clue: CaseClue
+  status: 'Needs review' | 'Follow-up' | 'Completed' | 'Dismissed'
+  note?: string
+  includeInReport: boolean
 }
 
 export interface ExportItem {
@@ -114,6 +134,7 @@ export interface ExportItem {
   hash: string
   at: string
   size: number
+  clueIds?: string[]
 }
 
 export interface AppState {
@@ -125,6 +146,12 @@ export interface AppState {
   paused: boolean
   fraudReviews: Record<string, Verification>
   profileReviews?: Record<string, Verification>
+  clueReviews?: Record<string, ClueReview>
+}
+
+export function caseAssociations(state: AppState, caseId: string) {
+  const threadIds = new Set(state.threads.filter(thread => thread.caseId === caseId).map(thread => thread.id))
+  return state.associations.filter(item => item.caseId === caseId && item.threadIds.every(id => threadIds.has(id)))
 }
 
 export const categories = ['Investment / trading fraud', 'Fake employment / recruitment', 'Task-based scam', 'Fraudulent e-commerce', 'Customer-care impersonation', 'Loan / financial-service fraud', 'Other online financial fraud']

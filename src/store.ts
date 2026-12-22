@@ -1,5 +1,6 @@
+import { associationClue, caseClues } from './clues'
 import { addDemoCoverage, makeIndicator, makeThread, seed, timestamp, uid } from './model'
-import type { AppState, CaseFile, Event, Indicator, Message, Mode, Role, Thread } from './model'
+import type { AppState, CaseFile, ClueReview, Event, Indicator, Message, Mode, Role, Thread } from './model'
 import { accountProfile } from './profile'
 
 const storageKey = 'tn-honeypot-poc-v1'
@@ -35,7 +36,9 @@ export type Action =
   | { type: 'draft'; threadId: string; text?: string; role: Role }
   | { type: 'annotate'; threadId: string; text: string; role: Role }
   | { type: 'indicator'; threadId: string; indicatorId: string; review: Indicator['review']; note?: string; role: Role }
-  | { type: 'association'; associationId: string; decision: AppState['associations'][number]['decision']; role: Role }
+  | { type: 'association'; associationId: string; decision: AppState['associations'][number]['decision']; reason?: string; role: Role }
+  | { type: 'clue-review'; caseId: string; clueId: string; status: ClueReview['status']; note?: string; role: Role }
+  | { type: 'clue-report'; caseId: string; clueId: string; include: boolean; role: Role }
   | { type: 'fraud'; threadId: string; review: Indicator['review']; role: Role }
   | { type: 'profile-review'; threadId: string; fieldId: string; review: Indicator['review']; role: Role }
   | { type: 'follow-up'; threadId: string; question: string; role: Role }
@@ -45,8 +48,8 @@ export type Action =
 export const canOperate = (role: Role) => role === 'Investigator' || role === 'Supervisor'
 export const canReview = (role: Role) => role !== 'Admin / Auditor'
 
-function log(state: AppState, kind: Event['kind'], actor: string, label: string, detail: string, caseId?: string, threadId?: string): AppState {
-  return { ...state, events: [{ id: uid(), at: timestamp(), actor, label, detail, caseId, threadId, kind }, ...state.events] }
+function log(state: AppState, kind: Event['kind'], actor: string, label: string, detail: string, caseId?: string, threadId?: string, evidence?: Pick<Event, 'sources' | 'clueId'>): AppState {
+  return { ...state, events: [{ id: uid(), at: timestamp(), actor, label, detail, caseId, threadId, kind, ...evidence }, ...state.events] }
 }
 
 function replaceThread(state: AppState, thread: Thread) {
@@ -88,7 +91,7 @@ function findAssociations(state: AppState, thread: Thread, indicators: Indicator
   for (const indicator of indicators) {
     if (!['Phone', 'UPI ID', 'Wallet'].includes(indicator.type)) continue
     for (const other of state.threads) {
-      if (other.id === thread.id || other.platform === thread.platform) continue
+      if (other.caseId !== thread.caseId || other.id === thread.id || other.platform === thread.platform) continue
       const match = other.indicators.find(item => item.type === indicator.type && item.value === indicator.value)
       if (!match) continue
       const existing = [...state.associations, ...additions].some(item => item.threadIds.includes(thread.id) && item.threadIds.includes(other.id) && item.value === indicator.value)
@@ -152,8 +155,41 @@ export function reducer(state: AppState, action: Action): AppState {
   if (action.type === 'association' && canReview(action.role)) {
     const item = state.associations.find(match => match.id === action.associationId)
     if (!item || item.decision === action.decision) return state
-    return log({ ...state, associations: state.associations.map(match => match.id === item.id ? { ...match, decision: action.decision } : match) },
-      'Evidence', action.role, `Association ${action.decision.toLowerCase()}`, item.value, item.caseId)
+    const clue = associationClue(item)
+    const existing = caseClues(state, item.caseId).find(review => review.clue.id === clue.id)
+    const note = action.reason?.trim()
+    let review: ClueReview | undefined
+    if (action.decision === 'Needs evidence') {
+      review = { clue, status: 'Follow-up', note, includeInReport: true }
+    } else if (existing?.status === 'Follow-up' && (action.decision === 'Approved' || action.decision === 'Rejected')) {
+      review = { ...existing, status: 'Completed', note }
+    }
+    const next = {
+      ...state,
+      associations: state.associations.map(match => match.id === item.id ? { ...match, decision: action.decision } : match),
+      clueReviews: review ? { ...state.clueReviews, [clue.id]: review } : state.clueReviews,
+    }
+    return log(next, 'Evidence', action.role, `Association ${action.decision.toLowerCase()}`,
+      [item.value, note].filter(Boolean).join(' · '), item.caseId, undefined, { sources: item.sources })
+  }
+
+  if ((action.type === 'clue-review' || action.type === 'clue-report') && canReview(action.role)) {
+    const review = caseClues(state, action.caseId).find(item => item.clue.id === action.clueId)
+    if (!review) return state
+    const { clue } = review
+    const evidence = { sources: clue.sources, clueId: clue.id }
+    if (action.type === 'clue-report') {
+      if (review.includeInReport === action.include || review.status === 'Dismissed') return state
+      const next = { ...state, clueReviews: { ...state.clueReviews, [clue.id]: { ...review, includeInReport: action.include } } }
+      return log(next, 'Evidence', action.role, action.include ? 'Clue included in report' : 'Clue removed from report', clue.title, clue.caseId, undefined, evidence)
+    }
+    const { status } = action
+    const note = action.note?.trim()
+    if (status === review.status || ((status === 'Dismissed' || status === 'Completed') && !note)) return state
+    const statusLabels = { 'Needs review': 'Clue reopened', 'Follow-up': 'Clue follow-up created', Completed: 'Clue follow-up completed', Dismissed: 'Clue dismissed' }
+    const includeInReport = status === 'Follow-up' || (status !== 'Dismissed' && review.includeInReport)
+    const next = { ...state, clueReviews: { ...state.clueReviews, [clue.id]: { clue, status, note, includeInReport } } }
+    return log(next, 'Evidence', action.role, statusLabels[status], [clue.title, note].filter(Boolean).join(' · '), clue.caseId, undefined, evidence)
   }
 
   if (action.type === 'export') {

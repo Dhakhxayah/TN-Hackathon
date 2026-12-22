@@ -1,5 +1,6 @@
+import { reportClues } from './clues'
 import type { AppState, CaseFile, ExportItem, Message } from './model'
-import { platforms, timestamp, uid } from './model'
+import { caseAssociations, platforms, timestamp, uid } from './model'
 import { accountProfile } from './profile'
 
 export async function sha256(input: BufferSource | string) {
@@ -22,14 +23,22 @@ export async function buildChain(records: Message[]) {
 
 export type Format = 'PDF' | 'CSV' | 'XLSX' | 'JSON'
 
+export function evidenceMessages(threads: AppState['threads']) {
+  return threads.flatMap(thread => thread.messages).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+}
+
 export function reportData(state: AppState, caseFile: CaseFile, includePending: boolean, threadId?: string) {
-  const threads = state.threads.filter(item => item.caseId === caseFile.id && (!threadId || item.id === threadId))
+  const caseThreads = state.threads.filter(item => item.caseId === caseFile.id)
+  const threads = caseThreads.filter(item => !threadId || item.id === threadId)
   const threadIds = new Set(threads.map(thread => thread.id))
-  const messages = threads.flatMap(item => item.messages).sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+  const messages = evidenceMessages(threads)
   const indicators = threads.flatMap(item => item.indicators).filter(item => includePending || item.review === 'Accepted')
-  const associations = state.associations.filter(item => item.threadIds.some(id => threadIds.has(id)) && (includePending || item.decision === 'Approved'))
+  const associations = caseAssociations(state, caseFile.id).filter(item => item.threadIds.some(id => threadIds.has(id)) && (includePending || item.decision === 'Approved'))
   const approvals = state.events.filter(item => item.caseId === caseFile.id && item.kind === 'Approval')
-  const actions = state.events.filter(item => (item.caseId === caseFile.id || (item.kind === 'Control' && !item.caseId)) && (!threadId || !item.threadId || item.threadId === threadId))
+  const clues = reportClues(state, caseFile.id, threadId).filter(item => includePending || item.status !== 'Needs review')
+  const clueIds = new Set(clues.map(item => item.clue.id))
+  const actions = state.events.filter(item => (item.caseId === caseFile.id || (item.kind === 'Control' && !item.caseId)) &&
+    (!threadId || !item.threadId || item.threadId === threadId) && (!item.clueId || clueIds.has(item.clueId)))
   const profiles = threads.map(thread => ({ thread, ...accountProfile(state, caseFile, thread) }))
   const classification = profiles.filter(item => includePending || item.assessment.verification === 'Accepted').map(({ thread, assessment }) => ({
     account: thread.counterpart, ...assessment,
@@ -40,27 +49,36 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
     id: item.id, platform: item.platform, counterpart: item.counterpart, account: item.account,
     integration: platforms[item.platform].state, status: item.status, contact: item.contact,
   }))
-  const extraSourceIds = new Set(associations.flatMap(item => item.sources))
+  const extraSourceIds = new Set([
+    ...[associations, indicators, findings, classification].flatMap(items => items.flatMap(item => item.sources)),
+    ...clues.flatMap(item => item.clue.sources),
+    ...actions.flatMap(item => item.sources ?? []),
+  ])
   messages.forEach(item => extraSourceIds.delete(item.id))
-  const linkedRecords = state.threads.flatMap(item => item.messages).filter(item => extraSourceIds.has(item.id))
-  return { threads, accountRows, messages, indicators, associations, approvals, actions, classification, findings, linkedRecords }
+  const linkedRecords = evidenceMessages(caseThreads).filter(item => extraSourceIds.has(item.id))
+  return { threads, accountRows, messages, indicators, associations, approvals, actions, classification, findings, clues, linkedRecords }
 }
 
-export function consolidate(state: AppState, caseFile: CaseFile, includePending: boolean, threadId?: string) {
+function line(text: string, sources: string[] = []) { return { text, sources } }
+
+export function consolidate(state: AppState, caseFile: CaseFile, includePending: boolean, threadId?: string, { showCaseReference = true } = {}) {
   const data = reportData(state, caseFile, includePending, threadId)
   return [
-    { title: 'Case information', lines: [`${caseFile.ref} | ${caseFile.category} | ${caseFile.investigator}`, `Objective: ${caseFile.objective}`, `Engagement approval: ${caseFile.approval}`, caseFile.background].filter(Boolean) },
-    { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => `${item.platform} (SIMULATED) | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`) },
-    { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => `${item.at} | ${item.author} | ${item.delivery} | [${item.id}]`), ...data.actions.map(item => `${item.at} | ${item.actor} | ${item.label} | ${item.detail}`)] },
-    { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => `${item.type}: ${item.value} | ${item.classification} | ${item.review} [${item.sources.join(', ')}]${item.note ? ` | Investigator note: ${item.note}` : ''}`) },
-    { title: 'Correlated accounts and shared indicators', lines: data.associations.map(item => `${item.threadIds.map(id => state.threads.find(thread => thread.id === id)?.counterpart ?? id).join(' / ')} | ${item.label}: ${item.value} | ${item.tier} | ${item.decision} [${item.sources.join(', ')}]`) },
-    { title: 'Suggested fraud classifications', lines: [...data.classification.map(item => `${item.account} | ${item.category} | ${item.stage} | ${item.verification} | ${item.reason} [${item.sources.join(', ')}]`), ...data.findings.map(item => `${item.account} | ${item.label}: ${item.value} | ${item.review} [${item.sources.join(', ')}]`)] },
-    { title: 'Supporting messages and evidence references', lines: [...data.messages, ...data.linkedRecords].map(item => `[${item.id}] ${item.body}`) },
+    { title: 'Case information', lines: [[showCaseReference ? caseFile.ref : '', caseFile.category, caseFile.investigator].filter(Boolean).join(' | '), `Objective: ${caseFile.objective}`, `Engagement approval: ${caseFile.approval}`, caseFile.background].filter(Boolean).map(text => line(text)) },
+    { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => line(`${item.platform} (SIMULATED) | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`)) },
+    { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => line(`${item.at} | ${item.author} | ${item.delivery}`, [item.id])), ...data.actions.map(item => line(`${item.at} | ${item.actor} | ${item.label} | ${item.detail}`, item.sources))] },
+    { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => line(`${item.type}: ${item.value} | ${item.classification} | ${item.review}${item.note ? ` | Investigator note: ${item.note}` : ''}`, item.sources)) },
+    { title: 'Correlated accounts and shared indicators', lines: data.associations.map(item => line(`${item.threadIds.map(id => state.threads.find(thread => thread.id === id)?.counterpart ?? id).join(' / ')} | ${item.label}: ${item.value} | ${item.tier} | ${item.decision}`, item.sources)) },
+    { title: 'Suggested fraud classifications', lines: [...data.classification.map(item => line(`${item.account} | ${item.category} | ${item.stage} | ${item.verification} | ${item.reason}`, item.sources)), ...data.findings.map(item => line(`${item.account} | ${item.label}: ${item.value} | ${item.review}`, item.sources))] },
+    { title: 'Supporting messages and evidence references', lines: [...data.messages, ...data.linkedRecords].map(item => line(item.body, [item.id])) },
     { title: 'Unverified information requiring further examination', lines: includePending
-      ? [...data.indicators.filter(item => item.review === 'Pending').map(item => `${item.type}: ${item.value} [${item.sources.join(', ')}]`),
-        ...data.associations.filter(item => item.decision === 'Pending' || item.decision === 'Needs evidence').map(item => `${item.label}: ${item.value}`)]
-      : ['Export filtered to accepted findings.'] },
-    { title: 'Investigative follow-up and remarks', lines: ['Review supporting messages before relying on a finding.', ...data.threads.flatMap(item => [...item.annotations, ...item.followups ?? []])] },
+      ? [...data.indicators.filter(item => item.review === 'Pending').map(item => line(`${item.type}: ${item.value}`, item.sources)),
+        ...data.associations.filter(item => item.decision === 'Pending' || item.decision === 'Needs evidence').map(item => line(`${item.label}: ${item.value}`, item.sources))]
+      : [line('Export filtered to accepted findings.')] },
+    { title: 'Investigative follow-up and remarks', lines: [
+      ...data.clues.map(({ clue, status, note }) => line([`${status} | ${clue.title}`, clue.finding, clue.nextStep, note].filter(Boolean).join(' | '), clue.sources)),
+      ...data.threads.flatMap(item => [...item.annotations, ...item.followups ?? []].map(text => line(text))),
+    ] },
   ]
 }
 
@@ -83,6 +101,9 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
   const classifications = [['Account', 'Category', 'Stage', 'Assessment', 'Verification', 'Evidence'], ...data.classification.map(item => [item.account, item.category, item.stage, item.reason, item.verification, item.sources.join(', ')])]
   const findings = [['Account', 'Finding', 'Assessment', 'Verification', 'Evidence'], ...data.findings.map(item => [item.account, item.label, item.value, item.review, item.sources.join(', ')])]
   const remarks = [['Conversation', 'Type', 'Text'], ...data.threads.flatMap(item => [...item.annotations.map(note => [item.id, 'Annotation', note]), ...(item.followups ?? []).map(question => [item.id, 'Follow-up', question])])]
+  const clues = [['Clue', 'Status', 'Finding', 'Next check', 'Investigator note', 'Evidence'], ...data.clues.map(({ clue, status, note }) => [
+    clue.title, status, clue.finding, clue.nextStep, note ?? '', clue.sources.join(' | '),
+  ])]
   const actions = [['Timestamp', 'Actor', 'Action', 'Details'], ...data.actions.map(item => [item.at, item.actor, item.label, item.detail])]
   if (format === 'PDF') {
     const { jsPDF } = await import('jspdf')
@@ -105,14 +126,15 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
       if (y > 266) { doc.addPage(); y = 20 }
       y += 5
       write(section.title, 12, true)
-      for (const line of section.lines.length ? section.lines : ['No records in scope.']) write(line, 10)
+      if (!section.lines.length) write('No records in scope.', 10)
+      for (const entry of section.lines) write(entry.sources.length ? `${entry.text} [${entry.sources.join(', ')}]` : entry.text, 10)
     }
     bytes = doc.output('arraybuffer')
     mime = 'application/pdf'
   } else if (format === 'XLSX') {
     const xlsx = await import('xlsx')
     const book = xlsx.utils.book_new()
-    for (const [title, rows] of Object.entries({ Case: scope, Accounts: accounts, Messages: records, Indicators: indicators, Associations: associations, Classifications: classifications, Findings: findings, Remarks: remarks, Audit: actions })) {
+    for (const [title, rows] of Object.entries({ Case: scope, Accounts: accounts, Messages: records, Indicators: indicators, Associations: associations, Classifications: classifications, Findings: findings, Clues: clues, Remarks: remarks, Audit: actions })) {
       xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), title)
     }
     bytes = xlsx.write(book, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
@@ -127,6 +149,7 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
       ...data.associations.map(item => ['Association', caseFile.ref, item.id, item.tier, item.value, item.decision, item.sources.join(' | ')]),
       ...data.classification.map(item => ['Classification', caseFile.ref, item.account, item.category, `${item.stage} | ${item.reason}`, item.verification, item.sources.join(' | ')]),
       ...data.findings.map(item => ['Finding', caseFile.ref, item.account, item.label, item.value, item.review, item.sources.join(' | ')]),
+      ...data.clues.map(({ clue, status, note }) => ['Clue', caseFile.ref, clue.id, clue.title, [clue.finding, clue.nextStep, note].filter(Boolean).join(' | '), status, clue.sources.join(' | ')]),
       ...remarks.slice(1).map(([id, type, value]) => ['Remark', caseFile.ref, id, type, value, '', '']),
       ...data.actions.map(item => ['Audit', caseFile.ref, item.id, item.actor, item.detail, item.label, '']),
     ]
@@ -138,7 +161,7 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
     bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2)).buffer
     mime = 'application/json'
   }
-  const item: ExportItem = { id: uid(), caseId: caseFile.id, name, at, hash: await sha256(bytes), size: bytes.byteLength }
+  const item: ExportItem = { id: uid(), caseId: caseFile.id, name, at, hash: await sha256(bytes), size: bytes.byteLength, clueIds: data.clues.map(item => item.clue.id) }
   return { item, blob: new Blob([bytes], { type: mime }) }
 }
 
