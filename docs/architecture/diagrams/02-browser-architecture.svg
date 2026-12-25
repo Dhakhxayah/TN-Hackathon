@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>Detailed browser architecture</title><desc>The React shell uses hash routing and workspace context. UI actions enter the shared reducer, which applies simulated permissions and controls and emits timestamped events. The reducer and fixture catalog support the simulated conversation, source-linked extraction and cross-account matching. An account profile is projected from indicators, associations, review decisions and evidence. Reports and hash chains are calculated from selected records. LocalStorage retains the demo across reloads, prior seed coverage is extended, and Test Lab can restore the seed. The named agents are scripted responsibilities in this build.</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F6F3E9"/>
+<rect x="0" y="0" width="1600" height="9" rx="0" fill="#17287C"/>
+<rect x="58" y="32" width="107" height="27" rx="5" fill="#17287C"/>
+<text x="68" y="49.48" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">CASE TRACE</text>
+<text x="179" y="50.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#455271">IMPLEMENTED BROWSER POC</text>
+<text x="58" y="110.36" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#17287C">Detailed browser architecture</text>
+<text x="60" y="148.22" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#455271">One state store connects the workspace, simulation, investigator review, and file exports.</text>
+<polyline points="60,172 1540,172" fill="none" stroke="#C99A2E" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="60,837 1540,837" fill="none" stroke="#DCD7C4" stroke-width="2" stroke-linejoin="round"/>
+<text x="60" y="867.48" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#455271">CASE TRACE  /  INVESTIGATION WORKSPACE</text>
+<text x="1505" y="866.4" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17287C">02</text>
+<rect x="60" y="195" width="1480" height="183" rx="16" fill="#E4E8F7" stroke="#B7C0E4" stroke-width="1.5"/>
+<text x="77" y="221.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#17287C">REACT VIEWS · HASH NAVIGATION · SHARED WORKSPACE CONTEXT</text>
+<rect x="79" y="236" width="346" height="121" rx="14" fill="#FFFFFF" stroke="#DFCA92" stroke-width="1.5"/>
+<rect x="94" y="252" width="4" height="20" rx="2" fill="#7D5200"/>
+<text x="106" y="268.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7D5200">Case workspace</text>
+<text x="97" y="297.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Command Center, case wizard, inbox,</text>
+<text x="97" y="320.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">approvals and alerts.</text>
+<rect x="444" y="236" width="346" height="121" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="459" y="252" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="471" y="268.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#17287C">Engagement console</text>
+<text x="462" y="297.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Conversation controls, planner,</text>
+<text x="462" y="320.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">guardrails and web session viewer.</text>
+<rect x="809" y="236" width="346" height="121" rx="14" fill="#FFFFFF" stroke="#D2C4E2" stroke-width="1.5"/>
+<rect x="824" y="252" width="4" height="20" rx="2" fill="#5B3A8A"/>
+<text x="836" y="268.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#5B3A8A">Intelligence views</text>
+<text x="827" y="297.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Indicators, graph, fraud analysis,</text>
+<text x="827" y="320.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">profiles and consolidated record.</text>
+<rect x="1174" y="236" width="346" height="121" rx="14" fill="#FFFFFF" stroke="#AFCEBC" stroke-width="1.5"/>
+<rect x="1189" y="252" width="4" height="20" rx="2" fill="#1C6B3A"/>
+<text x="1201" y="268.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1C6B3A">Evidence &amp; demo views</text>
+<text x="1192" y="297.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Evidence Vault, reports, audit,</text>
+<text x="1192" y="320.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">capabilities and Test Lab.</text>
+<polyline points="465,378 465,418" fill="none" stroke="#17287C" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="465,418 470.0,408.0 460.0,408.0" fill="#17287C"/>
+<polyline points="705,421 705,382" fill="none" stroke="#17287C" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="705,382 700.0,392.0 710.0,392.0" fill="#17287C"/>
+<text x="481" y="403.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#17287C">actions</text>
+<text x="718" y="403.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#17287C">state &amp; events</text>
+<rect x="60" y="421" width="970" height="111" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="75" y="437" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="87" y="455.5" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#17287C">Shared reducer and typed case state</text>
+<text x="78" y="484.4" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#16203A">Checks operator role, approval, scope limits, and pause. Saves case, thread, indicator, association,</text>
+<text x="78" y="509.4" font-family="Arial, sans-serif" font-size="20" font-weight="400" fill="#16203A">approval, audit event and export records.</text>
+<rect x="1110" y="421" width="430" height="111" rx="14" fill="#FFFFFF" stroke="#DCD7C4" stroke-width="1.5"/>
+<rect x="1125" y="437" width="4" height="20" rx="2" fill="#455271"/>
+<text x="1137" y="455.5" font-family="Arial, sans-serif" font-size="25" font-weight="700" fill="#455271">Browser persistence</text>
+<text x="1128" y="483.58" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#16203A">LocalStorage retains the demo. Seed data</text>
+<text x="1128" y="507.58" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#16203A">loads on first use and can be reset.</text>
+<polyline points="1032,472 1106,472" fill="none" stroke="#17287C" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="1106,472 1096.0,467.0 1096.0,477.0" fill="#17287C"/>
+<polyline points="1107,493 1034,493" fill="none" stroke="#455271" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1034,493 1044.0,498.0 1044.0,488.0" fill="#455271"/>
+<polyline points="546,532 546,552 1339,552 1339,572" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1339,572 1344.0,562.0 1334.0,562.0" fill="#17287C"/>
+<polyline points="546,552 230,552 230,572" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="230,572 235.0,562.0 225.0,562.0" fill="#17287C"/>
+<polyline points="612,552 612,572" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="612,572 617.0,562.0 607.0,562.0" fill="#17287C"/>
+<polyline points="974,552 974,572" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="974,572 979.0,562.0 969.0,562.0" fill="#17287C"/>
+<rect x="60" y="575" width="363" height="142" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="75" y="591" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="87" y="607.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#17287C">Scripted conversation</text>
+<text x="78" y="636.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Fixtures, message timer, surprise and</text>
+<text x="78" y="659.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">blocked action injection. Web layout</text>
+<text x="78" y="682.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">change and CAPTCHA stop are</text>
+<text x="78" y="705.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">replayed.</text>
+<rect x="432" y="575" width="363" height="142" rx="14" fill="#FFFFFF" stroke="#D2C4E2" stroke-width="1.5"/>
+<rect x="447" y="591" width="4" height="20" rx="2" fill="#5B3A8A"/>
+<text x="459" y="607.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#5B3A8A">Extraction &amp; matching</text>
+<text x="450" y="636.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Store displayed identifier and source</text>
+<text x="450" y="659.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">IDs. Suggest exact matches across</text>
+<text x="450" y="682.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">accounts and cases. Seed probable and</text>
+<text x="450" y="705.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">weak leads.</text>
+<rect x="804" y="575" width="363" height="142" rx="14" fill="#FFFFFF" stroke="#DFCA92" stroke-width="1.5"/>
+<rect x="819" y="591" width="4" height="20" rx="2" fill="#7D5200"/>
+<text x="831" y="607.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7D5200">Profile projection</text>
+<text x="822" y="636.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Combine case data, findings, claims,</text>
+<text x="822" y="659.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">contradictions, review decisions,</text>
+<text x="822" y="682.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">investigator notes and follow-up tasks.</text>
+<rect x="1176" y="575" width="363" height="142" rx="14" fill="#FFFFFF" stroke="#AFCEBC" stroke-width="1.5"/>
+<rect x="1191" y="591" width="4" height="20" rx="2" fill="#1C6B3A"/>
+<text x="1203" y="607.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1C6B3A">Evidence &amp; export</text>
+<text x="1194" y="636.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Web Crypto SHA-256, hash-chain check</text>
+<text x="1194" y="659.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">and tamper copy. jsPDF, CSV, SheetJS</text>
+<text x="1194" y="682.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">and JSON manifest.</text>
+<rect x="60" y="744" width="1480" height="70" rx="12" fill="#FAF8F1" stroke="#DCD7C4" stroke-width="1.5"/>
+<text x="77" y="770.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#455271">SHARED ACTIVITY FEED</text>
+<text x="77" y="796.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Timestamped approval, control, agent, alert, review and export events feed the Command Center, Agent Activity and Audit Log.</text>
+</svg>

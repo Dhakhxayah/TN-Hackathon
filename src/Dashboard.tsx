@@ -1,11 +1,12 @@
 import { Activity, ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Crosshair, Fingerprint, FolderOpen, GitFork, MessageSquare, Plus, ShieldCheck } from 'lucide-react'
+import { isInvestigator } from './store'
 import ClueQueue from './ClueQueue'
 import { Badge, ButtonLink, Empty, EventList, PageHead, Panel, PlatformIcon, useWorkspace } from './ui'
 import { caseAssociations, formatDate, platforms } from './model'
 import type { Platform } from './model'
 
 export default function Dashboard() {
-  const { state, caseFile, go } = useWorkspace()
+  const { state, caseFile, go, role } = useWorkspace()
   const threads = state.threads.filter(thread => thread.caseId === caseFile.id)
   const active = threads.filter(thread => thread.status === 'Active').length
   const paused = threads.filter(thread => thread.status === 'Paused').length
@@ -25,7 +26,7 @@ export default function Dashboard() {
   ]
 
   return <>
-    <PageHead title="Command Center" description="Monitor the active case, review investigative leads, and manage AI engagements." actions={<><span className="date-chip"><CalendarDays size={16} />{formatDate(new Date().toISOString())}</span><button className="btn primary" onClick={() => go('cases/new')}><Plus size={17} /> New case</button></>} />
+    <PageHead title="Command Center" description="Monitor the active case, review investigative leads, and manage AI engagements." actions={<><span className="date-chip"><CalendarDays size={16} />{formatDate(new Date().toISOString())}</span><button className="btn primary" disabled={!isInvestigator(role)} onClick={() => go('cases/new')}><Plus size={17} /> New case</button></>} />
     <div className="stats-grid">
       {stats.map(({ label, value, icon: Icon, color, detail, route }) => <button className="stat panel" key={label} onClick={() => go(route)}>
         <div className="stat-top"><span className={`feature-icon ${color}`}><Icon size={19} /></span><ArrowUpRight size={17} className="stat-arrow" /></div>
@@ -45,7 +46,7 @@ export default function Dashboard() {
         <EventList events={events.slice(0, 4)} compact />
       </Panel>
     </div>
-    <Panel title="Platform integrations" description="Connector availability and permission status" action={<ButtonLink onClick={() => go('integrations')}>Manage integrations</ButtonLink>}>
+    <Panel title="Platform integrations" description="Connector availability and permission status" action={<ButtonLink onClick={() => go('integrations')}>View integrations</ButtonLink>}>
       <div className="platform-strip">{(Object.keys(platforms) as Platform[]).map(platform => <button className="platform-tile" key={platform} onClick={() => go(`integrations/${encodeURIComponent(platform)}`)}>
         <div><PlatformIcon platform={platform} /><ArrowUpRight size={14} className="row-arrow" /></div><strong>{platform}</strong>
         <span className="platform-status"><Badge dot>{platforms[platform].state}</Badge><Badge>SIMULATED</Badge></span>

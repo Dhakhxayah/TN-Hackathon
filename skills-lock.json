@@ -1,5 +1,12 @@
 {
   "skills": {
+    "architecture-diagramming": {
+      "commit": "7932ea8fbbaec49c9680f7f021ca8b767b8f820a",
+      "computedHash": "0ea458cb69178f211680df946f6e3ac1903eaacdfe8be122ae36bf28a2f305bc",
+      "skillPath": "skills/architecture-diagramming/SKILL.md",
+      "source": "britt/agent-skills",
+      "sourceType": "github"
+    },
     "grill-with-docs": {
       "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
       "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",

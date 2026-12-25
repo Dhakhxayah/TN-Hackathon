@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>Target integration architecture</title><desc>This is a proposed target, not a diagram of deployed services. The original problem states that the event demo must establish two genuine end-to-end messaging integrations and adaptive interaction with two differently structured authorized test websites. It also calls for connector implementations, supported functions, statuses and outstanding permissions for remaining platforms. Show the integration boundary first, then the four agent roles and evidence stores. Investigator approval gates outbound actions. Authenticate users and restrict account credentials and external model processing in the target design. Actual API selection and infrastructure remain design decisions.</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F6F3E9"/>
+<rect x="0" y="0" width="1600" height="9" rx="0" fill="#17287C"/>
+<rect x="58" y="32" width="107" height="27" rx="5" fill="#17287C"/>
+<text x="68" y="49.48" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">CASE TRACE</text>
+<text x="179" y="50.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#455271">PROPOSED LIVE MILESTONE · PROBLEM STATEMENT B–F</text>
+<text x="58" y="110.36" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#17287C">Target integration architecture</text>
+<text x="60" y="148.22" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#455271">Authorized connectors and coordinated AI components extend the same investigator workflow.</text>
+<polyline points="60,172 1540,172" fill="none" stroke="#C99A2E" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="60,837 1540,837" fill="none" stroke="#DCD7C4" stroke-width="2" stroke-linejoin="round"/>
+<text x="60" y="867.48" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#455271">CASE TRACE  /  INVESTIGATION WORKSPACE</text>
+<text x="1505" y="866.4" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17287C">04</text>
+<rect x="60" y="194" width="1480" height="156" rx="16" fill="#EAE3F4" stroke="#D2C4E2" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="77" y="220.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#5B3A8A">AUTHORIZED INTEGRATION BOUNDARY</text>
+<rect x="80" y="233" width="450" height="96" rx="14" fill="#FFFFFF" stroke="#D2C4E2" stroke-width="1.5"/>
+<rect x="95" y="249" width="4" height="20" rx="2" fill="#5B3A8A"/>
+<text x="107" y="265.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#5B3A8A">Official messaging connectors</text>
+<text x="98" y="294.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Messenger, Instagram, WhatsApp, Telegram and</text>
+<text x="98" y="317.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">X.</text>
+<rect x="560" y="233" width="446" height="96" rx="14" fill="#FFFFFF" stroke="#D2C4E2" stroke-width="1.5"/>
+<rect x="575" y="249" width="4" height="20" rx="2" fill="#5B3A8A"/>
+<text x="587" y="265.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#5B3A8A">Controlled web sessions</text>
+<text x="578" y="294.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Approved sites, page captures and stop on access</text>
+<text x="578" y="317.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">barriers.</text>
+<rect x="1036" y="233" width="484" height="96" rx="14" fill="#FFFFFF" stroke="#D2C4E2" stroke-width="1.5"/>
+<rect x="1051" y="249" width="4" height="20" rx="2" fill="#5B3A8A"/>
+<text x="1063" y="265.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#5B3A8A">Common connector interface</text>
+<text x="1054" y="294.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Auth, receive, permitted send, history, delivery,</text>
+<text x="1054" y="317.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">attachments and errors.</text>
+<polyline points="300,330 300,339 1240,339 1240,330" fill="none" stroke="#5B3A8A" stroke-width="2" stroke-linejoin="round"/>
+<polygon points="1240,330 1235.0,340.0 1245.0,340.0" fill="#5B3A8A"/>
+<polyline points="781,330 781,339" fill="none" stroke="#5B3A8A" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="1200,351 1200,375" fill="none" stroke="#5B3A8A" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="1200,375 1205.0,365.0 1195.0,365.0" fill="#5B3A8A"/>
+<polyline points="1465,376 1465,352" fill="none" stroke="#7D5200" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="1465,352 1460.0,362.0 1470.0,362.0" fill="#7D5200"/>
+<text x="1055" y="368.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#5B3A8A">permitted inputs</text>
+<text x="1220" y="368.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#7D5200">approved outbound actions</text>
+<rect x="60" y="376" width="1480" height="74" rx="12" fill="#FAECC6" stroke="#DFCA92" stroke-width="1.5"/>
+<text x="77" y="402.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#7D5200">INVESTIGATOR CONSOLE + POLICY GATEWAY</text>
+<text x="77" y="429.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Authenticated roles, case-scoped access, initial and renewed approval, platform permissions, pause, takeover and audit.</text>
+<polyline points="800,451 800,473" fill="none" stroke="#17287C" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="800,473 805.0,463.0 795.0,463.0" fill="#17287C"/>
+<rect x="60" y="474" width="1480" height="176" rx="16" fill="#E4E8F7" stroke="#B7C0E4" stroke-width="1.5" stroke-dasharray="7 5"/>
+<text x="77" y="500.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#17287C">COORDINATED AI CAPABILITIES · COMMON CASE AND CONVERSATION CONTEXT</text>
+<rect x="80" y="517" width="324" height="113" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="95" y="533" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="107" y="548.22" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17287C">Conversation</text>
+<text x="98" y="577.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Retain context, adapt follow-up and</text>
+<text x="98" y="599.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">escalate when intervention is needed.</text>
+<rect x="446" y="517" width="324" height="113" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="461" y="533" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="473" y="548.22" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17287C">Extraction</text>
+<text x="464" y="577.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Classify authorized disclosures and</text>
+<text x="464" y="599.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">cite original message or page IDs.</text>
+<polyline points="406,575 441,575" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="441,575 431.0,570.0 431.0,580.0" fill="#17287C"/>
+<rect x="812" y="517" width="324" height="113" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="827" y="533" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="839" y="548.22" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17287C">Correlation</text>
+<text x="830" y="577.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Suggest exact or weaker associations</text>
+<text x="830" y="599.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">and flag contradictory claims.</text>
+<polyline points="772,575 807,575" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="807,575 797.0,570.0 797.0,580.0" fill="#17287C"/>
+<rect x="1178" y="517" width="324" height="113" rx="14" fill="#FFFFFF" stroke="#B7C0E4" stroke-width="1.5"/>
+<rect x="1193" y="533" width="4" height="20" rx="2" fill="#17287C"/>
+<text x="1205" y="548.22" font-family="Arial, sans-serif" font-size="21" font-weight="700" fill="#17287C">Profiling &amp; reporting</text>
+<text x="1196" y="577.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Build reviewable profiles, consolidated</text>
+<text x="1196" y="599.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">records and evidence-linked reports.</text>
+<polyline points="1138,575 1173,575" fill="none" stroke="#17287C" stroke-width="2.5" stroke-linejoin="round"/>
+<polygon points="1173,575 1163.0,570.0 1163.0,580.0" fill="#17287C"/>
+<polyline points="800,650 800,671" fill="none" stroke="#1C6B3A" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="800,671 805.0,661.0 795.0,661.0" fill="#1C6B3A"/>
+<rect x="60" y="672" width="727" height="91" rx="12" fill="#E0F1E6" stroke="#AFCEBC" stroke-width="1.5"/>
+<text x="77" y="698.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#1C6B3A">PROTECTED CASE AND EVIDENCE SERVICES</text>
+<text x="77" y="724.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Originals, AI findings and annotations stored separately. Encrypted storage, audit trail,</text>
+<text x="77" y="747.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">credential vault and export hashes.</text>
+<rect x="809" y="672" width="731" height="91" rx="12" fill="#FAF8F1" stroke="#DCD7C4" stroke-width="1.5"/>
+<text x="826" y="698.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#455271">MODEL AND PRIVACY BOUNDARY</text>
+<text x="826" y="724.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Policy-controlled data transfer, redaction and model routing. Control access to accounts,</text>
+<text x="826" y="747.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">evidence and external processing.</text>
+<rect x="60" y="778" width="1480" height="44" rx="8" fill="#FAECC6" stroke="#DFCA92" stroke-width="1.5"/>
+<text x="74" y="803.94" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#7D5200">Original demo requirement</text>
+<text x="302" y="803.94" font-family="Arial, sans-serif" font-size="17" font-weight="400" fill="#16203A">Two real messaging integrations + two authorized e-commerce test sites. Other connectors require capability and access documentation.</text>
+</svg>

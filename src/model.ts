@@ -11,7 +11,8 @@ export type Platform = keyof typeof platforms
 export type Verification = 'Pending' | 'Accepted' | 'Rejected'
 export type Mode = 'Suggest' | 'Supervised' | 'Autonomous'
 export type Status = 'Awaiting approval' | 'Active' | 'Paused' | 'Manual' | 'Completed' | 'Failed'
-export type Role = 'Investigator' | 'Supervisor' | 'Analyst' | 'Admin / Auditor'
+export const roles = ['Investigator', 'Administrator'] as const
+export type Role = typeof roles[number]
 
 export interface Lead {
   platform: Platform
@@ -144,6 +145,7 @@ export interface AppState {
   events: Event[]
   exports: ExportItem[]
   paused: boolean
+  allowDownloads: boolean
   fraudReviews: Record<string, Verification>
   profileReviews?: Record<string, Verification>
   clueReviews?: Record<string, ClueReview>
@@ -202,6 +204,7 @@ const demoLeads: Lead[] = [
 const registerLead: Lead = { ...initialLead(), platform: 'E-commerce', counterpart: 'registry-demo.test', account: 'TN Storefront Test' }
 
 export function addDemoCoverage(state: AppState): AppState {
+  if (state.allowDownloads === undefined) state = { ...state, allowDownloads: true }
   if (!state.cases.some(item => item.id === 'demo-case')) return state
   if (!state.threads.some(item => item.id === 'C8')) {
     const register = makeThread(registerLead, 'demo-case', 'C8')
@@ -311,6 +314,6 @@ export function seed(): AppState {
       { id: 'demo-2', at: demoDate('06'), actor: 'Conversation agent', label: 'Simulated message received', detail: '@profit_guru_official · Telegram', caseId: caseFile.id, threadId: 'C1', kind: 'Agent' },
       { id: 'demo-1', at: demoDate('02'), actor: 'Insp. Demo', label: 'Engagement scope approved', detail: caseFile.ref, caseId: caseFile.id, kind: 'Approval' },
     ],
-    exports: [], paused: false, fraudReviews: {},
+    exports: [], paused: false, allowDownloads: true, fraudReviews: {},
   })
 }

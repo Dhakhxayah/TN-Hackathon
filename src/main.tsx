@@ -6,8 +6,8 @@ import { Approval, Approvals, CaseWorkspace, Conversation, Inbox, Wizard } from 
 import { Evidence, Graph, Indicators, Profiles, Reports } from './Intelligence'
 import { Audit, Capabilities, Integrations, Policy, Security, TestLab, WebSession } from './Support'
 import SourceDrawer from './SourceDrawer'
-import type { Role } from './model'
-import { canOperate, loadState, reducer, saveState } from './store'
+import { roles, type Role } from './model'
+import { isInvestigator, loadState, reducer, saveState } from './store'
 import { Empty, Modal, Workspace } from './ui'
 import './styles.css'
 
@@ -37,7 +37,6 @@ const navigation = [
   ] },
 ]
 const allLinks = navigation.flatMap(group => group.links)
-const roles: Role[] = ['Investigator', 'Supervisor', 'Analyst', 'Admin / Auditor']
 const readRoute = () => location.hash.replace(/^#\/?/, '') || 'dashboard'
 
 function App() {
@@ -154,19 +153,19 @@ function App() {
       <aside className={`sidebar ${sidebar ? 'open' : ''}`}>
         <button className="brand" onClick={() => go('dashboard')}><span><strong>CASE TRACE</strong><small>TN CYBER CRIME WING</small></span></button>
         <div className="sidebar-nav">{navigation.map(group => <div className="nav-group" key={group.section}><div className="nav-label">{group.section}</div>{group.links.map(({ id, label, icon: Icon }) => <button key={id} className={`nav-link ${navSection === id ? 'active' : ''}`} aria-current={navSection === id ? 'page' : undefined} onClick={() => go(id)}><Icon size={17} /><span>{label}</span>{id === 'approvals' && pending && <small className="nav-count">1</small>}</button>)}</div>)}</div>
-        <div className="sidebar-foot"><div className="avatar">ID</div><div><strong>Insp. Demo</strong><label className="role-select"><select aria-label="Workspace role" value={role} onChange={event => setRole(event.target.value as Role)}>{roles.map(option => <option key={option}>{option}</option>)}</select><ChevronDown size={13} /></label></div><button className="icon-btn mobile-close" aria-label="Close navigation" onClick={() => setSidebar(false)}><PanelLeftClose size={18} /></button></div>
+        <div className="sidebar-foot"><div className="avatar">{role === 'Investigator' ? 'ID' : 'AD'}</div><div><strong>{role === 'Investigator' ? 'Insp. Demo' : 'Admin Demo'}</strong><label className="role-select"><select aria-label="Workspace role" value={role} onChange={event => setRole(event.target.value as Role)}>{roles.map(option => <option key={option}>{option}</option>)}</select><ChevronDown size={13} /></label></div><button className="icon-btn mobile-close" aria-label="Close navigation" onClick={() => setSidebar(false)}><PanelLeftClose size={18} /></button></div>
       </aside>
       <div className="app-main">
         <header className="topbar"><div className="top-location"><button className="icon-btn mobile-menu" onClick={() => setSidebar(true)} aria-label="Open navigation"><Menu size={21} /></button><span className="top-workspace">Workspace</span><ChevronRight className="top-chevron" size={14} /><strong>{navLabel}</strong></div>
           <div className="top-actions"><label className="top-case" title={caseFile.ref}><FolderOpen size={15} /><select aria-label="Active case" value={caseFile.id} onChange={event => selectCase(event.target.value)}>{state.cases.map(item => <option key={item.id} value={item.id}>{item.ref}</option>)}</select><ChevronDown size={13} /></label>
           <button className="top-search" onClick={() => { setQuery(''); setSearching(true) }}><Search size={17} /><span>Search workspace</span><kbd>⌘ K</kbd></button>
           <button className="icon-btn alerts-btn" aria-label="Approvals and alerts" onClick={() => go('approvals')}><Bell size={19} />{pending && <i />}</button>
-          <button className={`btn global-pause ${state.paused ? 'paused' : ''}`} aria-label={state.paused ? 'Clear AI pause' : 'Pause all AI'} disabled={!canOperate(role)} onClick={() => dispatch({ type: 'global', role })}>{state.paused ? <Play size={15} /> : <Pause size={16} />}<span>{state.paused ? 'Clear AI pause' : 'Pause all AI'}</span></button></div>
+          <button className={`btn global-pause ${state.paused ? 'paused' : ''}`} aria-label={state.paused ? 'Clear AI pause' : 'Pause all AI'} disabled={!isInvestigator(role)} onClick={() => dispatch({ type: 'global', role })}>{state.paused ? <Play size={15} /> : <Pause size={16} />}<span>{state.paused ? 'Clear AI pause' : 'Pause all AI'}</span></button></div>
         </header>
         <div className="mode-bar"><span className="mode-symbol"><FlaskConical size={14} /></span><strong>POC mode: simulated data</strong><span className="mode-detail">All platform activity uses fictional records.</span><span className="mode-live"><i />Simulation environment</span></div>
         {state.paused && <div className="global-banner" role="status"><Pause size={15} />AI paused globally. Individual conversations remain paused after clearing.</div>}
         <main id="main-content" className="page-scroll" ref={pageContent} tabIndex={0}>
-          <div className="main-content">{render()}</div>
+          <div className="main-content" key={role}>{render()}</div>
         </main>
       </div>
     </div>

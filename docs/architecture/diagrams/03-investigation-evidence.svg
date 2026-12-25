@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>Investigation and evidence flow</title><desc>The scenario demonstrates a shared identifier across platforms, conflicting location claims, and an unexpected wallet disclosed in a Telegram fixture. A new wallet can match a prior case and change the suggested next question. The decision to accept or reject a link belongs to the investigator. Source IDs link the indicator, association, assessment and profile to the original records. Evidence verification recalculates the chain against a baseline computed from the browser records. Export file hashes are distinct from the record-chain hashes and are computed from exact downloadable bytes.</desc>
+<rect x="0" y="0" width="1600" height="900" rx="0" fill="#F6F3E9"/>
+<rect x="0" y="0" width="1600" height="9" rx="0" fill="#17287C"/>
+<rect x="58" y="32" width="107" height="27" rx="5" fill="#17287C"/>
+<text x="68" y="49.48" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#FFFFFF">CASE TRACE</text>
+<text x="179" y="50.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#455271">IMPLEMENTED BROWSER POC</text>
+<text x="58" y="110.36" font-family="Arial, sans-serif" font-size="48" font-weight="700" fill="#17287C">Investigation and evidence flow</text>
+<text x="60" y="148.22" font-family="Arial, sans-serif" font-size="21" font-weight="400" fill="#455271">Follow a fictional message from approved engagement to investigator-reviewed evidence.</text>
+<polyline points="60,172 1540,172" fill="none" stroke="#C99A2E" stroke-width="2" stroke-linejoin="round"/>
+<polyline points="60,837 1540,837" fill="none" stroke="#DCD7C4" stroke-width="2" stroke-linejoin="round"/>
+<text x="60" y="867.48" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#455271">CASE TRACE  /  INVESTIGATION WORKSPACE</text>
+<text x="1505" y="866.4" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#17287C">03</text>
+<rect x="60" y="208" width="1480" height="218" rx="16" fill="#FAECC6" stroke="#DFCA92" stroke-width="1.5"/>
+<text x="77" y="234.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#7D5200">ENGAGEMENT AND REVIEW</text>
+<rect x="79" y="253" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#DFCA92" stroke-width="1.5"/>
+<rect x="94" y="269" width="4" height="20" rx="2" fill="#7D5200"/>
+<text x="106" y="285.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7D5200">Approve scope</text>
+<text x="97" y="314.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Record objective, counterpart,</text>
+<text x="97" y="337.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">permitted contact mode and</text>
+<text x="97" y="360.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">message / time limits.</text>
+<rect x="445" y="253" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#DFCA92" stroke-width="1.5"/>
+<rect x="460" y="269" width="4" height="20" rx="2" fill="#7D5200"/>
+<text x="472" y="285.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7D5200">Run the simulation</text>
+<text x="463" y="314.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Suggest, Supervised with a</text>
+<text x="463" y="337.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">10-second cancel window, or</text>
+<text x="463" y="360.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Autonomous within scope.</text>
+<polyline points="406,326 440,326" fill="none" stroke="#7D5200" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="440,326 430.0,321.0 430.0,331.0" fill="#7D5200"/>
+<rect x="811" y="253" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#DFCA92" stroke-width="1.5"/>
+<rect x="826" y="269" width="4" height="20" rx="2" fill="#7D5200"/>
+<text x="838" y="285.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7D5200">Review the lead</text>
+<text x="829" y="314.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Open original evidence and verify</text>
+<text x="829" y="337.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">indicators. Approve, reject, or</text>
+<text x="829" y="360.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">request more evidence for links.</text>
+<polyline points="772,326 806,326" fill="none" stroke="#7D5200" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="806,326 796.0,321.0 796.0,331.0" fill="#7D5200"/>
+<rect x="1177" y="253" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#DFCA92" stroke-width="1.5"/>
+<rect x="1192" y="269" width="4" height="20" rx="2" fill="#7D5200"/>
+<text x="1204" y="285.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#7D5200">Intervene &amp; trace</text>
+<text x="1195" y="314.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Pause, take over, hand back,</text>
+<text x="1195" y="337.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">escalate or stop. Global pause halts</text>
+<text x="1195" y="360.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">AI. Activity is recorded.</text>
+<polyline points="1138,326 1172,326" fill="none" stroke="#7D5200" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="1172,326 1162.0,321.0 1162.0,331.0" fill="#7D5200"/>
+<rect x="60" y="473" width="1480" height="218" rx="16" fill="#E0F1E6" stroke="#AFCEBC" stroke-width="1.5"/>
+<text x="77" y="499.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#1C6B3A">EVIDENCE AND EXPORT</text>
+<rect x="79" y="518" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#AFCEBC" stroke-width="1.5"/>
+<rect x="94" y="534" width="4" height="20" rx="2" fill="#1C6B3A"/>
+<text x="106" y="550.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1C6B3A">Preserve original</text>
+<text x="97" y="579.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Read-only message record with</text>
+<text x="97" y="602.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">platform, message ID, timestamp,</text>
+<text x="97" y="625.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">author and delivery state.</text>
+<rect x="445" y="518" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#AFCEBC" stroke-width="1.5"/>
+<rect x="460" y="534" width="4" height="20" rx="2" fill="#1C6B3A"/>
+<text x="472" y="550.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1C6B3A">Link findings</text>
+<text x="463" y="579.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Source IDs connect indicators,</text>
+<text x="463" y="602.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">associations, fraud assessments</text>
+<text x="463" y="625.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">and profile fields to originals.</text>
+<polyline points="406,591 440,591" fill="none" stroke="#1C6B3A" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="440,591 430.0,586.0 430.0,596.0" fill="#1C6B3A"/>
+<rect x="811" y="518" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#AFCEBC" stroke-width="1.5"/>
+<rect x="826" y="534" width="4" height="20" rx="2" fill="#1C6B3A"/>
+<text x="838" y="550.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1C6B3A">Verify integrity</text>
+<text x="829" y="579.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Recompute the SHA-256 record</text>
+<text x="829" y="602.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">chain. A dedicated tamper test</text>
+<text x="829" y="625.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">changes only a test copy.</text>
+<polyline points="772,591 806,591" fill="none" stroke="#1C6B3A" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="806,591 796.0,586.0 796.0,596.0" fill="#1C6B3A"/>
+<rect x="1177" y="518" width="325" height="145" rx="14" fill="#FFFFFF" stroke="#AFCEBC" stroke-width="1.5"/>
+<rect x="1192" y="534" width="4" height="20" rx="2" fill="#1C6B3A"/>
+<text x="1204" y="550.04" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#1C6B3A">Build and export</text>
+<text x="1195" y="579.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Consolidated record and PDF / CSV</text>
+<text x="1195" y="602.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">/ XLSX reports. JSON evidence with</text>
+<text x="1195" y="625.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">a SHA-256 manifest.</text>
+<polyline points="1138,591 1172,591" fill="none" stroke="#1C6B3A" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="1172,591 1162.0,586.0 1162.0,596.0" fill="#1C6B3A"/>
+<polyline points="241,427 241,467" fill="none" stroke="#1C6B3A" stroke-width="3" stroke-linejoin="round"/>
+<polygon points="241,467 246.0,457.0 236.0,457.0" fill="#1C6B3A"/>
+<text x="256" y="451.94" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#1C6B3A">original records and review decisions</text>
+<rect x="60" y="717" width="727" height="100" rx="12" fill="#EAE3F4" stroke="#D2C4E2" stroke-width="1.5"/>
+<text x="77" y="743.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#5B3A8A">EXAMPLE: CROSS-PLATFORM AND CROSS-CASE</text>
+<text x="77" y="770.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">A shared phone suggests a Telegram–WhatsApp link. A wallet surprise can match an</text>
+<text x="77" y="794.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">archived case and change the planner.</text>
+<rect x="809" y="717" width="731" height="100" rx="12" fill="#FAECC6" stroke="#DFCA92" stroke-width="1.5"/>
+<text x="826" y="743.12" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#7D5200">EXAMPLE: CORROBORATION AND FOLLOW-UP</text>
+<text x="826" y="770.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">Mumbai and Dubai appear as conflicting claims. The profile cites both records and can</text>
+<text x="826" y="794.76" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#16203A">save a follow-up task.</text>
+</svg>

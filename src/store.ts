@@ -43,10 +43,11 @@ export type Action =
   | { type: 'profile-review'; threadId: string; fieldId: string; review: Indicator['review']; role: Role }
   | { type: 'follow-up'; threadId: string; question: string; role: Role }
   | { type: 'export'; file: AppState['exports'][number]; role: Role }
-  | { type: 'reset' }
+  | { type: 'set-downloads'; role: Role; allowed: boolean }
+  | { type: 'reset'; role: Role }
 
-export const canOperate = (role: Role) => role === 'Investigator' || role === 'Supervisor'
-export const canReview = (role: Role) => role !== 'Admin / Auditor'
+export const isInvestigator = (role: Role) => role === 'Investigator'
+export const canDownload = (state: AppState, role: Role) => isInvestigator(role) && state.allowDownloads
 
 function log(state: AppState, kind: Event['kind'], actor: string, label: string, detail: string, caseId?: string, threadId?: string, evidence?: Pick<Event, 'sources' | 'clueId'>): AppState {
   return { ...state, events: [{ id: uid(), at: timestamp(), actor, label, detail, caseId, threadId, kind, ...evidence }, ...state.events] }
@@ -106,9 +107,18 @@ function findAssociations(state: AppState, thread: Thread, indicators: Indicator
 }
 
 export function reducer(state: AppState, action: Action): AppState {
-  if (action.type === 'reset') return seed()
+  if (action.type === 'reset') {
+    return action.role === 'Administrator' ? { ...seed(), allowDownloads: state.allowDownloads } : state
+  }
+  if (action.type === 'set-downloads') {
+    if (action.role !== 'Administrator' || state.allowDownloads === action.allowed) return state
+    return log({ ...state, allowDownloads: action.allowed }, 'Control', action.role,
+      'Download permission updated', action.allowed ? 'Investigator downloads enabled' : 'Investigator downloads disabled')
+  }
 
-  if (action.type === 'create' && canOperate(action.role)) {
+  if (!isInvestigator(action.role)) return state
+
+  if (action.type === 'create') {
     const caseFile = action.caseFile
     if (!caseFile.ref.trim() || !caseFile.objective.trim() || !caseFile.leads.length ||
         caseFile.leads.some(lead => !lead.counterpart.trim() || !lead.account.trim()) ||
@@ -118,7 +128,7 @@ export function reducer(state: AppState, action: Action): AppState {
     }, 'Approval', action.role, 'Engagement approval requested', caseFile.ref, caseFile.id)
   }
 
-  if (action.type === 'rescope' && canOperate(action.role)) {
+  if (action.type === 'rescope') {
     const caseFile = state.cases.find(item => item.id === action.caseId)
     if (!caseFile || !action.objective.trim() || action.objective.trim() === caseFile.objective) return state
     return log({
@@ -129,7 +139,7 @@ export function reducer(state: AppState, action: Action): AppState {
     }, 'Approval', action.role, 'Scope change requested', action.objective, caseFile.id)
   }
 
-  if (action.type === 'approval' && canOperate(action.role)) {
+  if (action.type === 'approval') {
     const caseFile = state.cases.find(item => item.id === action.caseId)
     if (caseFile?.approval !== 'Awaiting approval' || (action.decision === 'Rejected' && !action.reason?.trim())) return state
     return log({
@@ -140,7 +150,7 @@ export function reducer(state: AppState, action: Action): AppState {
     }, 'Approval', action.role, `Engagement scope ${action.decision.toLowerCase()}`, action.reason ?? caseFile.objective, caseFile.id)
   }
 
-  if (action.type === 'global' && canOperate(action.role)) {
+  if (action.type === 'global') {
     if (state.paused) return log({ ...state, paused: false }, 'Control', action.role, 'Global AI pause cleared', 'Conversation pauses remain in place.')
     const pausedThreads = state.threads.filter(thread => thread.status === 'Active')
     const next: AppState = {
@@ -152,7 +162,7 @@ export function reducer(state: AppState, action: Action): AppState {
     return log(audited, 'Control', action.role, 'All AI paused', `${pausedThreads.length} active conversations paused`)
   }
 
-  if (action.type === 'association' && canReview(action.role)) {
+  if (action.type === 'association') {
     const item = state.associations.find(match => match.id === action.associationId)
     if (!item || item.decision === action.decision) return state
     const clue = associationClue(item)
@@ -173,7 +183,7 @@ export function reducer(state: AppState, action: Action): AppState {
       [item.value, note].filter(Boolean).join(' · '), item.caseId, undefined, { sources: item.sources })
   }
 
-  if ((action.type === 'clue-review' || action.type === 'clue-report') && canReview(action.role)) {
+  if (action.type === 'clue-review' || action.type === 'clue-report') {
     const review = caseClues(state, action.caseId).find(item => item.clue.id === action.clueId)
     if (!review) return state
     const { clue } = review
@@ -192,7 +202,7 @@ export function reducer(state: AppState, action: Action): AppState {
     return log(next, 'Evidence', action.role, statusLabels[status], [clue.title, note].filter(Boolean).join(' · '), clue.caseId, undefined, evidence)
   }
 
-  if (action.type === 'export') {
+  if (action.type === 'export' && canDownload(state, action.role)) {
     return log({ ...state, exports: [action.file, ...state.exports] }, 'Evidence', action.role, 'Evidence export created', action.file.name, action.file.caseId)
   }
 
@@ -204,7 +214,7 @@ export function reducer(state: AppState, action: Action): AppState {
   const record = (next: Thread, kind: Event['kind'], label: string, detail: string, actor: string = action.role) =>
     log(replaceThread(state, next), kind, actor, label, detail, thread.caseId, thread.id)
 
-  if (action.type === 'indicator' && canReview(action.role)) {
+  if (action.type === 'indicator') {
     const indicator = thread.indicators.find(item => item.id === action.indicatorId)
     if (!indicator) return state
     return record({
@@ -213,11 +223,11 @@ export function reducer(state: AppState, action: Action): AppState {
     }, 'Evidence', `Indicator ${action.review.toLowerCase()}`, indicator.value)
   }
 
-  if (action.type === 'annotate' && canReview(action.role) && action.text.trim()) {
+  if (action.type === 'annotate' && action.text.trim()) {
     return record({ ...thread, annotations: [...thread.annotations, action.text.trim()] }, 'Evidence', 'Annotation added', thread.counterpart)
   }
 
-  if (action.type === 'profile-review' && canReview(action.role)) {
+  if (action.type === 'profile-review') {
     const profile = accountProfile(state, caseFile, thread)
     const field = [...profile.findings, ...profile.contradictions].find(item => item.id === action.fieldId)
     if (!field || field.review === action.review) return state
@@ -225,25 +235,25 @@ export function reducer(state: AppState, action: Action): AppState {
     return log({ ...state, profileReviews }, 'Evidence', action.role, `Profile field ${action.review.toLowerCase()}`, field.label, thread.caseId, thread.id)
   }
 
-  if (action.type === 'follow-up' && canReview(action.role)) {
+  if (action.type === 'follow-up') {
     const question = action.question.trim()
     const followups = thread.followups ?? []
     if (!question || followups.includes(question)) return state
     return record({ ...thread, followups: [...followups, question] }, 'Evidence', 'Follow-up task added', question)
   }
 
-  if (action.type === 'fraud' && canReview(action.role)) {
+  if (action.type === 'fraud') {
     return log({ ...state, fraudReviews: { ...state.fraudReviews, [thread.id]: action.review } },
       'Evidence', action.role, `Fraud assessment ${action.review.toLowerCase()}`, caseFile.category, thread.caseId, thread.id)
   }
 
-  if (action.type === 'control' && canOperate(action.role) && approved) {
+  if (action.type === 'control' && approved) {
     const control = action.control
     const status = thread.status
     const available = status === 'Active' || status === 'Paused' || status === 'Manual'
     if (!available) return state
     if (control === 'Escalate') {
-      return record({ ...thread, flags: [...thread.flags, 'Investigator requested supervisor review.'] }, 'Alert', 'Supervisor review requested', thread.counterpart)
+      return record({ ...thread, flags: [...thread.flags, 'Investigator flagged this conversation for review.'] }, 'Alert', 'Conversation flagged for investigator review', thread.counterpart)
     }
     if (control === 'Pause' && status === 'Active') return record({ ...thread, status: 'Paused', sendAt: undefined }, 'Control', 'Conversation paused', thread.counterpart)
     if (control === 'Resume' && status === 'Paused' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', 'Conversation resumed', thread.counterpart)
@@ -253,18 +263,18 @@ export function reducer(state: AppState, action: Action): AppState {
     return state
   }
 
-  if (action.type === 'mode' && canOperate(action.role) && approved && thread.mode !== action.mode) {
+  if (action.type === 'mode' && approved && thread.mode !== action.mode) {
     return record({ ...thread, mode: action.mode, sendAt: undefined }, 'Control', 'Autonomy mode changed', action.mode)
   }
 
-  if (action.type === 'draft' && canOperate(action.role) && thread.status === 'Active' && !state.paused && approved) {
+  if (action.type === 'draft' && thread.status === 'Active' && !state.paused && approved) {
     return record({ ...thread, draft: action.text, sendAt: undefined }, 'Control', action.text ? 'Draft edited' : 'Draft cancelled', thread.counterpart)
   }
 
   const withinLimits = thread.messages.length < caseFile.maxMessages &&
     (!caseFile.approvedAt || caseFile.id === 'demo-case' || Date.now() - new Date(caseFile.approvedAt).getTime() < caseFile.maxHours * 3_600_000)
   const active = thread.status === 'Active' && !state.paused && approved && withinLimits
-  if (action.type === 'simulate' && canOperate(action.role) && active) {
+  if (action.type === 'simulate' && active) {
     if (action.variant === 'blocked') {
       return record({ ...thread, flags: [...thread.flags, 'Blocked action · Credential or OTP request prevented by policy P-03.'] },
         'Alert', 'Simulated OTP request blocked', 'The policy stopped the draft before it could be sent.', 'Policy engine')
@@ -294,7 +304,7 @@ export function reducer(state: AppState, action: Action): AppState {
       : replied
   }
 
-  if (action.type === 'send' && canOperate(action.role) && withinLimits && approved && (active || thread.status === 'Manual')) {
+  if (action.type === 'send' && withinLimits && approved && (active || thread.status === 'Manual')) {
     if (action.automatic && (!active || !thread.sendAt || thread.sendAt > Date.now())) return state
     const body = (action.message ?? thread.draft)?.trim()
     if (!body || (thread.contact === 'Inbound only' && !thread.messages.some(item => item.author === 'Counterpart'))) return state

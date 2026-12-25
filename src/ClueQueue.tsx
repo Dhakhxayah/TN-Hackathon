@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { caseClues } from './clues'
 import type { ClueReview } from './model'
-import { canReview } from './store'
+import { isInvestigator } from './store'
 import { Badge, ButtonLink, Empty, Modal, Panel, SourceButton, useWorkspace } from './ui'
 
 export function ClueCard({ review }: { review: ClueReview }) {
@@ -9,7 +9,7 @@ export function ClueCard({ review }: { review: ClueReview }) {
   const [decision, setDecision] = useState<'Dismissed' | 'Completed' | null>(null)
   const [note, setNote] = useState('')
   const { clue, status, includeInReport } = review
-  const canDecide = canReview(role)
+  const canDecide = isInvestigator(role)
   const update = (next: ClueReview['status'], reason?: string) => dispatch({
     type: 'clue-review', caseId: clue.caseId, clueId: clue.id, status: next, note: reason, role,
   })

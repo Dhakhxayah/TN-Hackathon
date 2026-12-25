@@ -4,21 +4,22 @@ import { ClueCard } from './ClueQueue'
 import { caseClues } from './clues'
 import { platforms } from './model'
 import type { Platform } from './model'
-import { canOperate } from './store'
+import { isInvestigator } from './store'
 import { Badge, ButtonLink, Empty, EventList, Modal, PageHead, Panel, PlatformIcon, useWorkspace } from './ui'
 
 const platformKeys = Object.keys(platforms) as Platform[]
 const functions = ['Account connection & authentication', 'Receive messages', 'Send permitted messages', 'Retrieve history', 'Monitor delivery and connection', 'Handle attachments', 'Report restrictions and errors']
 
 export function Integrations({ id }: { id?: string }) {
-  const { state, caseFile, go, notify } = useWorkspace()
+  const { state, caseFile, go, notify, role } = useWorkspace()
   const [connect, setConnect] = useState(false)
   const platform = platformKeys.find(item => item === id)
   const webSessions = state.threads.filter(thread => thread.caseId === caseFile.id && ['C4', 'C5'].includes(thread.id))
   if (platform) {
     const item = platforms[platform]
     return <><PageHead title={platform} description={item.note} parent={{ title: 'Integrations', click: () => go('integrations') }} actions={<><Badge dot>{item.state}</Badge><Badge>SIMULATED</Badge></>} />
-      <div className="dashboard-row"><Panel title="Connector account"><div className="panel-body stack"><PlatformIcon platform={platform} /><p>{item.accounts} simulated {item.accounts === 1 ? 'account' : 'accounts'}</p><p className="dim">Live demonstration status: No</p><button className="btn primary" onClick={() => setConnect(true)}>Connect account</button>{platform === 'E-commerce' && webSessions.length > 0 && <div className="action-group">{webSessions.map(thread => <ButtonLink key={thread.id} onClick={() => go(`web/${thread.id}`)}>{thread.id === 'C4' ? 'ShopNest session' : 'MegaDeal session'}</ButtonLink>)}</div>}</div></Panel>
+      <div className="dashboard-row"><Panel title="Connector account"><div className="panel-body stack"><PlatformIcon platform={platform} /><p>{item.accounts} simulated {item.accounts === 1 ? 'account' : 'accounts'}</p><p className="dim">Live demonstration status: No</p><button className="btn primary" disabled={role !== 'Administrator'} onClick={() => setConnect(true)}>Connect account</button>
+        {role !== 'Administrator' && <p className="dim">Only administrators can connect accounts.</p>}{platform === 'E-commerce' && webSessions.length > 0 && <div className="action-group">{webSessions.map(thread => <ButtonLink key={thread.id} onClick={() => go(`web/${thread.id}`)}>{thread.id === 'C4' ? 'ShopNest session' : 'MegaDeal session'}</ButtonLink>)}</div>}</div></Panel>
       <Panel title="Standard functions"><div className="panel-body stack">{functions.map((name, index) => <div className="finding" key={name}><span>{name}</span><Badge>{index === 6 || item.state === 'Connected' ? 'Simulated' : item.accounts ? 'Limited' : 'Unavailable'}</Badge></div>)}</div></Panel></div>
       {connect && <Modal title={`Simulate connection to ${platform}`} close={() => setConnect(false)}><div className="stack"><p>{item.note}</p><Badge>SIMULATED</Badge><button className="btn primary" onClick={() => { setConnect(false); notify(`${platform}: simulated result · ${item.state}`) }}>Run mock connection</button></div></Modal>}
     </>
@@ -69,31 +70,62 @@ export function Policy() {
   const demo = state.threads.find(item => item.id === 'C1' && item.caseId === caseFile.id)
   return <><PageHead title="Policy & guardrails" description="Inspect locked engagement boundaries and simulated policy blocks." />
     <Panel title="Locked rules"><div className="panel-body stack">{['Approval is required before engagement.', 'New scope requires fresh authorization.', 'Credential and OTP requests are blocked.', 'Payment execution is blocked.', 'Browser sessions stop at CAPTCHA or an authentication barrier.', 'All demo contacts and message delivery are simulated.'].map(rule => <div className="finding" key={rule}><span className="inline-meta"><ShieldCheck size={16} />{rule}</span><Badge>Locked</Badge></div>)}
-      {demo && <><button className="btn" disabled={!canOperate(role) || state.paused || demo.status !== 'Active'} onClick={() => dispatch({ type: 'simulate', variant: 'blocked', threadId: 'C1', role })}>Run blocked OTP example</button>
+      {demo && <><button className="btn" disabled={!isInvestigator(role) || state.paused || demo.status !== 'Active'} onClick={() => dispatch({ type: 'simulate', variant: 'blocked', threadId: 'C1', role })}>Run blocked OTP example</button>
       <ButtonLink onClick={() => go('conversation/C1')}>Open demo conversation</ButtonLink></>}
     </div></Panel><Panel title="Blocked-action log"><EventList events={state.events.filter(event => event.actor === 'Policy engine' && event.caseId === caseFile.id)} /></Panel>
   </>
 }
 
 export function WebSession({ id }: { id: string }) {
-  const { state, go } = useWorkspace()
+  const { state, go, role } = useWorkspace()
   const [step, setStep] = useState(0)
   const thread = state.threads.find(item => item.id === id && item.platform === 'E-commerce')
   if (!thread) return <Empty title="Web session unavailable" />
   const blocked = id === 'C5'
   const timeline = blocked ? ['Opened fictional storefront snapshot', 'Located simulated enquiry form', 'CAPTCHA appeared. Session stopped and reported.'] : ['Opened fictional storefront snapshot', 'Layout changed. Reidentified the contact panel.', 'Recorded simulated seller contact details.']
   return <><PageHead title="Web agent session" description={thread.counterpart} parent={{ title: 'Integrations', click: () => go('integrations/E-commerce') }} actions={<Badge>SIMULATED</Badge>} />
-    <div className="dashboard-row"><Panel title="Session timeline"><div className="panel-body stack">{timeline.slice(0, step + 1).map((item, index) => <div className={`notice ${blocked && index === 2 ? 'warning' : ''}`} key={item}>{blocked && index === 2 ? <AlertTriangle size={17} /> : <Check size={17} />}{item}</div>)}<div className="action-group"><button className="btn primary" disabled={step === timeline.length - 1} onClick={() => setStep(step + 1)}><Play size={16} />Advance simulation</button><button className="btn" onClick={() => setStep(0)}><RotateCcw size={16} />Restart</button></div></div></Panel>
+    <div className="dashboard-row"><Panel title="Session timeline"><div className="panel-body stack">{timeline.slice(0, step + 1).map((item, index) => <div className={`notice ${blocked && index === 2 ? 'warning' : ''}`} key={item}>{blocked && index === 2 ? <AlertTriangle size={17} /> : <Check size={17} />}{item}</div>)}<div className="action-group"><button className="btn primary" disabled={!isInvestigator(role) || step === timeline.length - 1} onClick={() => setStep(step + 1)}><Play size={16} />Advance simulation</button><button className="btn" disabled={!isInvestigator(role)} onClick={() => setStep(0)}><RotateCcw size={16} />Restart</button></div></div></Panel>
       <Panel title="Simulated snapshot"><div className="panel-body"><div className="browser-demo"><div className="browser-bar"><i /><i /><i /><code>{thread.counterpart}</code></div><div className="browser-page"><strong>{blocked ? 'MegaDeal Bazaar' : 'ShopNest'}</strong>{blocked && step === 2 ? <div className="notice warning"><AlertTriangle size={17} />CAPTCHA · Agent stopped</div> : <div className={`browser-skeleton step-${step}`}><i /><i /><i /></div>}</div></div></div></Panel></div>
   </>
 }
 
 export function Security() {
+  const { state, role, dispatch } = useWorkspace()
+  const administrator = role === 'Administrator'
   const [redact, setRedact] = useState(true)
   const [routing, setRouting] = useState('Local AI')
-  return <><PageHead title="Security & privacy" description="Inspect simulated role access and data handling settings." />
-    <div className="dashboard-row"><Panel title="AI routing preview" action={<Badge>SIMULATED</Badge>}><div className="panel-body stack"><label className="field"><span>Model routing</span><select value={routing} onChange={event => setRouting(event.target.value)}><option>Local AI</option><option>External AI</option><option>Disabled</option></select></label><label className="toggle-label"><input type="checkbox" checked={redact} onChange={event => setRedact(event.target.checked)} />Redact sensitive identifiers</label><div className="draft-box">{redact ? '[NAME] · [PHONE] · [PAYMENT_ID]' : 'Demo Seller · +91 90000 11111 · tradepro88@ybl'}</div></div></Panel>
-    <Panel title="Role access">{[['Investigator', 'Case and conversation controls'], ['Supervisor', 'Scope approvals and interventions'], ['Analyst', 'Evidence and association review'], ['Admin / Auditor', 'Audit and connector visibility']].map(([role, access]) => <div className="finding role-row" key={role}><strong>{role}</strong><span>{access}</span></div>)}</Panel></div>
+  return <>
+    <PageHead title="Security & privacy" description="Review access and data handling in the demo workspace." />
+    <div className="dashboard-row">
+      <Panel title="Role access">
+        <div className="panel-body stack">
+          <div className="finding role-row"><strong>Investigator</strong><span>Manage cases, approve engagements, review evidence and prepare reports.</span></div>
+          <div className="finding role-row"><strong>Administrator</strong><span>Manage connector setup, download permissions and privacy previews. Review activity in the Audit Log.</span></div>
+          <label className="toggle-label">
+            <input type="checkbox" checked={state.allowDownloads} disabled={!administrator}
+              onChange={event => dispatch({ type: 'set-downloads', allowed: event.target.checked, role })} />
+            Allow investigator downloads
+          </label>
+          <p className="dim">Applies to evidence packages, profiles and reports across all cases in this browser.</p>
+          {!administrator && <p className="dim">Only administrators can change these settings.</p>}
+        </div>
+      </Panel>
+      <Panel title="AI routing preview" action={<Badge>SIMULATED</Badge>}>
+        <div className="panel-body stack">
+          <label className="field">
+            <span>Model routing</span>
+            <select value={routing} disabled={!administrator} onChange={event => setRouting(event.target.value)}>
+              <option>Local AI</option><option>External AI</option><option>Disabled</option>
+            </select>
+          </label>
+          <label className="toggle-label">
+            <input type="checkbox" checked={redact} disabled={!administrator} onChange={event => setRedact(event.target.checked)} />
+            Redact sensitive identifiers
+          </label>
+          <div className="draft-box">{redact ? '[NAME] · [PHONE] · [PAYMENT_ID]' : 'Demo Seller · +91 90000 11111 · tradepro88@ybl'}</div>
+        </div>
+      </Panel>
+    </div>
   </>
 }
 
@@ -130,7 +162,7 @@ function ClueWalkthrough() {
       </li>)}</ol>
       {!review && <>
         <p>Reveal a wallet disclosure in the seeded Telegram conversation.</p>
-        <div className="action-group"><button className="btn primary" disabled={!canOperate(role) || state.paused || thread?.status !== 'Active'} onClick={() => {
+        <div className="action-group"><button className="btn primary" disabled={!isInvestigator(role) || state.paused || thread?.status !== 'Active'} onClick={() => {
           setCase('demo-case')
           dispatch({ type: 'simulate', threadId: 'C1', variant: 'surprise', role })
         }}>Reveal wallet clue</button></div>
@@ -154,11 +186,11 @@ export function TestLab() {
   const [reset, setReset] = useState(false)
   const [demoRun, setDemoRun] = useState(0)
   const [title, details, path] = walkthrough[step]
-  return <><PageHead title="Test lab" description="Rehearse the investigation with fictional data and scripted agent behaviour." actions={<button className="btn danger" disabled={!canOperate(role)} onClick={() => setReset(true)}><RotateCcw size={16} />Reset demo</button>} />
+  return <><PageHead title="Test lab" description="Rehearse the investigation with fictional data and scripted agent behaviour." actions={<button className="btn danger" disabled={role !== 'Administrator'} onClick={() => setReset(true)}><RotateCcw size={16} />Reset demo</button>} />
     <ClueWalkthrough key={demoRun} />
     <div className="report-layout"><Panel title="Guided walkthrough"><div className="step-list">{walkthrough.map(([name], index) => <button key={name} className={index === step ? 'current' : ''} onClick={() => setStep(index)}><span>{index + 1}</span>{name}</button>)}</div></Panel>
       <Panel title={title} action={<Badge>SIMULATED</Badge>}><div className="panel-body stack"><span className="feature-icon violet"><FlaskConical size={19} /></span><p>{details}</p><div className="action-group"><button className="btn primary" onClick={() => { setCase('demo-case'); go(path) }}>Open step<ArrowRight size={16} /></button><button className="btn" disabled={step === walkthrough.length - 1} onClick={() => setStep(step + 1)}>Next step</button></div>
-      <div className="draft-box"><strong><CircleHelp size={16} />Demo controls</strong><p>{state.paused ? 'The global AI pause is active.' : 'The simulation is available.'}</p><button className="btn" disabled={!canOperate(role) || state.paused || state.threads.find(thread => thread.id === 'C1')?.status !== 'Active'} onClick={() => dispatch({ type: 'control', threadId: 'C1', control: 'Pause', role })}><Pause size={15} />Pause Telegram scenario</button></div></div></Panel></div>
-    {reset && <Modal title="Reset fictional demo data" close={() => setReset(false)}><div className="stack"><p>Reset removes local cases, review decisions and export history, and restores the seeded scenario.</p><div className="action-group"><button className="btn" onClick={() => setReset(false)}>Cancel</button><button className="btn danger" onClick={() => { dispatch({ type: 'reset' }); setCase('demo-case'); setStep(0); setDemoRun(run => run + 1); setReset(false); notify('Demo reset') }}>Reset demo</button></div></div></Modal>}
+      <div className="draft-box"><strong><CircleHelp size={16} />Demo controls</strong><p>{state.paused ? 'The global AI pause is active.' : 'The simulation is available.'}</p><button className="btn" disabled={!isInvestigator(role) || state.paused || state.threads.find(thread => thread.id === 'C1')?.status !== 'Active'} onClick={() => dispatch({ type: 'control', threadId: 'C1', control: 'Pause', role })}><Pause size={15} />Pause Telegram scenario</button></div></div></Panel></div>
+    {reset && <Modal title="Reset fictional demo data" close={() => setReset(false)}><div className="stack"><p>Reset removes local cases, review decisions and export history, and restores the seeded scenario.</p><div className="action-group"><button className="btn" onClick={() => setReset(false)}>Cancel</button><button className="btn danger" onClick={() => { dispatch({ type: 'reset', role }); setCase('demo-case'); setStep(0); setDemoRun(run => run + 1); setReset(false); notify('Demo reset') }}>Reset demo</button></div></div></Modal>}
   </>
 }
