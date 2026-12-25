@@ -3,12 +3,13 @@ import { cloneElement, isValidElement, useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, FileDown, Flag, Hand, Layers, ListChecks, Pause, Play, Plus, Send, ShieldCheck, Square, Trash2 } from 'lucide-react'
 import { accountFor, blankCase, categories, formatDate, formatTime, initialLead, platforms } from './model'
-import type { CaseFile, Lead, Message, Mode, Platform, Thread } from './model'
+import type { CaseFile, Lead, Message, Mode, Thread } from './model'
+import { liveRequest } from './liveApi'
 import { isInvestigator } from './store'
 import { Badge, ButtonLink, Empty, EventList, Modal, PageHead, Panel, PlatformIcon, SourceButton, useWorkspace } from './ui'
 
 const steps = ['Case basics', 'Counterpart leads', 'Background', 'Accounts and scope', 'Objective and limits', 'Review']
-const eligible = (Object.keys(platforms) as Platform[]).filter(platform => platforms[platform].accounts > 0)
+const eligible = (Object.keys(platforms) as (keyof typeof platforms)[]).filter(platform => platforms[platform].accounts > 0)
 
 function Field({ label, children, wide = false }: { label: string; children: ReactNode; wide?: boolean }) {
   const id = useId()
@@ -56,7 +57,7 @@ export function Wizard() {
             {step === 1 && <>
               {form.leads.map((lead, index) => <div className="lead-fields form-grid wide" key={index}>
                 <div className="lead-heading wide"><strong>Lead {index + 1}</strong>{form.leads.length > 1 && <button className="icon-btn" type="button" aria-label={`Remove lead ${index + 1}`} onClick={() => change('leads', form.leads.filter((_, i) => i !== index))}><Trash2 size={16} /></button>}</div>
-                <Field label="Platform"><select value={lead.platform} onChange={event => { const platform = event.target.value as Platform; updateLead(index, { platform, account: accountFor(platform), contact: 'Inbound only' }) }}>{eligible.map(item => <option key={item}>{item}</option>)}</select></Field>
+                <Field label="Platform"><select value={lead.platform} onChange={event => { const platform = event.target.value as keyof typeof platforms; updateLead(index, { platform, account: accountFor(platform), contact: 'Inbound only' }) }}>{eligible.map(item => <option key={item}>{item}</option>)}</select></Field>
                 <Field label="Handle or account identifier"><input required value={lead.counterpart} onChange={event => updateLead(index, { counterpart: event.target.value })} placeholder="@demo_account" /></Field>
                 <Field label="Phone"><input type="tel" value={lead.phone} onChange={event => updateLead(index, { phone: event.target.value })} /></Field>
                 <Field label="Website"><input value={lead.website} onChange={event => updateLead(index, { website: event.target.value })} /></Field>
@@ -129,7 +130,7 @@ function ArrowUpRightIcon() { return <ChevronRight size={15} /> }
 export function Approval({ id }: { id: string }) {
   const { state, dispatch, go, role } = useWorkspace()
   const item = state.cases.find(candidate => candidate.id === id)
-  const [mode, setMode] = useState<Mode>('Suggest')
+  const [mode, setMode] = useState<Mode>(item?.liveDemo ? 'Autonomous' : 'Suggest')
   const [reason, setReason] = useState('')
   const [objective, setObjective] = useState(item?.objective ?? '')
   const [editing, setEditing] = useState(false)
@@ -137,21 +138,21 @@ export function Approval({ id }: { id: string }) {
   const threads = state.threads.filter(thread => thread.caseId === id)
   const pending = item.approval === 'Awaiting approval'
   return <>
-    <PageHead title="Engagement approval" parent={{ title: 'Approvals & alerts', click: () => go('approvals') }} actions={<Badge dot>{item.approval}</Badge>} />
+    <PageHead title="Engagement approval" parent={item.liveDemo ? undefined : { title: 'Approvals & alerts', click: () => go('approvals') }} actions={<Badge dot>{item.approval}</Badge>} />
     <div className="dashboard-row">
       <Panel title="Proposed scope"><ScopeSummary caseFile={item} /></Panel>
       <Panel title="Authorization" description="Review permissions and autonomy before approving.">
         <div className="panel-body stack">
-          <div className="notice"><ShieldCheck size={19} />Only fictional inputs and simulated accounts are available.</div>
+          <div className="notice"><ShieldCheck size={19} />{item.liveDemo ? 'Synthetic messages only. Autonomous mode sends questions selected by the local classifier. Suggest mode waits for your approval.' : 'Only fictional inputs and simulated accounts are available.'}</div>
           <div className="check-line"><Check size={17} />Accounts and contact modes recorded</div><div className="check-line"><Check size={17} />Original records are read-only</div>
           {pending && !isInvestigator(role) ? <p className="dim">An investigator must review and approve this engagement.</p> : pending ? <>
-            <Field label="Autonomy mode"><select value={mode} onChange={event => setMode(event.target.value as Mode)}><option>Suggest</option><option>Supervised</option><option>Autonomous</option></select></Field>
+            <Field label="Autonomy mode"><select value={mode} onChange={event => setMode(event.target.value as Mode)}><option>Suggest</option>{!item.liveDemo && <option>Supervised</option>}<option>Autonomous</option></select></Field>
             <Field label="Decision notes (required for rejection)"><textarea rows={3} value={reason} onChange={event => setReason(event.target.value)} /></Field>
             <div className="action-group"><button className="btn danger" disabled={!reason.trim() || !isInvestigator(role)} onClick={() => dispatch({ type: 'approval', caseId: id, decision: 'Rejected', role, reason })}>Reject</button><button className="btn primary" disabled={!isInvestigator(role)} onClick={() => dispatch({ type: 'approval', caseId: id, decision: 'Approved', role, reason: reason.trim() || undefined, mode })}><Check size={16} />Approve engagement</button></div>
           </> : <>
             {item.approvedAt && <p className="dim">Approved {formatDate(item.approvedAt)} at {formatTime(item.approvedAt)}</p>}
             {threads[0] && item.approval === 'Approved' && <button className="btn primary" onClick={() => go(`conversation/${threads[0].id}`)}>Open conversation<ArrowRight size={16} /></button>}
-            <button className="btn" disabled={!isInvestigator(role)} onClick={() => setEditing(true)}>Request scope change</button>
+            {!item.liveDemo && <button className="btn" disabled={!isInvestigator(role)} onClick={() => setEditing(true)}>Request scope change</button>}
           </>}
         </div>
       </Panel>
@@ -189,10 +190,10 @@ export function Inbox({ search }: { search: string }) {
   const [query, setQuery] = useState('')
   const threads = state.threads.filter(thread => thread.caseId === caseFile.id && (!status || thread.status === status) && (!platform || thread.platform === platform) &&
     `${thread.counterpart} ${thread.messages.at(-1)?.body ?? ''}`.toLowerCase().includes(query.toLowerCase()))
-  return <><PageHead title="Unified inbox" description="Review conversations and intervene in simulated engagements." />
+  return <><PageHead title="Unified inbox" description={caseFile.liveDemo ? 'Choose a test conversation to review incoming messages and control replies.' : 'Review conversations and intervene in simulated engagements.'} />
     <Panel><div className="filters"><input aria-label="Search conversations" placeholder="Search conversations…" value={query} onChange={event => setQuery(event.target.value)} />
       <select aria-label="Conversation status" value={status} onChange={event => setStatus(event.target.value)}><option value="">All states</option>{['Active', 'Paused', 'Manual', 'Awaiting approval', 'Completed', 'Failed'].map(item => <option key={item}>{item}</option>)}</select>
-      <select aria-label="Platform" value={platform} onChange={event => setPlatform(event.target.value)}><option value="">All platforms</option>{Object.keys(platforms).map(item => <option key={item}>{item}</option>)}</select>
+      <select aria-label="Platform" value={platform} onChange={event => setPlatform(event.target.value)}><option value="">All platforms</option>{[...new Set(state.threads.filter(item => item.caseId === caseFile.id).map(item => item.platform))].map(item => <option key={item}>{item}</option>)}</select>
     </div><ThreadRows threads={threads} /></Panel>
   </>
 }
@@ -216,6 +217,7 @@ export function Conversation({ id }: { id: string }) {
   const [tab, setTab] = useState('Planner')
   const [annotation, setAnnotation] = useState('')
   const [compose, setCompose] = useState('')
+  const [generating, setGenerating] = useState(false)
   const [draftEdit, setDraftEdit] = useState<string | null>(null)
   const [closing, setClosing] = useState(false)
   const [handBack, setHandBack] = useState(false)
@@ -240,13 +242,14 @@ export function Conversation({ id }: { id: string }) {
   const control = (action: 'Pause' | 'Resume' | 'Take over' | 'Hand back' | 'Stop & close' | 'Escalate', rationale?: string) => dispatch({ type: 'control', threadId: id, control: action, role, reason: rationale })
   const live = ['Active', 'Paused', 'Manual'].includes(thread.status)
   const writable = isInvestigator(role)
+  const internal = caseFile.liveDemo
   const hasBudget = thread.messages.length < caseFile.maxMessages && (caseFile.id === 'demo-case' || !caseFile.approvedAt || Date.now() - Date.parse(caseFile.approvedAt) < caseFile.maxHours * 3600000)
   const replyPermitted = thread.contact !== 'Inbound only' || thread.messages.some(item => item.author === 'Counterpart')
   const canDraft = active && hasBudget
   const canSend = canDraft && replyPermitted
   const events = state.events.filter(event => event.threadId === id)
   const caseAssociations = state.associations.filter(item => item.threadIds.includes(id))
-  const result = ['Phone', 'UPI ID', 'Wallet', 'Website', 'Location', 'Bank account'].map(type => ({ type, indicator: thread.indicators.find(item => item.type === type) }))
+  const result = (internal ? ['Phone', 'UPI ID', 'Email', 'Wallet', 'Network'] : ['Phone', 'UPI ID', 'Wallet', 'Website', 'Location', 'Bank account']).map(type => ({ type, indicator: thread.indicators.find(item => item.type === type) }))
   const walletFound = thread.indicators.some(item => item.type === 'Wallet')
   const walletQuestion = 'Which network does that wallet reference use?'
   const walletQuestionAsked = thread.messages.some(item => item.author === 'AI agent' && item.body === walletQuestion)
@@ -254,16 +257,16 @@ export function Conversation({ id }: { id: string }) {
     ? walletQuestionAsked ? 'Is there supporting documentation for that wallet reference?' : walletQuestion
     : 'Is there another contact or listing reference?')
   return <>
-    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>SIMULATED</Badge></>} />
+    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>{internal ? 'SYNTHETIC' : 'SIMULATED'}</Badge></>} />
     <div className="conversation-toolbar">
       <div className="action-group">
         {thread.status === 'Active' && <button className="btn" disabled={!writable} onClick={() => control('Pause')}><Pause size={16} />Pause</button>}
         {thread.status === 'Paused' && <button className="btn" disabled={!writable || state.paused} onClick={() => control('Resume')}><Play size={16} />Resume</button>}
-        {live && (thread.status === 'Manual' ? <button className="btn" disabled={!writable || state.paused} onClick={() => setHandBack(true)}><Bot size={16} />Hand back to AI</button> : <button className="btn" disabled={!writable} onClick={() => control('Take over')}><Hand size={16} />Take over</button>)}
+        {live && (thread.status === 'Manual' ? <button className="btn" disabled={!writable || state.paused} onClick={() => setHandBack(true)}><Bot size={16} />{internal ? 'Resume automation' : 'Hand back to AI'}</button> : <button className="btn" disabled={!writable} onClick={() => control('Take over')}><Hand size={16} />Take over</button>)}
         {live && <><button className="btn" disabled={!writable} onClick={() => { control('Escalate'); notify('Conversation flagged for investigator review') }}><Flag size={16} />Escalate</button><button className="btn danger" disabled={!writable} onClick={() => setClosing(true)}><Square size={15} />Stop & close</button></>}
         {thread.status === 'Awaiting approval' && <button className="btn primary" onClick={() => go(`approval/${caseFile.id}`)}><ShieldCheck size={16} />Review engagement</button>}
       </div>
-      <div className="action-group"><select aria-label="Autonomy mode" disabled={!writable || !live} value={thread.mode} onChange={event => dispatch({ type: 'mode', threadId: id, role, mode: event.target.value as Mode })}><option>Suggest</option><option>Supervised</option><option>Autonomous</option></select><button className="btn" onClick={() => go(`reports?thread=${id}`)}><FileDown size={16} />Export</button></div>
+      <div className="action-group"><select aria-label="Autonomy mode" disabled={!writable || !live} value={thread.mode} onChange={event => dispatch({ type: 'mode', threadId: id, role, mode: event.target.value as Mode })}><option>Suggest</option>{!caseFile.liveDemo && <option>Supervised</option>}<option>Autonomous</option></select><button className="btn" onClick={() => go(`reports?thread=${id}`)}><FileDown size={16} />Export</button></div>
     </div>
     {thread.status === 'Manual' && <div className="notice"><Hand size={17} />You are in control.</div>}
     {thread.flags.map((flag, index) => <div className="notice warning" key={index}><CircleAlert size={17} />{flag}</div>)}
@@ -273,43 +276,50 @@ export function Conversation({ id }: { id: string }) {
           <div><small>Engaging account</small><p>{thread.account}</p></div><div><small>Approved objective</small><p>{caseFile.objective}</p></div><div><small>Contact mode</small><p>{thread.contact}</p></div>
           <div><small>Message budget</small><p>{thread.messages.length} / {caseFile.maxMessages} messages</p><progress value={thread.messages.length} max={caseFile.maxMessages} /></div>
           <div><small>Limits</small><p>{caseFile.maxHours} hours · {caseFile.forbidden}</p></div>
-          <ButtonLink onClick={() => go(`case/${caseFile.id}`)}>Open case</ButtonLink>
+          {!internal && <ButtonLink onClick={() => go(`case/${caseFile.id}`)}>Open case</ButtonLink>}
           <ButtonLink onClick={() => go(`approval/${caseFile.id}`)}>View scope</ButtonLink>
           {thread.platform === 'E-commerce' && <ButtonLink onClick={() => go(`web/${id}`)}>Web session</ButtonLink>}
         </div>
       </Panel>
       <Panel title="Conversation" className="conversation-panel" action={<Layers size={17} className="dim" />}>
-        <div className="tabs" role="group" aria-label="Conversation layers">{['Original', 'AI summary', 'Annotations', 'Record'].map(item => <button key={item} className={layer === item ? 'selected' : ''} onClick={() => setLayer(item)}>{item}</button>)}</div>
+        <div className="tabs" role="group" aria-label="Conversation layers">{['Original', internal ? 'Summary' : 'AI summary', 'Annotations', 'Record'].map(item => <button key={item} className={layer === item ? 'selected' : ''} onClick={() => setLayer(item)}>{item}</button>)}</div>
         {layer === 'Original' && <div className="messages">
-          {!thread.messages.length && <Empty title="No messages yet" description="An approved simulation can receive the first fictional message." />}
+          {!thread.messages.length && <Empty title="No messages yet" description={internal ? 'Send a fictional message from Test Sender in another window.' : 'An approved simulation can receive the first fictional message.'} />}
           {thread.messages.map(message => <article key={message.id} className={`message ${message.author === 'Counterpart' ? 'incoming' : 'outgoing'}`}><div className="message-meta"><strong>{message.author}</strong><span>{thread.platform} · {formatTime(message.at)}</span></div><div className="message-bubble"><MessageBody message={message} thread={thread} /></div><div className="message-meta bottom"><span>{message.id}</span><span>{message.delivery}</span></div></article>)}
           {typing && <p className="dim">Preparing a simulated incoming message…</p>}
         </div>}
-        {layer === 'AI summary' && <div className="panel-body stack"><Badge>AI inference</Badge><p>{thread.indicators.length} source-linked indicators and {caseAssociations.length} suggested associations have been recorded.</p>{thread.indicators.map(item => <SourceButton ids={item.sources} key={item.id} title={item.value}>{item.type}: {item.value}</SourceButton>)}</div>}
+        {(layer === 'AI summary' || layer === 'Summary') && <div className="panel-body stack"><Badge>{internal ? 'Local analysis' : 'AI inference'}</Badge><p>{thread.indicators.length} source-linked indicators and {caseAssociations.length} suggested associations have been recorded.</p>{thread.indicators.map(item => <SourceButton ids={item.sources} key={item.id} title={item.value}>{item.type}: {item.value}</SourceButton>)}</div>}
         {layer === 'Annotations' && <div className="panel-body stack">{thread.annotations.map((note, index) => <div className="notice" key={index}>{note}</div>)}{!thread.annotations.length && <p className="dim">No investigator annotations.</p>}<form className="stack" onSubmit={event => { event.preventDefault(); dispatch({ type: 'annotate', threadId: id, text: annotation, role }); setAnnotation('') }}><Field label="Investigator annotation"><textarea disabled={!writable} rows={3} value={annotation} onChange={event => setAnnotation(event.target.value)} /></Field><button className="btn" disabled={!annotation.trim() || !writable}>Add annotation</button></form></div>}
         {layer === 'Record' && <ConsolidatedRecord caseFile={caseFile} thread={thread} />}
         {layer === 'Original' && <div className="composer stack">
-          {thread.status === 'Manual' && <form className="compose-row" onSubmit={event => { event.preventDefault(); dispatch({ type: 'send', threadId: id, message: compose, role }); setCompose('') }}><input disabled={!writable} aria-label="Manual simulated reply" value={compose} onChange={event => setCompose(event.target.value)} placeholder="Write a simulated reply…" /><button className="btn primary" disabled={!writable || !compose.trim() || !hasBudget || !replyPermitted}><Send size={16} />Send</button></form>}
-          {thread.draft && thread.status !== 'Manual' && <div className="draft-box"><strong><Bot size={16} />{thread.sendAt ? `Sending in ${Math.max(0, Math.ceil((thread.sendAt - clock) / 1000))}s` : 'AI draft'}</strong>{draftEdit === null ? <p>{thread.draft}</p> : <input aria-label="Edit AI draft" value={draftEdit} onChange={event => setDraftEdit(event.target.value)} />}
+          {thread.status === 'Manual' && <form className="compose-row" onSubmit={event => { event.preventDefault(); dispatch({ type: 'send', threadId: id, message: compose, role }); setCompose('') }}><input disabled={!writable} aria-label={internal ? "Manual test reply" : "Manual simulated reply"} value={compose} onChange={event => setCompose(event.target.value)} placeholder={internal ? "Write a test reply…" : "Write a simulated reply…"} /><button className="btn primary" disabled={!writable || !compose.trim() || !hasBudget || !replyPermitted}><Send size={16} />Send</button></form>}
+          {thread.draft && thread.status !== 'Manual' && <div className="draft-box"><strong><Bot size={16} />{thread.sendAt ? `Sending in ${Math.max(0, Math.ceil((thread.sendAt - clock) / 1000))}s` : internal ? 'Suggested reply · ' + thread.draftSource : 'AI draft'}</strong>{draftEdit === null ? <p>{thread.draft}</p> : <input aria-label={internal ? "Edit suggested reply" : "Edit AI draft"} value={draftEdit} onChange={event => setDraftEdit(event.target.value)} />}
             <div className="action-group"><button className="btn" disabled={!canDraft} onClick={() => { dispatch({ type: 'draft', threadId: id, role }); setDraftEdit(null) }}>Cancel draft</button>
               <button className="btn" disabled={!canDraft || (draftEdit !== null && !draftEdit.trim())} onClick={() => { if (draftEdit === null) { setDraftEdit(thread.draft ?? ''); dispatch({ type: 'draft', threadId: id, text: thread.draft, role }) } else { dispatch({ type: 'draft', threadId: id, text: draftEdit, role }); setDraftEdit(null) } }}>{draftEdit === null ? 'Edit' : 'Save draft'}</button>
+              {internal && state.ollamaModel && <button className="btn" disabled={!canDraft || generating || draftEdit !== null || thread.mode !== 'Suggest'} onClick={async () => {
+                setGenerating(true)
+                try { await liveRequest('suggest', { caseId: caseFile.id, threadId: id }) }
+                catch (error) { notify(String(error)) }
+                finally { setGenerating(false) }
+              }}>{generating ? 'Generating…' : 'Draft with Ollama'}</button>}
               <button className="btn primary" disabled={!canSend || draftEdit !== null} onClick={() => dispatch({ type: 'send', threadId: id, role })}><Send size={15} />Send draft</button>
             </div></div>}
-          <button className="btn" disabled={!canDraft || typing || thread.step >= 4 || !!thread.draft} onClick={() => setTyping(true)}><Play size={15} />Simulate next message</button>
+          {!internal && <button className="btn" disabled={!canDraft || typing || thread.step >= 4 || !!thread.draft} onClick={() => setTyping(true)}><Play size={15} />Simulate next message</button>}
         </div>}
       </Panel>
-      <Panel title="AI reasoning" className="reasoning-panel" action={<Bot size={17} className="dim" />}>
-        <div className="tabs" role="group" aria-label="AI reasoning sections">{['Planner', 'Findings', 'Actions'].map(item => <button key={item} className={tab === item ? 'selected' : ''} onClick={() => setTab(item)}>{item}</button>)}</div>
+      <Panel title={internal ? "Local classifier" : "AI reasoning"} className="reasoning-panel" action={<Bot size={17} className="dim" />}>
+        <div className="tabs" role="group" aria-label="Conversation analysis">{['Planner', 'Findings', 'Actions'].map(item => <button key={item} className={tab === item ? 'selected' : ''} onClick={() => setTab(item)}>{item}</button>)}</div>
         {tab === 'Planner' && <div className="panel-body stack"><strong className="inline-meta"><ListChecks size={17} />Intelligence checklist</strong>{result.map(({ type, indicator }) => <div className="check-line" key={type}>{indicator ? <><Check size={15} /><SourceButton ids={indicator.sources} title={indicator.value}>{type}</SourceButton></> : <><span className="check-empty" />{type}</>}</div>)}
+          {internal ? <div className="draft-box"><strong>Reply selection</strong><p>The classifier weighs the latest message, recent context and extracted identifiers. It avoids repeating earlier questions.</p></div> : <>
           <div className="draft-box"><strong>Next question</strong><p>{nextQuestion}</p><small>{walletFound ? 'A new wallet reference changed the investigation focus.' : 'Follow up on information missing from the approved objective.'}</small></div>
           <button className="btn" disabled={!canDraft || walletFound} onClick={() => dispatch({ type: 'simulate', threadId: id, role, variant: 'surprise' })}><Flag size={15} />Inject surprise</button>
-          <button className="btn" disabled={!canDraft} onClick={() => dispatch({ type: 'simulate', threadId: id, role, variant: 'blocked' })}>Run blocked-action demo</button>
+          <button className="btn" disabled={!canDraft} onClick={() => dispatch({ type: 'simulate', threadId: id, role, variant: 'blocked' })}>Run blocked-action demo</button></>}
         </div>}
         {tab === 'Findings' && <div className="panel-body stack">{thread.indicators.map(item => <div key={item.id} className="finding"><SourceButton ids={item.sources} title={item.value}>{item.type}: {item.value}</SourceButton><Badge>{item.review}</Badge></div>)}{caseAssociations.some(item => item.id === 'M-001') && <div className="notice warning"><CircleAlert size={16} /><span>Conflicting location claims: Mumbai and Dubai. <SourceButton ids={['C1-MSG-1', 'C2-MSG-1']}>Compare sources</SourceButton></span></div>}{!thread.indicators.length && <Empty title="No findings" />}</div>}
         {tab === 'Actions' && <EventList events={events} compact />}
       </Panel>
     </div>
     {closing && <Modal title="Stop and close conversation" close={() => setClosing(false)}><form className="stack" onSubmit={event => { event.preventDefault(); control('Stop & close', reason); setClosing(false) }}><Field label="Closure reason"><textarea required value={reason} onChange={event => setReason(event.target.value)} /></Field><button className="btn danger" disabled={!reason.trim()}>Stop & close</button></form></Modal>}
-    {handBack && <Modal title="Confirm hand-back to AI" close={() => setHandBack(false)}><div className="stack"><p>{caseFile.objective}</p><p className="dim">{thread.contact} · {caseFile.maxMessages} messages · {caseFile.maxHours} hours</p><button className="btn primary" onClick={() => { control('Hand back'); setHandBack(false) }}>Confirm approved scope</button></div></Modal>}
+    {handBack && <Modal title={internal ? "Resume automation" : "Confirm hand-back to AI"} close={() => setHandBack(false)}><div className="stack"><p>{caseFile.objective}</p><p className="dim">{thread.contact} · {caseFile.maxMessages} messages · {caseFile.maxHours} hours</p><button className="btn primary" onClick={() => { control('Hand back'); setHandBack(false) }}>Confirm approved scope</button></div></Modal>}
   </>
 }

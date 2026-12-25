@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Activity, Bell, Bot, ChevronDown, ChevronRight, CircleCheck, FileText, Fingerprint, FlaskConical, FolderOpen, GitFork, LayoutDashboard, LockKeyhole, Menu, MessageSquare, Network, PanelLeftClose, Pause, Play, PlugZap, Search, Shield, ShieldAlert, Target, X } from 'lucide-react'
 import Dashboard from './Dashboard'
+import LiveDemo from './LiveDemo'
 import { Approval, Approvals, CaseWorkspace, Conversation, Inbox, Wizard } from './Operations'
 import { Evidence, Graph, Indicators, Profiles, Reports } from './Intelligence'
 import { Audit, Capabilities, Integrations, Policy, Security, TestLab, WebSession } from './Support'
@@ -175,4 +176,6 @@ function App() {
   </Workspace.Provider>
 }
 
-createRoot(document.getElementById('root')!).render(<App />)
+const params = new URLSearchParams(location.search)
+const live = params.has('live') || params.has('sender')
+createRoot(document.getElementById('root')!).render(live ? <LiveDemo sender={params.has('sender')} /> : <App />)

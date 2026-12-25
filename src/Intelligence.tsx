@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, Check, Download, FileDown, FileText, Fingerprint, GitFork, LockKeyhole, RotateCcw, ShieldCheck } from 'lucide-react'
 import { buildChain, consolidate, download, evidenceMessages, generateExport, reportData } from './evidence'
+import { liveExport, liveRequest } from './liveApi'
 import type { Format } from './evidence'
 import { caseAssociations, formatDate, formatTime } from './model'
 import type { Association, Thread, Verification } from './model'
@@ -91,12 +92,23 @@ export function Evidence({ threadId }: { threadId?: string }) {
   useEffect(() => {
     let cancelled = false
     setChain([]); setTampered(false); setVerification(''); setError('')
+    if (caseFile.liveDemo) {
+      const entries = new Map(state.evidenceChain?.map(item => [item.id, item]))
+      setChain(messages.flatMap(message => entries.get(message.id) ?? []))
+      return
+    }
     buildChain(messages).then(result => { if (!cancelled) setChain(result) }).catch(error => { if (!cancelled) setError(String(error.message ?? error)) })
     return () => { cancelled = true }
-  }, [messages])
+  }, [messages, caseFile.liveDemo, state.evidenceChain])
   async function verify() {
     setBusy(true)
     try {
+      if (caseFile.liveDemo) {
+        const response = await liveRequest('verify', { caseId: caseFile.id, simulate: tampered })
+        const { valid } = await response.json()
+        setVerification(valid ? 'Verified' : 'Tamper detected')
+        return
+      }
       const candidate = tampered ? messages.map((item, index) => index === 0 ? { ...item, body: item.body + ' [demo alteration]' } : item) : messages
       const check = await buildChain(candidate)
       setVerification(check.length === chain.length && check.every((item, index) => item.hash === chain[index].hash) ? 'Verified' : 'Tamper detected')
@@ -106,25 +118,27 @@ export function Evidence({ threadId }: { threadId?: string }) {
   async function exportPackage() {
     setBusy(true)
     try {
-      const { item, blob } = await generateExport(state, caseFile, 'JSON', true, threadId)
+      const { item, blob } = caseFile.liveDemo
+        ? await liveExport(caseFile.id, 'JSON', true, threadId)
+        : await generateExport(state, caseFile, 'JSON', true, threadId)
       download(blob, item.name)
-      const manifest = { mode: 'SIMULATED', case: caseFile.ref, file: item.name, sha256: item.hash, bytes: item.size, exportedAt: item.at }
+      const manifest = { mode: caseFile.liveDemo ? 'INTERNAL TEST CHANNEL - SYNTHETIC' : 'SIMULATED', case: caseFile.ref, file: item.name, sha256: item.hash, bytes: item.size, exportedAt: item.at }
       download(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), item.name.replace('.json', '.manifest.json'))
-      dispatch({ type: 'export', file: item, role })
+      if (!caseFile.liveDemo) dispatch({ type: 'export', file: item, role })
       notify('Evidence package and manifest downloaded')
     } catch (error) { setError(String(error)) }
     finally { setBusy(false) }
   }
   const failures = threads.flatMap(item => [...item.flags, ...item.messages.filter(message => message.delivery === 'Failed').map(message => message.body)])
   return <><PageHead title="Evidence vault" description="Inspect original records and verify the integrity of the evidence chain." actions={<button className="btn primary" disabled={busy || !messages.length || !canDownload(state, role)} onClick={exportPackage}><Download size={17} />Export evidence</button>} />
-    <Panel title="Evidence integrity" description={`${messages.length} original records in scope`} action={verification ? <Badge dot>{verification}</Badge> : <span className="inline-meta dim"><LockKeyhole size={15} />Read-only originals</span>}>
+    <Panel title="Evidence integrity" description={`${messages.length} original records in scope${caseFile.liveDemo ? ' · Server verifies the full case chain' : ''}`} action={verification ? <Badge dot>{verification}</Badge> : <span className="inline-meta dim"><LockKeyhole size={15} />Read-only originals</span>}>
       <div className="panel-body stack">
         <div className="action-group"><button className="btn primary" disabled={busy || !chain.length} onClick={verify}><ShieldCheck size={16} />Verify integrity</button><button className="btn" disabled={busy || !chain.length || tampered} onClick={() => { setTampered(true); setVerification('') }}><AlertTriangle size={16} />Simulate tampering</button><button className="btn" disabled={!tampered || busy} onClick={() => { setTampered(false); setVerification('') }}><RotateCcw size={16} />Reset tamper demo</button><ButtonLink onClick={() => go(threadId ? `reports?thread=${threadId}` : 'reports')}>Report exports</ButtonLink></div>
         {tampered && <div className="notice warning"><AlertTriangle size={17} />The test copy contains a modified record. Verify integrity to check the chain.</div>}
         {error && <p className="form-error" role="alert">{error}</p>}
-        {verification && <p className="dim" role="status">{verification === 'Verified' ? 'The records match the baseline SHA-256 chain.' : 'The modified test copy failed SHA-256 verification.'}</p>}
+        {verification && <p className="dim" role="status">{verification === 'Verified' ? 'The records match the baseline SHA-256 chain.' : 'SHA-256 verification failed.'}</p>}
       </div>
-      <div className="tabs" role="group" aria-label="Evidence layers">{['Original', 'AI summary', 'Investigator notes'].map(item => <button key={item} className={layer === item ? 'selected' : ''} aria-pressed={layer === item} onClick={() => setLayer(item)}>{item}</button>)}</div>
+      <div className="tabs" role="group" aria-label="Evidence layers">{['Original', caseFile.liveDemo ? 'Summary' : 'AI summary', 'Investigator notes'].map(item => <button key={item} className={layer === item ? 'selected' : ''} aria-pressed={layer === item} onClick={() => setLayer(item)}>{item}</button>)}</div>
       {layer === 'Original' && (chain.length ? <div className="table-wrap"><table><thead><tr><th>Original record</th><th>Timestamp</th><th>SHA-256</th><th>Previous hash</th></tr></thead><tbody>{chain.map((entry, index) => <tr key={entry.id}><td><SourceButton ids={[entry.id]}>{entry.id}</SourceButton></td><td>{formatDate(messages[index].at)} · {formatTime(messages[index].at)}</td><td><code title={entry.hash}>{entry.hash.slice(0, 16)}…</code></td><td><code title={entry.previous}>{entry.previous.slice(0, 16)}…</code></td></tr>)}</tbody></table></div>
         : <Empty title={messages.length && !error ? 'Computing record hashes' : 'No evidence chain available'} />)}
       {layer !== 'Original' && <EvidenceLayer layer={layer} threadId={threadId} />}
@@ -137,7 +151,7 @@ export function Evidence({ threadId }: { threadId?: string }) {
 function EvidenceLayer({ layer, threadId }: { layer: string; threadId?: string }) {
   const { state, caseFile } = useWorkspace()
   const data = reportData(state, caseFile, true, threadId)
-  if (layer === 'AI summary') {
+  if (layer === 'AI summary' || layer === 'Summary') {
     return data.classification.length ? <div className="panel-body stack">
       {data.classification.map((item, index) => <div className="finding" key={index}><div>
         <strong>{item.account}</strong><p>{item.category} · {item.stage}</p><p>{item.reason}</p>
@@ -175,20 +189,22 @@ export function Reports({ threadId, guided = false }: { threadId?: string; guide
   async function generate(format: Format) {
     setBusy(format); setError('')
     try {
-      const { item, blob } = await generateExport(state, caseFile, format, includePending, threadId)
+      const { item, blob } = caseFile.liveDemo
+        ? await liveExport(caseFile.id, format, includePending, threadId)
+        : await generateExport(state, caseFile, format, includePending, threadId)
       download(blob, item.name)
-      dispatch({ type: 'export', file: item, role })
+      if (!caseFile.liveDemo) dispatch({ type: 'export', file: item, role })
       notify(`${format} downloaded and hashed`)
     } catch (error) { setError(String(error)) }
     finally { setBusy(null) }
   }
-  return <><PageHead title="Reports & exports" description="Build an evidence-linked case report and download structured records." actions={guided && <ButtonLink onClick={() => go('lab')}>Return to guided demo</ButtonLink>} />
+  return <><PageHead title="Reports & exports" description={caseFile.liveDemo ? "The server generates each file from the saved case and records its SHA-256 hash." : "Build an evidence-linked case report and download structured records."} actions={guided && <ButtonLink onClick={() => go('lab')}>Return to guided demo</ButtonLink>} />
     <div className="report-layout">
       <Panel title="Export options"><div className="panel-body stack">
         {!isInvestigator(role) ? <p className="dim">Only investigators can download case records.</p> : !state.allowDownloads && <p className="dim">An administrator has disabled downloads.</p>}<label className="toggle-label"><input type="checkbox" checked={includePending} onChange={event => setIncludePending(event.target.checked)} />Include unverified findings</label>
         <div className="export-buttons">{(['PDF', 'CSV', 'XLSX'] as const).map(format => <button disabled={busy !== null || !canDownload(state, role)} className={`btn ${format === 'PDF' ? 'primary' : ''}`} key={format} onClick={() => generate(format)}><FileDown size={17} />{busy === format ? `Preparing ${format}…` : `Download ${format}`}</button>)}</div>{error && <p role="alert" className="form-error">{error}</p>}
       </div></Panel>
-      <Panel title="Report preview" action={<Badge>SIMULATED</Badge>}><ReportPreview sections={sections} /></Panel>
+      <Panel title="Report preview" action={<Badge>{caseFile.liveDemo ? 'SYNTHETIC' : 'SIMULATED'}</Badge>}><ReportPreview sections={sections} /></Panel>
     </div>
     <ExportHistory />
   </>
@@ -232,7 +248,7 @@ export function Profiles({ fraud = false }: { fraud?: boolean }) {
     try {
       const { item, blob } = await generateExport(state, caseFile, 'PDF', true, thread.id)
       download(blob, item.name)
-      dispatch({ type: 'export', file: item, role })
+      if (!caseFile.liveDemo) dispatch({ type: 'export', file: item, role })
       notify('Profile PDF downloaded and hashed')
     } catch (error) {
       notify(error instanceof Error ? error.message : 'Unable to export the profile')

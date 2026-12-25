@@ -11,6 +11,10 @@ export default function SourceDrawer({ ids, title, close }: { ids: string[]; tit
   const [result, setResult] = useState<{ messages: typeof messages; hashes: Map<string, string> | null }>()
 
   useEffect(() => {
+    if (caseFile.liveDemo) {
+      setResult({ messages, hashes: new Map(state.evidenceChain?.map(item => [item.id, item.hash])) })
+      return
+    }
     let cancelled = false
     buildChain(messages).then(chain => {
       if (!cancelled) setResult({ messages, hashes: new Map(chain.map(item => [item.id, item.hash])) })
@@ -18,7 +22,7 @@ export default function SourceDrawer({ ids, title, close }: { ids: string[]; tit
       if (!cancelled) setResult({ messages, hashes: null })
     })
     return () => { cancelled = true }
-  }, [messages])
+  }, [messages, caseFile.liveDemo, state.evidenceChain])
 
   return <div className="drawer-scrim" onClick={close}>
     <aside className="source-drawer" role="dialog" aria-modal="true" aria-label="Source evidence" onClick={event => event.stopPropagation()}>
@@ -31,7 +35,7 @@ export default function SourceDrawer({ ids, title, close }: { ids: string[]; tit
         const end = start + (title?.length ?? 0)
         const hash = result?.messages === messages ? result.hashes?.get(id) ?? 'Unavailable' : 'Computing…'
         return <article className="source-record" key={id}>
-          <div className="inline-meta"><PlatformIcon platform={thread.platform} small /><strong>{thread.platform}</strong><Badge>SIMULATED</Badge></div>
+          <div className="inline-meta"><PlatformIcon platform={thread.platform} small /><strong>{thread.platform}</strong><Badge>{caseFile.liveDemo ? 'SYNTHETIC' : 'SIMULATED'}</Badge></div>
           <p className="dim">{thread.counterpart} · {message.author}</p>
           <blockquote>{start < 0 ? message.body : <>{message.body.slice(0, start)}<mark>{message.body.slice(start, end)}</mark>{message.body.slice(end)}</>}</blockquote>
           <small>{message.id} · {formatDate(message.at)} · {formatTime(message.at)} · {message.delivery}</small>

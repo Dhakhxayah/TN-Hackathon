@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef } from 'react'
 import type { Dispatch, ReactNode } from 'react'
 import { ArrowUpRight, Check, ChevronRight, CircleAlert, FileSearch, Fingerprint, Globe2, Instagram, Link2, MessageCircle, MessageSquare, Send, X } from 'lucide-react'
 import type { AppState, CaseFile, Platform, Role } from './model'
-import { formatTime, platforms } from './model'
+import { formatTime, platforms, testChannel } from './model'
 import type { Action } from './store'
 
 export interface Services {
@@ -26,8 +26,9 @@ export function useWorkspace() {
 const platformIcons = { Telegram: Send, WhatsApp: MessageCircle, Instagram, Messenger: MessageSquare, X, 'E-commerce': Globe2 }
 
 export function PlatformIcon({ platform, small = false }: { platform: Platform; small?: boolean }) {
-  const Icon = platformIcons[platform]
-  return <span title={platform} className={`platform-icon ${platforms[platform].color} ${small ? 'small' : ''}`}><Icon size={small ? 15 : 19} /></span>
+  const Icon = platform === testChannel ? MessageSquare : platformIcons[platform]
+  const color = platform === testChannel ? 'sky' : platforms[platform].color
+  return <span title={platform} className={`platform-icon ${color} ${small ? 'small' : ''}`}><Icon size={small ? 15 : 19} /></span>
 }
 
 const badgeColors: Record<string, string> = {
@@ -71,14 +72,18 @@ export function SourceButton({ ids, title, children }: { ids: string[]; title?: 
 }
 
 export function EventList({ events, compact = false }: { events: AppState['events']; compact?: boolean }) {
-  const { go } = useWorkspace()
+  const workspace = useContext(Workspace)
   if (!events.length) return <Empty title="No activity recorded" />
   return <div className={`event-list ${compact ? 'compact' : ''}`}>
     {events.map(event => {
       const Icon = event.kind === 'Alert' ? CircleAlert : event.kind === 'Evidence' ? Fingerprint : event.kind === 'Approval' ? Check : event.kind === 'Agent' ? Link2 : MessageSquare
       return <div className="event-row" key={event.id}>
         <span className={`event-icon ${event.kind.toLowerCase()}`}><Icon size={16} /></span>
-        <div className="event-text">{event.threadId ? <button onClick={() => go(`conversation/${event.threadId}`)}>{event.label}</button> : <strong>{event.label}</strong>}<p>{event.detail}{!compact && ` · ${event.actor}`}</p>{!compact && !!event.sources?.length && <SourceButton ids={event.sources} />}</div>
+        <div className="event-text">
+          {workspace && event.threadId ? <button onClick={() => workspace.go(`conversation/${event.threadId}`)}>{event.label}</button> : <strong>{event.label}</strong>}
+          <p>{event.detail}{!compact && ` · ${event.actor}`}</p>
+          {workspace && !compact && !!event.sources?.length && <SourceButton ids={event.sources} />}
+        </div>
         <time dateTime={event.at}>{formatTime(event.at)}</time>
       </div>
     })}

@@ -2,7 +2,11 @@
 
 Online fraud investigations often span messaging channels and web storefronts. Investigators need a way to review leads, preserve original records, and document how they reached a decision. CASE TRACE demonstrates an investigator-supervised workflow for online fraud cases.
 
-An investigator creates a case, approves the engagement scope, and supervises a scripted conversation. When a new payment identifier appears, the planner updates its suggested follow-up. The investigator can pause the simulation, take over, review the exact source message, and decide whether to accept an account association. Shared indicators are presented as leads for review. Account profiles track verification, conflicting claims, and follow-up questions.
+The local real-time demo connects a Test Sender to the investigator workspace. A Node.js server saves fictional messages, extracts identifiers, selects follow-up questions using a local classifier and sends updates to both browsers. The investigator can pause a conversation, take over, inspect the original text and review a match across two test conversations.
+
+The simulated platform workspace demonstrates case creation, approval, scripted conversations, account profiles and review of cross-platform leads.
+
+[Internal test channel recording](live-demo.webm) · [PDF report](live-demo.pdf) · [CSV records](live-demo.csv)
 
 The Evidence Vault presents a record hash chain and a tamper check. Reports and structured records export as PDF, CSV, or XLSX. A JSON evidence package includes a separate SHA-256 manifest. The workflow runs in a browser with fictional records and clearly labelled simulated connectors.
 

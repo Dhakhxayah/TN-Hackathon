@@ -7,7 +7,8 @@ export const platforms = {
   'E-commerce': { mark: 'EC', color: 'amber', state: 'Connected', note: 'Fictional storefronts · simulated browser', accounts: 2 },
 } as const
 
-export type Platform = keyof typeof platforms
+export const testChannel = 'Internal Test Channel'
+export type Platform = keyof typeof platforms | typeof testChannel
 export type Verification = 'Pending' | 'Accepted' | 'Rejected'
 export type Mode = 'Suggest' | 'Supervised' | 'Autonomous'
 export type Status = 'Awaiting approval' | 'Active' | 'Paused' | 'Manual' | 'Completed' | 'Failed'
@@ -26,6 +27,7 @@ export interface Lead {
 
 export interface CaseFile {
   id: string
+  liveDemo?: boolean
   ref: string
   category: string
   date: string
@@ -51,7 +53,8 @@ export interface CaseFile {
 export interface Message {
   id: string
   threadId: string
-  author: 'Counterpart' | 'AI agent' | 'Investigator'
+  requestId?: string
+  author: 'Counterpart' | 'AI agent' | 'Investigator' | 'Rule engine' | 'Local classifier' | 'Ollama'
   body: string
   at: string
   delivery: 'Received' | 'Delivered' | 'Failed'
@@ -80,6 +83,7 @@ export interface Thread {
   indicators: Indicator[]
   step: number
   draft?: string
+  draftSource?: 'Local classifier' | 'Ollama' | 'Investigator'
   sendAt?: number
   flags: string[]
   annotations: string[]
@@ -146,6 +150,9 @@ export interface AppState {
   exports: ExportItem[]
   paused: boolean
   allowDownloads: boolean
+  caseAccess?: boolean
+  evidenceChain?: { id: string; previous: string; hash: string }[]
+  ollamaModel?: string
   fraudReviews: Record<string, Verification>
   profileReviews?: Record<string, Verification>
   clueReviews?: Record<string, ClueReview>

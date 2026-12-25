@@ -3,7 +3,6 @@ import { isInvestigator } from './store'
 import ClueQueue from './ClueQueue'
 import { Badge, ButtonLink, Empty, EventList, PageHead, Panel, PlatformIcon, useWorkspace } from './ui'
 import { caseAssociations, formatDate, platforms } from './model'
-import type { Platform } from './model'
 
 export default function Dashboard() {
   const { state, caseFile, go, role } = useWorkspace()
@@ -26,7 +25,7 @@ export default function Dashboard() {
   ]
 
   return <>
-    <PageHead title="Command Center" description="Monitor the active case, review investigative leads, and manage AI engagements." actions={<><span className="date-chip"><CalendarDays size={16} />{formatDate(new Date().toISOString())}</span><button className="btn primary" disabled={!isInvestigator(role)} onClick={() => go('cases/new')}><Plus size={17} /> New case</button></>} />
+    <PageHead title="Command Center" description="Monitor the active case, review investigative leads, and manage AI engagements." actions={<><span className="date-chip"><CalendarDays size={16} />{formatDate(new Date().toISOString())}</span>{isInvestigator(role) && <a className="btn" href="?live"><Activity size={16} />Live demo</a>}<button className="btn primary" disabled={!isInvestigator(role)} onClick={() => go('cases/new')}><Plus size={17} /> New case</button></>} />
     <div className="stats-grid">
       {stats.map(({ label, value, icon: Icon, color, detail, route }) => <button className="stat panel" key={label} onClick={() => go(route)}>
         <div className="stat-top"><span className={`feature-icon ${color}`}><Icon size={19} /></span><ArrowUpRight size={17} className="stat-arrow" /></div>
@@ -47,7 +46,7 @@ export default function Dashboard() {
       </Panel>
     </div>
     <Panel title="Platform integrations" description="Connector availability and permission status" action={<ButtonLink onClick={() => go('integrations')}>View integrations</ButtonLink>}>
-      <div className="platform-strip">{(Object.keys(platforms) as Platform[]).map(platform => <button className="platform-tile" key={platform} onClick={() => go(`integrations/${encodeURIComponent(platform)}`)}>
+      <div className="platform-strip">{(Object.keys(platforms) as (keyof typeof platforms)[]).map(platform => <button className="platform-tile" key={platform} onClick={() => go(`integrations/${encodeURIComponent(platform)}`)}>
         <div><PlatformIcon platform={platform} /><ArrowUpRight size={14} className="row-arrow" /></div><strong>{platform}</strong>
         <span className="platform-status"><Badge dot>{platforms[platform].state}</Badge><Badge>SIMULATED</Badge></span>
       </button>)}</div>

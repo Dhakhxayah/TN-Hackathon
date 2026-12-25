@@ -144,6 +144,14 @@ input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px;
 .btn.small-btn { padding: 4px 8px; min-height: 29px; font-size: 11px; }
 .mode-bar { min-height: 35px; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 5px 27px; background: var(--violet-bg); color: var(--violet); font-size: 11px; border-bottom: 1px solid var(--violet-border); }
 .mode-bar strong { font-weight: 700; }
+.live-login { max-width: 480px; padding-top: 8vh; }
+.live-shell { min-height: 100dvh; background: var(--background); }
+.live-shell .topbar { height: auto; min-height: 62px; flex-wrap: wrap; padding-block: 10px; }
+.live-shell .topbar > strong { color: var(--accent); font-size: 20px; letter-spacing: -.6px; }
+.live-nav { display: flex; gap: 7px; flex-wrap: wrap; }
+.live-nav .btn[aria-current="page"] { background: var(--accent); color: white; border-color: var(--accent); }
+.live-shell .message-bubble { white-space: pre-wrap; }
+.live-shell .message-meta { flex-wrap: wrap; overflow-wrap: anywhere; }
 .mode-symbol { color: var(--violet); }
 .mode-detail { color: var(--violet); }
 .mode-live { margin-left: auto; display: inline-flex; align-items: center; gap: 7px; color: var(--violet); font-family: var(--mono); font-size: 10px; }

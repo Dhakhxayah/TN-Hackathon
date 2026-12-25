@@ -1,6 +1,6 @@
 # CASE TRACE · TN Cyber Crime Wing
 
-A frontend proof of concept for investigator-supervised online fraud cases. The workspace uses fictional records, scripted agent behaviour and simulated connectors. Case state and review decisions are stored in the browser. Reports and evidence files are generated locally.
+A local investigation demo with a Node.js backend and a separate simulated frontend workspace. The workspace uses fictional records, scripted agent behaviour and simulated connectors. The simulated workspace saves data in the browser. The live demo saves case data and generates reports on the local server.
 
 ## Run locally
 
@@ -13,7 +13,11 @@ npm run dev
 
 Open the localhost URL printed by Vite. Run `npm run build` to type-check and package the app. Evidence hashing uses the browser's Web Crypto API, available on localhost and HTTPS.
 
-## Demo workflow
+## Live two-browser demo
+
+Open **Live demo** from Command Center, set up the two demo passwords on first use, sign in as Investigator and choose **Open Test Sender**. The local Node.js server saves the shared case and sends updates to both windows. First use requires separate Investigator and Administrator passwords. The channel uses fictional messages and a local classifier. See the [walkthrough and architecture](docs/live-demo.md).
+
+## Simulated demo workflow
 
 1. Open **Cases** and create a fictional case, or open the seeded Telegram conversation from **Unified Inbox**.
 2. For a new case, submit the engagement scope and approve it in **Approvals & Alerts**.
@@ -25,6 +29,8 @@ Open the localhost URL printed by Vite. Run `npm run build` to type-check and pa
 **Test Lab** contains the guided walkthrough and the local demo reset. A reset restores the seeded cases and clears local changes.
 
 ## Submission materials
+
+- [Live demo recording](public/submission/live-demo.webm) · [PDF report](public/submission/live-demo.pdf) · [CSV records](public/submission/live-demo.csv)
 
 - [Abstract with screenshots](public/submission/abstract.md)
 - [Sample PDF report](public/submission/sample-report.pdf)

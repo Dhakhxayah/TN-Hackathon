@@ -8,7 +8,7 @@ export default function ConsolidatedRecord({ caseFile, thread }: { caseFile: Cas
   const sections = consolidate(state, caseFile, true, thread.id, { showCaseReference: false })
   return <>
     <div className="panel-body action-group">
-      <Badge>SIMULATED</Badge>
+      <Badge>{caseFile.liveDemo ? 'SYNTHETIC' : 'SIMULATED'}</Badge>
       <Badge>{thread.status}</Badge>
       <ButtonLink onClick={() => go(`reports?thread=${thread.id}`)}>Export consolidated record</ButtonLink>
     </div>

@@ -1,6 +1,6 @@
 import { reportClues } from './clues'
 import type { AppState, CaseFile, ExportItem, Message } from './model'
-import { caseAssociations, platforms, timestamp, uid } from './model'
+import { caseAssociations, platforms, testChannel, timestamp, uid } from './model'
 import { accountProfile } from './profile'
 
 export async function sha256(input: BufferSource | string) {
@@ -10,12 +10,16 @@ export async function sha256(input: BufferSource | string) {
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
+export function chainInput({ id, threadId, author, body, at, delivery }: Message, previous: string) {
+  return JSON.stringify({ id, threadId, author, body, at, delivery, previous })
+}
+
 export async function buildChain(records: Message[]) {
   const chain: { id: string; previous: string; hash: string }[] = []
   let previous = '0'.repeat(64)
-  for (const { id, threadId, author, body, at, delivery } of records) {
-    const hash = await sha256(JSON.stringify({ id, threadId, author, body, at, delivery, previous }))
-    chain.push({ id, previous, hash })
+  for (const message of records) {
+    const hash = await sha256(chainInput(message, previous))
+    chain.push({ id: message.id, previous, hash })
     previous = hash
   }
   return chain
@@ -47,7 +51,7 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
     [...findings, ...contradictions].filter(item => includePending || item.review === 'Accepted').map(item => ({ ...item, account: thread.counterpart })))
   const accountRows = threads.map(item => ({
     id: item.id, platform: item.platform, counterpart: item.counterpart, account: item.account,
-    integration: platforms[item.platform].state, status: item.status, contact: item.contact,
+    integration: item.platform === testChannel ? 'Local server' : platforms[item.platform].state, status: item.status, contact: item.contact,
   }))
   const extraSourceIds = new Set([
     ...[associations, indicators, findings, classification].flatMap(items => items.flatMap(item => item.sources)),
@@ -65,7 +69,7 @@ export function consolidate(state: AppState, caseFile: CaseFile, includePending:
   const data = reportData(state, caseFile, includePending, threadId)
   return [
     { title: 'Case information', lines: [[showCaseReference ? caseFile.ref : '', caseFile.category, caseFile.investigator].filter(Boolean).join(' | '), `Objective: ${caseFile.objective}`, `Engagement approval: ${caseFile.approval}`, caseFile.background].filter(Boolean).map(text => line(text)) },
-    { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => line(`${item.platform} (SIMULATED) | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`)) },
+    { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => line(`${item.platform} (${caseFile.liveDemo ? 'SYNTHETIC' : 'SIMULATED'}) | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`)) },
     { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => line(`${item.at} | ${item.author} | ${item.delivery}`, [item.id])), ...data.actions.map(item => line(`${item.at} | ${item.actor} | ${item.label} | ${item.detail}`, item.sources))] },
     { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => line(`${item.type}: ${item.value} | ${item.classification} | ${item.review}${item.note ? ` | Investigator note: ${item.note}` : ''}`, item.sources)) },
     { title: 'Correlated accounts and shared indicators', lines: data.associations.map(item => line(`${item.threadIds.map(id => state.threads.find(thread => thread.id === id)?.counterpart ?? id).join(' / ')} | ${item.label}: ${item.value} | ${item.tier} | ${item.decision}`, item.sources)) },
@@ -93,7 +97,8 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
   const name = `${ref}-${format === 'JSON' ? 'evidence' : 'report'}-${at.replaceAll(/[^0-9]/g, '').slice(0, 17)}.${format.toLowerCase()}`
   let bytes: ArrayBuffer
   let mime: string
-  const scope = [['Case reference', caseFile.ref], ['Mode', 'SIMULATED'], ['Exported', at], ['Objective', caseFile.objective]]
+  const mode = caseFile.liveDemo ? 'INTERNAL TEST CHANNEL - SYNTHETIC' : 'SIMULATED'
+  const scope = [['Case reference', caseFile.ref], ['Mode', mode], ['Exported', at], ['Objective', caseFile.objective]]
   const accounts = [['Conversation', 'Platform', 'Counterpart', 'Engaging account', 'Integration', 'Conversation status', 'Contact mode'], ...data.accountRows.map(item => [item.id, item.platform, item.counterpart, item.account, item.integration, item.status, item.contact])]
   const records = [['Message ID', 'Conversation', 'Timestamp', 'Author', 'Delivery', 'Original text'], ...[...data.messages, ...data.linkedRecords].map(item => [item.id, item.threadId, item.at, item.author, item.delivery, item.body])]
   const indicators = [['Identifier', 'Type', 'Classification', 'Verification', 'Evidence', 'Investigator note'], ...data.indicators.map(item => [item.value, item.type, item.classification, item.review, item.sources.join(', '), item.note ?? ''])]
@@ -121,7 +126,7 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
       }
     }
     write('Investigation report', 19, true)
-    write(`SIMULATED | Exported ${at}`, 10)
+    write(`${mode} | Exported ${at}`, 10)
     for (const section of sections) {
       if (y > 266) { doc.addPage(); y = 20 }
       y += 5
@@ -156,8 +161,8 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
     bytes = new TextEncoder().encode(rows.map(row => row.map(csvCell).join(',')).join('\r\n')).buffer
     mime = 'text/csv;charset=utf-8'
   } else {
-    const chain = await buildChain(data.messages)
-    const payload = { case: caseFile, exportedAt: at, mode: 'SIMULATED', ...data, chain }
+    const chain = state.evidenceChain?.filter(entry => data.messages.some(message => message.id === entry.id)) ?? await buildChain(data.messages)
+    const payload = { case: caseFile, exportedAt: at, mode, ...data, chain }
     bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2)).buffer
     mime = 'application/json'
   }

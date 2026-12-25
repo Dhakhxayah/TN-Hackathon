@@ -1,6 +1,7 @@
 import { associationClue, caseClues } from './clues'
-import { addDemoCoverage, makeIndicator, makeThread, seed, timestamp, uid } from './model'
+import { testChannel, addDemoCoverage, makeIndicator, makeThread, seed, timestamp, uid } from './model'
 import type { AppState, CaseFile, ClueReview, Event, Indicator, Message, Mode, Role, Thread } from './model'
+import { selectReply } from './replies'
 import { accountProfile } from './profile'
 
 const storageKey = 'tn-honeypot-poc-v1'
@@ -31,6 +32,7 @@ export type Action =
   | { type: 'control'; threadId: string; control: Control; role: Role; reason?: string }
   | { type: 'global'; role: Role }
   | { type: 'mode'; threadId: string; mode: Mode; role: Role }
+  | { type: 'receive'; threadId: string; body: string; requestId: string; role: Role }
   | { type: 'simulate'; threadId: string; variant?: 'surprise' | 'blocked'; role: Role }
   | { type: 'send'; threadId: string; role: Role; message?: string; automatic?: boolean }
   | { type: 'draft'; threadId: string; text?: string; role: Role }
@@ -43,6 +45,7 @@ export type Action =
   | { type: 'profile-review'; threadId: string; fieldId: string; review: Indicator['review']; role: Role }
   | { type: 'follow-up'; threadId: string; question: string; role: Role }
   | { type: 'export'; file: AppState['exports'][number]; role: Role }
+  | { type: 'set-case-access'; role: Role; allowed: boolean }
   | { type: 'set-downloads'; role: Role; allowed: boolean }
   | { type: 'reset'; role: Role }
 
@@ -87,12 +90,26 @@ const fixtures = [
   },
 ]
 
+function extractIndicators(message: Message) {
+  const patterns: [string, RegExp][] = [
+    ['Phone', /(?:\+91[ -]?)?\b\d{5}[ -]?\d{5}\b/g],
+    ['Email', /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g],
+    ['UPI ID', /\b[\w.-]+@[a-z][a-z0-9-]*\b(?!\.\w)/gi],
+    ['Wallet', /\bT-DEMO-WALLET-[A-Z0-9-]+\b/gi],
+    ['Network', /\b(?:TRC20|ERC20|BEP20)\b/gi],
+  ]
+  return patterns.flatMap(([type, pattern]) => {
+    const values = new Set(message.body.match(pattern) ?? [])
+    return [...values].map(value => ({ ...makeIndicator(message, type, value), id: uid() }))
+  })
+}
+
 function findAssociations(state: AppState, thread: Thread, indicators: Indicator[]) {
   const additions: AppState['associations'] = []
   for (const indicator of indicators) {
     if (!['Phone', 'UPI ID', 'Wallet'].includes(indicator.type)) continue
     for (const other of state.threads) {
-      if (other.caseId !== thread.caseId || other.id === thread.id || other.platform === thread.platform) continue
+      if (other.caseId !== thread.caseId || other.id === thread.id || (other.platform === thread.platform && thread.platform !== testChannel)) continue
       const match = other.indicators.find(item => item.type === indicator.type && item.value === indicator.value)
       if (!match) continue
       const existing = [...state.associations, ...additions].some(item => item.threadIds.includes(thread.id) && item.threadIds.includes(other.id) && item.value === indicator.value)
@@ -110,6 +127,11 @@ export function reducer(state: AppState, action: Action): AppState {
   if (action.type === 'reset') {
     return action.role === 'Administrator' ? { ...seed(), allowDownloads: state.allowDownloads } : state
   }
+  if (action.type === 'set-case-access') {
+    if (action.role !== 'Administrator' || action.allowed === state.caseAccess) return state
+    return log({ ...state, caseAccess: action.allowed }, 'Control', action.role,
+      'Case access updated', action.allowed ? 'Investigator access granted' : 'Investigator access revoked', state.cases[0].id)
+  }
   if (action.type === 'set-downloads') {
     if (action.role !== 'Administrator' || state.allowDownloads === action.allowed) return state
     return log({ ...state, allowDownloads: action.allowed }, 'Control', action.role,
@@ -124,7 +146,9 @@ export function reducer(state: AppState, action: Action): AppState {
         caseFile.leads.some(lead => !lead.counterpart.trim() || !lead.account.trim()) ||
         state.cases.some(item => item.ref.toLowerCase() === caseFile.ref.toLowerCase())) return state
     return log({
-      ...state, cases: [...state.cases, caseFile], threads: [...state.threads, ...caseFile.leads.map(lead => makeThread(lead, caseFile.id))],
+      ...state, cases: [...state.cases, caseFile],
+      threads: [...state.threads, ...caseFile.leads.map((lead, index) =>
+        makeThread(lead, caseFile.id, caseFile.liveDemo ? `${caseFile.ref}-${index + 1}` : undefined))],
     }, 'Approval', action.role, 'Engagement approval requested', caseFile.ref, caseFile.id)
   }
 
@@ -151,15 +175,15 @@ export function reducer(state: AppState, action: Action): AppState {
   }
 
   if (action.type === 'global') {
-    if (state.paused) return log({ ...state, paused: false }, 'Control', action.role, 'Global AI pause cleared', 'Conversation pauses remain in place.')
+    if (state.paused) return log({ ...state, paused: false }, 'Control', action.role, state.cases[0]?.liveDemo ? 'Global pause cleared' : 'Global AI pause cleared', 'Conversation pauses remain in place.')
     const pausedThreads = state.threads.filter(thread => thread.status === 'Active')
     const next: AppState = {
       ...state,
       paused: true,
       threads: state.threads.map(thread => thread.status === 'Active' ? { ...thread, status: 'Paused', sendAt: undefined } : thread),
     }
-    const audited = pausedThreads.reduce((result, thread) => log(result, 'Control', action.role, 'Conversation paused', 'Global AI pause activated', thread.caseId, thread.id), next)
-    return log(audited, 'Control', action.role, 'All AI paused', `${pausedThreads.length} active conversations paused`)
+    const audited = pausedThreads.reduce((result, thread) => log(result, 'Control', action.role, 'Conversation paused', state.cases[0]?.liveDemo ? 'Global pause activated' : 'Global AI pause activated', thread.caseId, thread.id), next)
+    return log(audited, 'Control', action.role, state.cases[0]?.liveDemo ? 'All automation paused' : 'All AI paused', `${pausedThreads.length} active conversations paused`)
   }
 
   if (action.type === 'association') {
@@ -257,8 +281,8 @@ export function reducer(state: AppState, action: Action): AppState {
     }
     if (control === 'Pause' && status === 'Active') return record({ ...thread, status: 'Paused', sendAt: undefined }, 'Control', 'Conversation paused', thread.counterpart)
     if (control === 'Resume' && status === 'Paused' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', 'Conversation resumed', thread.counterpart)
-    if (control === 'Take over' && status !== 'Manual') return record({ ...thread, status: 'Manual', sendAt: undefined }, 'Control', 'Investigator took over', thread.counterpart)
-    if (control === 'Hand back' && status === 'Manual' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', 'Control returned to AI', thread.counterpart)
+    if (control === 'Take over' && status !== 'Manual') return record({ ...thread, status: 'Manual', sendAt: undefined, draft: caseFile.liveDemo ? undefined : thread.draft }, 'Control', 'Investigator took over', thread.counterpart)
+    if (control === 'Hand back' && status === 'Manual' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', thread.platform === testChannel ? 'Control returned to automation' : 'Control returned to AI', thread.counterpart)
     if (control === 'Stop & close' && action.reason?.trim()) return record({ ...thread, status: 'Completed', draft: undefined, sendAt: undefined }, 'Control', 'Conversation closed', action.reason)
     return state
   }
@@ -268,13 +292,37 @@ export function reducer(state: AppState, action: Action): AppState {
   }
 
   if (action.type === 'draft' && thread.status === 'Active' && !state.paused && approved) {
-    return record({ ...thread, draft: action.text, sendAt: undefined }, 'Control', action.text ? 'Draft edited' : 'Draft cancelled', thread.counterpart)
+    return record({ ...thread, draft: action.text, draftSource: action.text ? 'Investigator' : undefined, sendAt: undefined }, 'Control', action.text ? 'Draft edited' : 'Draft cancelled', thread.counterpart)
   }
 
   const withinLimits = thread.messages.length < caseFile.maxMessages &&
     (!caseFile.approvedAt || caseFile.id === 'demo-case' || Date.now() - new Date(caseFile.approvedAt).getTime() < caseFile.maxHours * 3_600_000)
   const active = thread.status === 'Active' && !state.paused && approved && withinLimits
-  if (action.type === 'simulate' && active) {
+  if (action.type === 'receive' && active && thread.platform === testChannel && !thread.draft) {
+    if (thread.messages.some(message => message.requestId === action.requestId)) return state
+    const inbound = { ...addMessage(thread, 'Counterpart', action.body), requestId: action.requestId }
+    const indicators = extractIndicators(inbound)
+    const reply = selectReply(thread, inbound.body, indicators)
+    const next = { ...thread, messages: [...thread.messages, inbound], indicators: [...thread.indicators, ...indicators] }
+    const canReply = next.messages.length < caseFile.maxMessages
+    if (canReply && thread.mode === 'Autonomous') next.messages.push(addMessage(next, 'Local classifier', reply))
+    if (canReply && thread.mode === 'Suggest') {
+      next.draft = reply
+      next.draftSource = 'Local classifier'
+    }
+    let result = record(next, 'Agent', 'Synthetic message received', thread.counterpart, 'Internal Test Channel')
+    if (indicators.length) {
+      result = log(result, 'Agent', 'Indicators extracted', indicators.map(item => item.type).join(', '), thread.caseId, thread.id, 'Rule engine', { sources: [inbound.id] })
+    }
+    if (canReply) {
+      result = log(result, 'Agent', next.draft ? 'Reply suggested' : 'Reply sent to Test Sender', reply, thread.caseId, thread.id, 'Local classifier', { sources: [inbound.id] })
+    }
+    const matches = findAssociations(state, thread, indicators)
+    if (!matches.length) return result
+    return log({ ...result, associations: [...result.associations, ...matches] }, 'Agent', 'Shared identifier suggested', matches.map(item => item.value).join(', '), thread.caseId, thread.id, 'Rule engine', { sources: matches.flatMap(item => item.sources) })
+  }
+
+  if (action.type === 'simulate' && active && thread.platform !== testChannel) {
     if (action.variant === 'blocked') {
       return record({ ...thread, flags: [...thread.flags, 'Blocked action · Credential or OTP request prevented by policy P-03.'] },
         'Alert', 'Simulated OTP request blocked', 'The policy stopped the draft before it could be sent.', 'Policy engine')
@@ -304,14 +352,15 @@ export function reducer(state: AppState, action: Action): AppState {
       : replied
   }
 
+  if (action.type === 'send' && thread.platform === testChannel && thread.status !== 'Manual' && action.message !== undefined) return state
   if (action.type === 'send' && withinLimits && approved && (active || thread.status === 'Manual')) {
     if (action.automatic && (!active || !thread.sendAt || thread.sendAt > Date.now())) return state
     const body = (action.message ?? thread.draft)?.trim()
     if (!body || (thread.contact === 'Inbound only' && !thread.messages.some(item => item.author === 'Counterpart'))) return state
-    const author = thread.status === 'Manual' ? 'Investigator' : 'AI agent'
+    const author = thread.status === 'Manual' ? 'Investigator' : thread.platform === testChannel ? thread.draftSource ?? 'Investigator' : 'AI agent'
     return record({
-      ...thread, messages: [...thread.messages, addMessage(thread, author, body)], draft: undefined, sendAt: undefined,
-    }, 'Agent', 'Simulated reply recorded', thread.counterpart, action.automatic ? 'Conversation agent' : action.role)
+      ...thread, messages: [...thread.messages, addMessage(thread, author, body)], draft: undefined, draftSource: undefined, sendAt: undefined,
+    }, 'Agent', thread.platform === testChannel ? 'Reply sent to Test Sender' : 'Simulated reply recorded', thread.counterpart, action.automatic ? 'Conversation agent' : action.role)
   }
   return state
 }

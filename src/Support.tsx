@@ -3,11 +3,10 @@ import { AlertTriangle, ArrowRight, Bot, Check, ChevronRight, CircleHelp, FlaskC
 import { ClueCard } from './ClueQueue'
 import { caseClues } from './clues'
 import { platforms } from './model'
-import type { Platform } from './model'
 import { isInvestigator } from './store'
 import { Badge, ButtonLink, Empty, EventList, Modal, PageHead, Panel, PlatformIcon, useWorkspace } from './ui'
 
-const platformKeys = Object.keys(platforms) as Platform[]
+const platformKeys = Object.keys(platforms) as (keyof typeof platforms)[]
 const functions = ['Account connection & authentication', 'Receive messages', 'Send permitted messages', 'Retrieve history', 'Monitor delivery and connection', 'Handle attachments', 'Report restrictions and errors']
 
 export function Integrations({ id }: { id?: string }) {
