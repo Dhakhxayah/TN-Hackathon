@@ -1,23 +1,26 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, Send, X } from 'lucide-react'
 import { Approval, Conversation, Inbox } from './Operations'
-import { Evidence, Graph, Indicators, Reports } from './Intelligence'
+import { Evidence, Graph, Indicators, Profiles, Reports } from './Intelligence'
 import { Audit } from './Support'
 import SourceDrawer from './SourceDrawer'
 import { SignIn, Administration, type Permissions } from './LiveAccess'
 import { liveRequest } from './liveApi'
-import { formatTime, uid } from './model'
+import { formatTime, leadKey, testChannel, uid } from './model'
 import type { AppState, Role, Thread } from './model'
 import type { Action } from './store'
 import { Badge, Modal, PageHead, Panel, Workspace } from './ui'
 
 const pages = [
   ['approval', 'Engagement approval'], ['inbox', 'Unified Inbox'], ['indicators', 'Indicators'],
-  ['graph', 'Intelligence Graph'], ['evidence', 'Evidence Vault'], ['reports', 'Reports & Exports'], ['audit', 'Audit Log'],
+  ['profiles', 'Account profiles'], ['graph', 'Intelligence Graph'], ['evidence', 'Evidence Vault'], ['reports', 'Reports & Exports'], ['audit', 'Audit Log'],
 ]
 
 async function submit(caseId: string, action: Action | { type: 'new-case' }) {
-  await liveRequest('actions', { caseId, action })
+  const payload = action.type === 'scope' ? {
+    ...action, scope: { ...action.scope, leads: action.scope.leads.map(leadKey) },
+  } : action
+  await liveRequest('actions', { caseId, action: payload })
 }
 
 type Session = { setup: boolean; role?: Role }
@@ -83,14 +86,14 @@ export default function LiveDemo({ sender }: { sender: boolean }) {
         }}>Sign out</button>
       </div>
     </header>
-    <div className="mode-bar"><strong>Internal Test Channel</strong>
-      <span>Synthetic data only · Local classifier · Two test conversations</span>
+    <div className="mode-bar"><strong>{sender ? 'Internal Test Channel' : 'Authorized test environment'}</strong>
+      <span>Fictional data only · {'cases' in snapshot && snapshot.ollamaModel ? snapshot.ollamaModel : 'Local classifier for Test Sender'}</span>
     </div>
     <main className="main-content">
       {error && <p role="alert" className="form-error">{error}</p>}
       {'denied' in snapshot ? <PageHead title="Case access revoked" description="An administrator can restore your access." />
         : 'cases' in snapshot ? sender
-          ? <TestSender key={snapshot.cases[0].id} state={snapshot} connected={connected} />
+          ? <TestSender key={snapshot.cases[0].id + snapshot.cases[0].scopeRevision} state={snapshot} connected={connected} />
           : <Investigator key={snapshot.cases[0].id} state={snapshot} connected={connected} />
         : <Administration permissions={snapshot} />}
     </main>
@@ -128,7 +131,7 @@ function Investigator({ state, connected }: { state: AppState; connected: boolea
     }).catch(error => setError(error.message))
   }
   const views: Record<string, React.ReactNode> = {
-    approval: <Approval id={caseFile.id} />,
+    approval: <Approval key={caseFile.scopeRevision} id={caseFile.id} />, profiles: <Profiles />,
     inbox: section === 'conversation' ? <Conversation key={id} id={id} /> : <Inbox search="" />,
     indicators: <Indicators />, graph: <Graph />, evidence: <Evidence threadId={threadId} />,
     reports: <Reports threadId={threadId} />, audit: <Audit />,
@@ -163,12 +166,14 @@ function Investigator({ state, connected }: { state: AppState; connected: boolea
 }
 
 function TestSender({ state, connected }: { state: AppState; connected: boolean }) {
-  const [threadId, setThreadId] = useState(state.threads[0].id)
+  const choices = state.threads.filter(item => item.platform === testChannel && item.status !== 'Out of scope')
+  const [threadId, setThreadId] = useState(choices[0]?.id)
   const [body, setBody] = useState('')
   const [requestId, setRequestId] = useState(uid)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const thread = state.threads.find(item => item.id === threadId)!
+  const thread = choices.find(item => item.id === threadId)
+  if (!thread) return <PageHead title="Test Sender" description="No internal test conversation is included in this scope." />
   const caseFile = state.cases[0]
   const expired = caseFile.approvedAt && Date.now() >= Date.parse(caseFile.approvedAt) + caseFile.maxHours * 3600000
   const blocked = !connected ? 'Waiting for the local server.'
@@ -186,7 +191,7 @@ function TestSender({ state, connected }: { state: AppState; connected: boolean 
     if (busy || blocked || !body.trim()) return
     setBusy(true)
     try {
-      await submit(caseFile.id, { type: 'receive', role: 'Investigator', threadId, body, requestId })
+      await submit(caseFile.id, { type: 'receive', role: 'Investigator', threadId: threadId!, body, requestId })
       changeBody('')
     } catch (error) { setError(String(error)) }
     finally { setBusy(false) }
@@ -198,7 +203,7 @@ function TestSender({ state, connected }: { state: AppState; connected: boolean 
         <form className="panel-body stack" onSubmit={send}>
           <label className="field">Test conversation
             <select disabled={busy} value={threadId} onChange={event => { setThreadId(event.target.value); changeBody('') }}>
-              {state.threads.map(item => <option key={item.id} value={item.id}>{item.counterpart}</option>)}
+              {choices.map(item => <option key={item.id} value={item.id}>{item.counterpart}</option>)}
             </select>
           </label>
           <label className="field">Fictional message

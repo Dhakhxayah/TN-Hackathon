@@ -1,6 +1,6 @@
 # CASE TRACE · 27 December demonstration
 
-The live demo runs on one computer with two browser windows. The investigator works in CASE TRACE. A teammate uses Test Sender to submit fictional messages. The server saves the case, verifies its evidence and delivers updates to both windows automatically.
+The two-browser walkthrough runs on one computer. For Ollama, the local shops and authorized messaging accounts, see the [connector setup](../public/submission/connector-notes.md). The investigator works in CASE TRACE. A teammate uses Test Sender to submit fictional messages. The server saves the case, verifies its evidence and delivers updates to both windows automatically.
 
 [Earlier 42-second recording of the rule-based demo](../public/submission/live-demo.webm) · [PDF report](../public/submission/live-demo.pdf) · [CSV records](../public/submission/live-demo.csv)
 
@@ -19,6 +19,12 @@ Open the local address printed by Vite. Choose **Live demo** in Command Center. 
 To demonstrate permissions, open **Live demo** in a separate private window or browser profile and sign in as **Administrator**. This keeps the investigator and sender signed in. The administrator can revoke case access or disable downloads. Sign out in any investigator window to end that session in both windows.
 
 If a previous rehearsal is open, select **New demo case → Start new case**. This archives the previous session and opens a fresh case. Both windows should show the same case reference and **Connected**. Use fictional information throughout.
+
+## Case scope and review
+
+Use **Edit case and scope** before approval to enter the fictional complaint reference, date, suspected category, background and prior references. Select the authorized accounts, set the objective, and choose a limit of 2–100 messages per conversation and 1–24 hours from approval. Use **Request scope change** after approval. Submitting a revision stops engagement until an investigator approves the revised scope. Earlier messages remain in the record and count toward the limit.
+
+In **Indicators**, use **Correct** to revise an extracted value. The source text stays intact, the corrected value returns to pending review and affected matches are recalculated. In **Account profiles**, compare accounts and review evidence for the proposed fraud category, repeated narratives, payment conditions and changed claims. Each finding has a source link. **Planner** and **Audit Log** show the evidence used to select an Ollama follow-up. The profile PDF uses the same download controls as other reports.
 
 ## Three-minute walkthrough
 
@@ -43,7 +49,9 @@ For manual intervention, use **Take over** after a message arrives. Write a fict
 
 The default model is a small Naive Bayes classifier trained on synthetic examples. It weighs the latest message, extracted identifiers and the previous two incoming messages. It selects from approved questions and avoids repeating earlier replies. It works offline.
 
-For optional free-form drafts, run the server with `CASE_TRACE_OLLAMA_MODEL` set to the name of an approved, installed local Ollama model. In **Suggest** mode, select **Draft with Ollama**. The server sends recent fictional messages to the loopback Ollama service. A generated question requires investigator review. If the model is unavailable or its output fails validation, the original draft stays available.
+With `CASE_TRACE_OLLAMA_MODEL` configured, Autonomous mode asks Ollama for a new question based on the conversation. It checks the output before sending and rechecks approval, case access and conversation status after inference. A timeout or invalid answer pauses automation. In Suggest mode, Test Sender offers a classifier draft and **Draft with Ollama**. Connected accounts and the shops use Ollama for AI replies and hold suggestions for review.
+
+To check the safety gate, send “This is a fictional OTP” in a fresh test conversation. The investigator sees a pause and an alert. The server records a placeholder, encrypts the original separately and skips inference. Ordinary exports include the placeholder and the encrypted record hash. Resume only after review. To test matching across cases, archive the case, approve a new one and send the same fictional email with different capitalization. Open **Intelligence Graph** and expand **Matches in archived cases**.
 
 ## Architecture of the working demo
 
@@ -77,8 +85,10 @@ flowchart TB
     Reports -->|File download| Desk
 ```
 
-The server stores the current case in `~/.case-trace/live-demo/current.json` and archives previous sessions in the same directory. The investigator and sender receive the latest snapshot when they connect or reconnect. The local server uses one shared case, two local accounts and eight-hour server sessions. Password hashes are stored in accounts.json in the same directory. Restarting the server requires signing in again. Earlier cases receive a migration baseline when first loaded. The chain is stored alongside the case and does not provide independent custody protection. Run one instance on loopback only. The existing simulated workspace uses independent browser storage.
+The server stores the current case in `~/.case-trace/live-demo/current.json` and archives previous sessions in the same directory. The investigator and sender receive the latest snapshot when they connect or reconnect. The local server uses one shared case, two local accounts and eight-hour server sessions. Password hashes are stored in accounts.json in the same directory. Restarting the server requires signing in again. Earlier cases receive a migration baseline when first loaded. For detected sensitive text, the server stores an AES-256-GCM encrypted original under the private `sealed` directory. The key is a local file restricted to the server's operating system user. The evidence chain covers the encrypted record's hash. The plaintext is excluded from ordinary snapshots, exports and model prompts. Only an investigator with case access can use **View source → Review sealed original**. Re-enter the investigator password and supply a review reason. Attempts are logged. The view hides the original after 30 seconds. Originals expire after 30 days and the server removes expired ciphertext on startup and hourly while running. Earlier placeholders without encrypted records cannot be recovered. Keep the case directory outside the web root.
+
+The chain is stored alongside the case and does not provide independent custody protection. Run one instance on loopback only. The existing simulated workspace uses independent browser storage.
 
 ## Submission scope
 
-The internal test channel demonstrates real-time delivery, local model-selected replies, source-linked extraction, matching across two conversations, manual intervention and evidence exports. The original platform connectors remain simulated. Section E1 requires genuine end-to-end exchanges with AI-generated responses on two authorized messaging platforms and adaptive interaction with two authorized e-commerce sites. The internal channel covers neither of those integration requirements. [Problem statement, pages 11–12](../agentcontext/Agentic%20AI-Powered%20Interactive%20Honeypots%20for%20Cybercrime%20Suspect%20Identification%20and%20Profiling.pdf)
+The [connector setup](../public/submission/connector-notes.md) lists the supported functions, account requirements and test procedure. Local checks covered both Playwright shops, model-generated replies, exact and weak matches, archived case comparisons, intervention and export. The five provider adapters were exercised with mocked responses. Local checks covered 24 extracted indicator types, a changed location claim, a repeated recruitment narrative, an advance fee request and all four report formats. E1 still requires recorded end-to-end exchanges on two authorized messaging platforms. The earlier recording and example exports use the internal channel. [Problem statement, pages 11–12](../agentcontext/Agentic%20AI-Powered%20Interactive%20Honeypots%20for%20Cybercrime%20Suspect%20Identification%20and%20Profiling.pdf)

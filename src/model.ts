@@ -11,7 +11,7 @@ export const testChannel = 'Internal Test Channel'
 export type Platform = keyof typeof platforms | typeof testChannel
 export type Verification = 'Pending' | 'Accepted' | 'Rejected'
 export type Mode = 'Suggest' | 'Supervised' | 'Autonomous'
-export type Status = 'Awaiting approval' | 'Active' | 'Paused' | 'Manual' | 'Completed' | 'Failed'
+export type Status = 'Awaiting approval' | 'Active' | 'Paused' | 'Manual' | 'Completed' | 'Failed' | 'Out of scope'
 export const roles = ['Investigator', 'Administrator'] as const
 export type Role = typeof roles[number]
 
@@ -27,6 +27,9 @@ export interface Lead {
 
 export interface CaseFile {
   id: string
+  complaintRef?: string
+  scopeRevision?: string
+  approvedMode?: Mode
   liveDemo?: boolean
   ref: string
   category: string
@@ -54,16 +57,25 @@ export interface Message {
   id: string
   threadId: string
   requestId?: string
-  author: 'Counterpart' | 'AI agent' | 'Investigator' | 'Rule engine' | 'Local classifier' | 'Ollama'
+  platformId?: string
+  platformTime?: string
+  attachmentIds?: string[]
+  page?: string
+  historical?: boolean
+  sealedHash?: string
+  interaction?: string
+  author: 'Platform account' | 'Counterpart' | 'AI agent' | 'Investigator' | 'Rule engine' | 'Local classifier' | 'Ollama'
   body: string
   at: string
-  delivery: 'Received' | 'Delivered' | 'Failed'
+  delivery: 'Received' | 'Delivered' | 'Failed' | 'Sent'
 }
 
 export interface Indicator {
   id: string
   type: string
   value: string
+  raw?: string
+  corrected?: boolean
   classification: 'Observed identifier' | 'Unverified claim' | 'AI inference'
   review: Verification
   sources: string[]
@@ -76,6 +88,7 @@ export interface Thread {
   platform: Platform
   counterpart: string
   account: string
+  website?: string
   contact: Lead['contact']
   status: Status
   mode: Mode
@@ -153,6 +166,11 @@ export interface AppState {
   caseAccess?: boolean
   evidenceChain?: { id: string; previous: string; hash: string }[]
   ollamaModel?: string
+  connectors?: Record<string, string>
+  availableLeads?: Lead[]
+  historyPlatforms?: string[]
+  deliveryUpdates?: Record<string, { status: string; at: string }>
+  archiveMatches?: { caseRef: string; platform: Platform; label: string; tier: string; value: string; sources: string[]; original: string }[]
   fraudReviews: Record<string, Verification>
   profileReviews?: Record<string, Verification>
   clueReviews?: Record<string, ClueReview>
@@ -184,8 +202,13 @@ export function blankCase(): CaseFile {
   }
 }
 
+export function leadKey(lead: Pick<Lead, 'platform' | 'account' | 'counterpart'>) {
+  return JSON.stringify([lead.platform, lead.account, lead.counterpart])
+}
+
 export function makeThread(lead: Lead, caseId: string, id = uid()): Thread {
   return {
+    ...(lead.website && { website: lead.website }),
     id, caseId, platform: lead.platform, counterpart: lead.counterpart, account: lead.account, contact: lead.contact,
     status: 'Awaiting approval', mode: 'Suggest', messages: [], indicators: [], step: 0, flags: [], annotations: [],
   }

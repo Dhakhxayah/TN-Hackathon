@@ -4,6 +4,8 @@ Online fraud investigations often span messaging channels and web storefronts. I
 
 The local real-time demo connects a Test Sender to the investigator workspace. A Node.js server saves fictional messages, extracts identifiers, selects follow-up questions using a local classifier and sends updates to both browsers. The investigator can pause a conversation, take over, inspect the original text and review a match across two test conversations.
 
+The live workspace also supports local Ollama questions, two Playwright test shops and five messaging adapters. The provider adapters require authorized test accounts and live verification. [Connector setup and status](connector-notes.md)
+
 The simulated platform workspace demonstrates case creation, approval, scripted conversations, account profiles and review of cross-platform leads.
 
 [Internal test channel recording](live-demo.webm) · [PDF report](live-demo.pdf) · [CSV records](live-demo.csv)

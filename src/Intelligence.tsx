@@ -15,16 +15,17 @@ export function Indicators() {
   const { state, caseFile, dispatch, role } = useWorkspace()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState('')
-  const [note, setNote] = useState<{ threadId: string; indicatorId: string; review: 'Pending' | 'Accepted' | 'Rejected'; text: string } | null>(null)
+  const [note, setNote] = useState<{ threadId: string; indicatorId: string; review: Verification; text: string; value?: string } | null>(null)
   const rows = state.threads.filter(thread => thread.caseId === caseFile.id).flatMap(thread => thread.indicators.map(item => ({ item, thread })))
     .filter(({ item }) => (!filter || item.review === filter) && `${item.type} ${item.value}`.toLowerCase().includes(query.toLowerCase()))
   return <><PageHead title="Indicators" description="Review extracted identifiers against their original messages." />
     <Panel><div className="filters"><input aria-label="Search indicators" placeholder="Search identifiers…" value={query} onChange={event => setQuery(event.target.value)} /><select aria-label="Verification state" value={filter} onChange={event => setFilter(event.target.value)}><option value="">All verification states</option><option>Pending</option><option>Accepted</option><option>Rejected</option></select></div>
       {rows.length ? <div className="table-wrap"><table><thead><tr><th>Identifier</th><th>Class</th><th>Platform</th><th>Verification</th><th>Evidence</th><th>Review</th></tr></thead><tbody>{rows.map(({ item, thread }) => <tr key={item.id}>
-        <td><strong>{item.value}</strong><small className="line dim">{item.type}{item.note && ` · ${item.note}`}</small></td><td><Badge>{item.classification}</Badge></td><td><span className="inline-meta"><PlatformIcon platform={thread.platform} small />{thread.platform}</span></td><td><Badge>{item.review}</Badge></td>
-        <td><SourceButton ids={item.sources} title={item.value} /></td><td><div className="action-group"><button className="btn small-btn" disabled={!isInvestigator(role) || item.review === 'Accepted'} onClick={() => dispatch({ type: 'indicator', threadId: thread.id, indicatorId: item.id, review: 'Accepted', role })}>Accept</button><button className="btn small-btn" disabled={!isInvestigator(role) || item.review === 'Rejected'} onClick={() => dispatch({ type: 'indicator', threadId: thread.id, indicatorId: item.id, review: 'Rejected', role })}>Reject</button><button className="btn small-btn" disabled={!isInvestigator(role)} onClick={() => setNote({ threadId: thread.id, indicatorId: item.id, review: item.review, text: item.note ?? '' })}>Annotate</button></div></td>
+        <td><strong>{item.value}</strong><small className="line dim">{item.type}{item.corrected && ' · Corrected by investigator'}{item.note && ` · ${item.note}`}</small></td><td><Badge>{item.classification}</Badge></td><td><span className="inline-meta"><PlatformIcon platform={thread.platform} small />{thread.platform}</span></td><td><Badge>{item.review}</Badge></td>
+        <td><SourceButton ids={item.sources} title={item.value} /></td><td><div className="action-group"><button className="btn small-btn" disabled={!isInvestigator(role) || item.review === 'Accepted'} onClick={() => dispatch({ type: 'indicator', threadId: thread.id, indicatorId: item.id, review: 'Accepted', role })}>Accept</button><button className="btn small-btn" disabled={!isInvestigator(role) || item.review === 'Rejected'} onClick={() => dispatch({ type: 'indicator', threadId: thread.id, indicatorId: item.id, review: 'Rejected', role })}>Reject</button><button className="btn small-btn" disabled={!isInvestigator(role)} onClick={() => setNote({ threadId: thread.id, indicatorId: item.id, review: item.review, text: item.note ?? '' })}>Annotate</button>
+        <button className="btn small-btn" disabled={!isInvestigator(role)} onClick={() => setNote({ threadId: thread.id, indicatorId: item.id, review: item.review, text: item.note ?? '', value: item.value })}>Correct</button></div></td>
       </tr>)}</tbody></table></div> : <Empty title="No matching indicators" />}</Panel>
-    {note && <Modal title="Annotate indicator" close={() => setNote(null)}><form className="stack" onSubmit={event => { event.preventDefault(); dispatch({ type: 'indicator', threadId: note.threadId, indicatorId: note.indicatorId, review: note.review, role, note: note.text.trim() }); setNote(null) }}><label className="field"><span>Investigator note</span><textarea rows={4} value={note.text} onChange={event => setNote({ ...note, text: event.target.value })} /></label><button className="btn primary">Save annotation</button></form></Modal>}
+    {note && <Modal title={note.value === undefined ? "Annotate indicator" : "Correct indicator"} close={() => setNote(null)}><form className="stack" onSubmit={event => { event.preventDefault(); dispatch({ type: 'indicator', threadId: note.threadId, indicatorId: note.indicatorId, review: note.review, role, value: note.value, note: note.text.trim() }); setNote(null) }}>{note.value !== undefined && <label className="field"><span>Corrected value</span><input required maxLength={256} value={note.value} onChange={event => setNote({ ...note, value: event.target.value })} /></label>}<label className="field"><span>Investigator note</span><textarea rows={4} value={note.text} onChange={event => setNote({ ...note, text: event.target.value })} /></label><button className="btn primary">{note.value === undefined ? "Save annotation" : "Save correction"}</button></form></Modal>}
   </>
 }
 
@@ -53,13 +54,20 @@ export function Graph() {
           <div className="graph-link"><GitFork size={19} /><strong>{match.value}</strong><Badge>{match.tier}</Badge></div>
           {accounts[1] && <GraphNode thread={accounts[1]} open={() => go(`conversation/${accounts[1]?.id}`)} />}
         </div></div> : <Empty title="No account relationships to show" />}
-        {match && <div className="panel-body stack"><strong>Why linked</strong><p>{match.label}. The indicated value appears in the linked source records.</p><SourceButton ids={match.sources} title={match.value}>Compare original messages</SourceButton><div className="action-group"><button className="btn primary" disabled={!isInvestigator(role) || match.decision === 'Approved'} onClick={() => update('Approved')}><Check size={16} />Approve association</button><button className="btn" disabled={!isInvestigator(role) || match.decision === 'Needs evidence'} onClick={() => update('Needs evidence')}>Needs more evidence</button><button className="btn danger" disabled={!isInvestigator(role) || match.decision === 'Rejected'} onClick={() => update('Rejected')}>Reject</button></div>{match.decision === 'Needs evidence' && <ButtonLink onClick={() => go('dashboard')}>View follow-up in clue queue</ButtonLink>}</div>}
+        {match && <div className="panel-body stack"><strong>Why linked</strong><p>{match.label}. Compare both sources before deciding whether the accounts are associated.</p><SourceButton ids={match.sources} title={match.value}>Compare original messages</SourceButton><div className="action-group"><button className="btn primary" disabled={!isInvestigator(role) || match.decision === 'Approved'} onClick={() => update('Approved')}><Check size={16} />Approve association</button><button className="btn" disabled={!isInvestigator(role) || match.decision === 'Needs evidence'} onClick={() => update('Needs evidence')}>Needs more evidence</button><button className="btn danger" disabled={!isInvestigator(role) || match.decision === 'Rejected'} onClick={() => update('Rejected')}>Reject</button></div>{match.decision === 'Needs evidence' && <ButtonLink onClick={() => go(caseFile.liveDemo ? 'reports' : 'dashboard')}>View follow-up in clue queue</ButtonLink>}</div>}
       </Panel>
       <Panel title="Suggestion queue" action={<select aria-label="Association decision" value={decision} onChange={event => setDecision(event.target.value)}><option value="">All decisions</option><option>Pending</option><option>Approved</option><option>Rejected</option><option>Needs evidence</option></select>}>
         {matches.some(item => item.tier === 'Weak') && <div className="panel-body"><label className="toggle-label"><input type="checkbox" checked={showWeak} onChange={event => setShowWeak(event.target.checked)} />Show weak matches</label></div>}
         {filtered.length ? <div className="match-list">{filtered.map(item => <button key={item.id} className={`match-choice ${item.id === match?.id ? 'current' : ''}`} onClick={() => setSelected(item.id)}><strong>{item.label}</strong><span>{item.value}</span><span className="inline-meta"><Badge>{item.tier}</Badge><Badge>{item.decision}</Badge></span></button>)}</div> : <Empty title="No matches in this view" />}
       </Panel>
     </div>
+    {!!state.archiveMatches?.length && <Panel title="Matches in archived cases"><div className="panel-body stack">
+      {state.archiveMatches.map(item => <details key={item.sources.join('/') + item.label}>
+        <summary>{item.caseRef} · {item.platform} · {item.label} · {item.value} · {item.tier}</summary>
+        <p>{item.sources[1]} · {item.original}</p>
+        <SourceButton ids={[item.sources[0]]} title={item.value}>View current message</SourceButton>
+      </details>)}
+    </div></Panel>}
     {review && <Modal title="Record association decision" close={() => setReview(null)}>
       <form className="stack" onSubmit={event => {
         event.preventDefault()
@@ -122,7 +130,7 @@ export function Evidence({ threadId }: { threadId?: string }) {
         ? await liveExport(caseFile.id, 'JSON', true, threadId)
         : await generateExport(state, caseFile, 'JSON', true, threadId)
       download(blob, item.name)
-      const manifest = { mode: caseFile.liveDemo ? 'INTERNAL TEST CHANNEL - SYNTHETIC' : 'SIMULATED', case: caseFile.ref, file: item.name, sha256: item.hash, bytes: item.size, exportedAt: item.at }
+      const manifest = { mode: caseFile.liveDemo ? 'AUTHORIZED TEST ENVIRONMENT' : 'SIMULATED', case: caseFile.ref, file: item.name, sha256: item.hash, bytes: item.size, exportedAt: item.at }
       download(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), item.name.replace('.json', '.manifest.json'))
       if (!caseFile.liveDemo) dispatch({ type: 'export', file: item, role })
       notify('Evidence package and manifest downloaded')
@@ -204,7 +212,7 @@ export function Reports({ threadId, guided = false }: { threadId?: string; guide
         {!isInvestigator(role) ? <p className="dim">Only investigators can download case records.</p> : !state.allowDownloads && <p className="dim">An administrator has disabled downloads.</p>}<label className="toggle-label"><input type="checkbox" checked={includePending} onChange={event => setIncludePending(event.target.checked)} />Include unverified findings</label>
         <div className="export-buttons">{(['PDF', 'CSV', 'XLSX'] as const).map(format => <button disabled={busy !== null || !canDownload(state, role)} className={`btn ${format === 'PDF' ? 'primary' : ''}`} key={format} onClick={() => generate(format)}><FileDown size={17} />{busy === format ? `Preparing ${format}…` : `Download ${format}`}</button>)}</div>{error && <p role="alert" className="form-error">{error}</p>}
       </div></Panel>
-      <Panel title="Report preview" action={<Badge>{caseFile.liveDemo ? 'SYNTHETIC' : 'SIMULATED'}</Badge>}><ReportPreview sections={sections} /></Panel>
+      <Panel title="Report preview" action={<Badge>{caseFile.liveDemo ? 'TEST ENVIRONMENT' : 'SIMULATED'}</Badge>}><ReportPreview sections={sections} /></Panel>
     </div>
     <ExportHistory />
   </>
@@ -225,13 +233,17 @@ export function Profiles({ fraud = false }: { fraud?: boolean }) {
   useEffect(() => {
     let cancelled = false
     setHashes({})
+    if (caseFile.liveDemo) {
+      setHashes(Object.fromEntries((state.evidenceChain ?? []).map(item => [item.id, item.hash])))
+      return
+    }
     buildChain(messages).then(chain => {
       if (!cancelled) setHashes(Object.fromEntries(chain.map(item => [item.id, item.hash])))
     }).catch(() => {
       if (!cancelled) setHashes({})
     })
     return () => { cancelled = true }
-  }, [messages])
+  }, [messages, state.evidenceChain, caseFile.liveDemo])
 
   const title = fraud ? 'Fraud analysis' : 'Account profiles'
   const description = fraud ? 'Review suggested patterns and the evidence behind them.' : 'Review source-linked insights for accounts in the selected case.'
@@ -246,7 +258,9 @@ export function Profiles({ fraud = false }: { fraud?: boolean }) {
     if (!thread) return
     setBusy(true)
     try {
-      const { item, blob } = await generateExport(state, caseFile, 'PDF', true, thread.id)
+      const { item, blob } = caseFile.liveDemo
+        ? await liveExport(caseFile.id, 'PDF', true, thread.id)
+        : await generateExport(state, caseFile, 'PDF', true, thread.id)
       download(blob, item.name)
       if (!caseFile.liveDemo) dispatch({ type: 'export', file: item, role })
       notify('Profile PDF downloaded and hashed')
@@ -262,7 +276,7 @@ export function Profiles({ fraud = false }: { fraud?: boolean }) {
     <div className="report-layout">
       <Panel title="Accounts"><div className="match-list">{threads.map(item => <button key={item.id} className={`match-choice ${item.id === thread.id ? 'current' : ''}`} onClick={() => { setSelected(item.id); setCompareId('') }}><span className="inline-meta"><PlatformIcon platform={item.platform} small /><strong>{item.counterpart}</strong></span><span>{item.platform}</span></button>)}</div></Panel>
       <div className="profile-content">
-        <Panel title={fraud ? 'Suggested fraud classification' : thread.counterpart} description={`${thread.platform} · ${thread.id}`} action={<Badge>{fraud ? profile.assessment.verification : profile.status}</Badge>}>
+        <Panel title={fraud ? 'Suggested fraud classification' : thread.counterpart} description={`${thread.platform} · ${thread.account} · ${thread.id}`} action={<Badge>{fraud ? profile.assessment.verification : profile.status}</Badge>}>
           <div className="panel-body stack">
             <div className="notice"><Fingerprint size={17} />This profile contains investigative intelligence. A person’s identity requires independent verification.</div>
             <div><small>Suspected category and stage</small><p>{profile.assessment.category} · {profile.assessment.stage}</p><p>{profile.assessment.reason}</p></div>

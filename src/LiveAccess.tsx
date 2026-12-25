@@ -19,7 +19,7 @@ export function SignIn({ setup, onSuccess }: { setup: boolean; onSuccess: () => 
     } finally { setBusy(false) }
   }
   return <main className="main-content live-login">
-    <PageHead title="CASE TRACE" description="Internal Test Channel · Fictional records only" />
+    <PageHead title="CASE TRACE" description="Authorized test environment · Fictional records only" />
     <Panel title={setup ? 'Set up demo accounts' : 'Sign in'}>
       <form className="panel-body stack" onSubmit={submit}>
         {setup ? <>

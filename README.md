@@ -4,7 +4,7 @@ A local investigation demo with a Node.js backend and a separate simulated front
 
 ## Run locally
 
-Use Node.js 20.19+ or 22.12+.
+Use Node.js 22.12 or later.
 
 ```sh
 npm ci
@@ -15,7 +15,7 @@ Open the localhost URL printed by Vite. Run `npm run build` to type-check and pa
 
 ## Live two-browser demo
 
-Open **Live demo** from Command Center, set up the two demo passwords on first use, sign in as Investigator and choose **Open Test Sender**. The local Node.js server saves the shared case and sends updates to both windows. First use requires separate Investigator and Administrator passwords. The channel uses fictional messages and a local classifier. See the [walkthrough and architecture](docs/live-demo.md).
+Open **Live demo** from Command Center, set up the two demo passwords on first use, sign in as Investigator and choose **Open Test Sender**. The local Node.js server saves the shared case and sends updates to both windows. First use requires separate Investigator and Administrator passwords. The internal channel uses fictional messages and a local classifier by default. See the [walkthrough](docs/live-demo.md) and [connector setup](public/submission/connector-notes.md) for Ollama, Playwright and authorized test accounts.
 
 ## Simulated demo workflow
 

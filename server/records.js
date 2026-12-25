@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chainInput, evidenceMessages } from '../src/evidence.ts'
+import { compareIndicators } from '../src/extraction.ts'
 import { timestamp, uid } from '../src/model.ts'
 
 function entry(message, previous) {
@@ -69,5 +70,22 @@ export function createRecords(directory, newCase) {
   function archive(state) {
     writeFileSync(join(directory, state.cases[0].ref + '.json'), JSON.stringify(state), { mode: 0o600, flag: 'wx' })
   }
-  return { read, save, load, archive }
+  function matches(state) {
+    const results = []
+    for (const name of readdirSync(directory).filter(name => /^LIVE-[A-F0-9]{8}\.json$/.test(name))) {
+      const prior = JSON.parse(readFileSync(join(directory, name), 'utf8'))
+      if (!verifyEvidence(prior)) continue
+      for (const other of prior.threads) {
+        for (const thread of state.threads) {
+          for (const match of compareIndicators(thread.indicators, other)) {
+            if (results.some(item => item.label === match.label && item.value === match.value && item.sources[1] === match.sources[1])) continue
+            const source = other.messages.find(message => message.id === match.sources[1])
+            if (source) results.push({ ...match, caseRef: prior.cases[0].ref, platform: other.platform, original: source.body })
+          }
+        }
+      }
+    }
+    return results
+  }
+  return { read, save, load, archive, matches }
 }

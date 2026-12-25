@@ -10,8 +10,8 @@ export async function sha256(input: BufferSource | string) {
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export function chainInput({ id, threadId, author, body, at, delivery }: Message, previous: string) {
-  return JSON.stringify({ id, threadId, author, body, at, delivery, previous })
+export function chainInput({ id, threadId, author, body, at, delivery, platformId, platformTime, attachmentIds, page, sealedHash, historical, interaction }: Message, previous: string) {
+  return JSON.stringify({ id, threadId, author, body, at, delivery, previous, platformId, platformTime, attachmentIds, page, sealedHash, historical, interaction })
 }
 
 export async function buildChain(records: Message[]) {
@@ -35,9 +35,13 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
   const caseThreads = state.threads.filter(item => item.caseId === caseFile.id)
   const threads = caseThreads.filter(item => !threadId || item.id === threadId)
   const threadIds = new Set(threads.map(thread => thread.id))
-  const messages = evidenceMessages(threads)
+  const messages = evidenceMessages(threads).map(message => ({
+    ...message, deliveryUpdate: state.deliveryUpdates?.[message.id],
+  }))
   const indicators = threads.flatMap(item => item.indicators).filter(item => includePending || item.review === 'Accepted')
   const associations = caseAssociations(state, caseFile.id).filter(item => item.threadIds.some(id => threadIds.has(id)) && (includePending || item.decision === 'Approved'))
+  const archiveMatches = includePending ? (state.archiveMatches ?? []).filter(item =>
+    messages.some(message => message.id === item.sources[0])) : []
   const approvals = state.events.filter(item => item.caseId === caseFile.id && item.kind === 'Approval')
   const clues = reportClues(state, caseFile.id, threadId).filter(item => includePending || item.status !== 'Needs review')
   const clueIds = new Set(clues.map(item => item.clue.id))
@@ -49,18 +53,25 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
   }))
   const findings = profiles.flatMap(({ thread, findings, contradictions }) =>
     [...findings, ...contradictions].filter(item => includePending || item.review === 'Accepted').map(item => ({ ...item, account: thread.counterpart })))
+  const recommendations = profiles.flatMap(({ thread, questions }) => questions
+    .filter(question => includePending || [...findings, ...classification].some(item =>
+      item.account === thread.counterpart && question.sources.every(id => item.sources.includes(id))))
+    .map(question => ({ ...question, account: thread.counterpart, threadId: thread.id })))
   const accountRows = threads.map(item => ({
     id: item.id, platform: item.platform, counterpart: item.counterpart, account: item.account,
-    integration: item.platform === testChannel ? 'Local server' : platforms[item.platform].state, status: item.status, contact: item.contact,
+    integration: item.platform === testChannel ? 'Local server' : caseFile.liveDemo ? state.connectors?.[item.platform] ?? 'Test account' : platforms[item.platform].state, status: item.status, contact: item.contact,
   }))
   const extraSourceIds = new Set([
-    ...[associations, indicators, findings, classification].flatMap(items => items.flatMap(item => item.sources)),
+    ...[associations, indicators, findings, classification, recommendations].flatMap(items => items.flatMap(item => item.sources)),
     ...clues.flatMap(item => item.clue.sources),
     ...actions.flatMap(item => item.sources ?? []),
   ])
   messages.forEach(item => extraSourceIds.delete(item.id))
-  const linkedRecords = evidenceMessages(caseThreads).filter(item => extraSourceIds.has(item.id))
-  return { threads, accountRows, messages, indicators, associations, approvals, actions, classification, findings, clues, linkedRecords }
+  const linkedRecords = evidenceMessages(caseThreads).filter(item => extraSourceIds.has(item.id)).map(message => ({
+    ...message, deliveryUpdate: state.deliveryUpdates?.[message.id],
+  }))
+  const reportThreads = threads.map(thread => ({ ...thread, indicators: thread.indicators.filter(item => indicators.includes(item)) }))
+  return { threads: reportThreads, accountRows, messages, indicators, associations, archiveMatches, approvals, actions, classification, findings, recommendations, clues, linkedRecords }
 }
 
 function line(text: string, sources: string[] = []) { return { text, sources } }
@@ -68,18 +79,21 @@ function line(text: string, sources: string[] = []) { return { text, sources } }
 export function consolidate(state: AppState, caseFile: CaseFile, includePending: boolean, threadId?: string, { showCaseReference = true } = {}) {
   const data = reportData(state, caseFile, includePending, threadId)
   return [
-    { title: 'Case information', lines: [[showCaseReference ? caseFile.ref : '', caseFile.category, caseFile.investigator].filter(Boolean).join(' | '), `Objective: ${caseFile.objective}`, `Engagement approval: ${caseFile.approval}`, caseFile.background].filter(Boolean).map(text => line(text)) },
-    { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => line(`${item.platform} (${caseFile.liveDemo ? 'SYNTHETIC' : 'SIMULATED'}) | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`)) },
-    { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => line(`${item.at} | ${item.author} | ${item.delivery}`, [item.id])), ...data.actions.map(item => line(`${item.at} | ${item.actor} | ${item.label} | ${item.detail}`, item.sources))] },
-    { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => line(`${item.type}: ${item.value} | ${item.classification} | ${item.review}${item.note ? ` | Investigator note: ${item.note}` : ''}`, item.sources)) },
+    { title: 'Case information', lines: [[showCaseReference ? caseFile.ref : '', caseFile.category, caseFile.investigator].filter(Boolean).join(' | '), `Objective: ${caseFile.objective}`, `Engagement approval: ${caseFile.approval}`, caseFile.maxMessages + ' messages per conversation · ' + caseFile.maxHours + ' hours', caseFile.complaintRef ?? '', caseFile.references, caseFile.background].filter(Boolean).map(text => line(text)) },
+    { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => line(`${item.platform} (${caseFile.liveDemo ? 'TEST' : 'SIMULATED'}) | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`)) },
+    { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => line(`${item.at} | ${item.author} | ${item.delivery}${item.deliveryUpdate ? " → " + item.deliveryUpdate.status : ""}`, [item.id])), ...data.actions.map(item => line(`${item.at} | ${item.actor} | ${item.label} | ${item.detail}`, item.sources))] },
+    { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => line(`${item.type}: ${item.value} | ${item.classification} | ${item.corrected ? 'Investigator correction | ' : ''}${item.review}${item.note ? ` | Investigator note: ${item.note}` : ''}`, item.sources)) },
     { title: 'Correlated accounts and shared indicators', lines: data.associations.map(item => line(`${item.threadIds.map(id => state.threads.find(thread => thread.id === id)?.counterpart ?? id).join(' / ')} | ${item.label}: ${item.value} | ${item.tier} | ${item.decision}`, item.sources)) },
+    ...(data.archiveMatches.length ? [{ title: 'Potential matches in archived cases', lines: data.archiveMatches.map(item =>
+      line([item.caseRef, item.platform, item.label, item.value, item.tier, item.original].join(' | '), item.sources)) }] : []),
     { title: 'Suggested fraud classifications', lines: [...data.classification.map(item => line(`${item.account} | ${item.category} | ${item.stage} | ${item.verification} | ${item.reason}`, item.sources)), ...data.findings.map(item => line(`${item.account} | ${item.label}: ${item.value} | ${item.review}`, item.sources))] },
-    { title: 'Supporting messages and evidence references', lines: [...data.messages, ...data.linkedRecords].map(item => line(item.body, [item.id])) },
+    { title: 'Supporting messages and evidence references', lines: [...data.messages, ...data.linkedRecords].map(item => line([item.body, item.platformId, item.platformTime, item.page, item.historical ? 'Imported history' : '', item.interaction, item.sealedHash, item.attachmentIds?.join(', ')].filter(Boolean).join(' | '), [item.id])) },
     { title: 'Unverified information requiring further examination', lines: includePending
       ? [...data.indicators.filter(item => item.review === 'Pending').map(item => line(`${item.type}: ${item.value}`, item.sources)),
         ...data.associations.filter(item => item.decision === 'Pending' || item.decision === 'Needs evidence').map(item => line(`${item.label}: ${item.value}`, item.sources))]
       : [line('Export filtered to accepted findings.')] },
     { title: 'Investigative follow-up and remarks', lines: [
+      ...data.recommendations.map(item => line(item.account + ' | ' + item.text, item.sources)),
       ...data.clues.map(({ clue, status, note }) => line([`${status} | ${clue.title}`, clue.finding, clue.nextStep, note].filter(Boolean).join(' | '), clue.sources)),
       ...data.threads.flatMap(item => [...item.annotations, ...item.followups ?? []].map(text => line(text))),
     ] },
@@ -91,25 +105,28 @@ const csvCell = (value: string) => `"${spreadsheetCell(value).replaceAll('"', '"
 
 export async function generateExport(state: AppState, caseFile: CaseFile, format: Format, includePending: boolean, threadId?: string) {
   const data = reportData(state, caseFile, includePending, threadId)
-  const sections = consolidate(state, caseFile, includePending, threadId)
+  const sections = format === 'PDF' ? consolidate(state, caseFile, includePending, threadId) : []
   const at = timestamp()
   const ref = caseFile.ref.replaceAll(/[^a-z0-9_-]/gi, '_')
   const name = `${ref}-${format === 'JSON' ? 'evidence' : 'report'}-${at.replaceAll(/[^0-9]/g, '').slice(0, 17)}.${format.toLowerCase()}`
   let bytes: ArrayBuffer
   let mime: string
-  const mode = caseFile.liveDemo ? 'INTERNAL TEST CHANNEL - SYNTHETIC' : 'SIMULATED'
-  const scope = [['Case reference', caseFile.ref], ['Mode', mode], ['Exported', at], ['Objective', caseFile.objective]]
+  const mode = caseFile.liveDemo ? 'AUTHORIZED TEST ENVIRONMENT' : 'SIMULATED'
+  const scope = [['Case reference', caseFile.ref], ['Mode', mode], ['Exported', at], ['Objective', caseFile.objective], ['Complaint', caseFile.complaintRef ?? ''], ['References', caseFile.references]]
   const accounts = [['Conversation', 'Platform', 'Counterpart', 'Engaging account', 'Integration', 'Conversation status', 'Contact mode'], ...data.accountRows.map(item => [item.id, item.platform, item.counterpart, item.account, item.integration, item.status, item.contact])]
-  const records = [['Message ID', 'Conversation', 'Timestamp', 'Author', 'Delivery', 'Original text'], ...[...data.messages, ...data.linkedRecords].map(item => [item.id, item.threadId, item.at, item.author, item.delivery, item.body])]
-  const indicators = [['Identifier', 'Type', 'Classification', 'Verification', 'Evidence', 'Investigator note'], ...data.indicators.map(item => [item.value, item.type, item.classification, item.review, item.sources.join(', '), item.note ?? ''])]
+  const records = [['Message ID', 'Conversation', 'Timestamp', 'Author', 'Delivery', 'Original text', 'Platform ID', 'Platform time', 'Page', 'Attachments', 'Interaction', 'Sealed record hash'], ...[...data.messages, ...data.linkedRecords].map(item => [item.id, item.threadId, item.at, item.author, item.deliveryUpdate?.status ?? item.delivery, item.body, item.platformId ?? '', item.platformTime ?? '', item.page ?? '', item.attachmentIds?.join(', ') ?? '', item.interaction ?? '', item.sealedHash ?? ''])]
+  const indicators = [['Identifier', 'Type', 'Classification', 'Verification', 'Evidence', 'Investigator note', 'Correction', 'Original extraction'], ...data.indicators.map(item => [item.value, item.type, item.classification, item.review, item.sources.join(', '), item.note ?? '', item.corrected ? 'Investigator correction' : '', item.raw ?? ''])]
   const associations = [['Account A', 'Account B', 'Shared indicator', 'Match', 'Decision', 'Evidence'], ...data.associations.map(item => [...item.threadIds, item.value, item.tier, item.decision, item.sources.join(', ')])]
+  const archived = [['Prior case', 'Platform', 'Indicator', 'Value', 'Match', 'Evidence', 'Archived source'],
+    ...data.archiveMatches.map(item => [item.caseRef, item.platform, item.label, item.value, item.tier, item.sources.join(', '), item.original])]
   const classifications = [['Account', 'Category', 'Stage', 'Assessment', 'Verification', 'Evidence'], ...data.classification.map(item => [item.account, item.category, item.stage, item.reason, item.verification, item.sources.join(', ')])]
   const findings = [['Account', 'Finding', 'Assessment', 'Verification', 'Evidence'], ...data.findings.map(item => [item.account, item.label, item.value, item.review, item.sources.join(', ')])]
+  const recommendations = [['Account', 'Suggested follow-up', 'Evidence'], ...data.recommendations.map(item => [item.account, item.text, item.sources.join(', ')])]
   const remarks = [['Conversation', 'Type', 'Text'], ...data.threads.flatMap(item => [...item.annotations.map(note => [item.id, 'Annotation', note]), ...(item.followups ?? []).map(question => [item.id, 'Follow-up', question])])]
   const clues = [['Clue', 'Status', 'Finding', 'Next check', 'Investigator note', 'Evidence'], ...data.clues.map(({ clue, status, note }) => [
     clue.title, status, clue.finding, clue.nextStep, note ?? '', clue.sources.join(' | '),
   ])]
-  const actions = [['Timestamp', 'Actor', 'Action', 'Details'], ...data.actions.map(item => [item.at, item.actor, item.label, item.detail])]
+  const actions = [['Timestamp', 'Actor', 'Action', 'Details', 'Evidence'], ...data.actions.map(item => [item.at, item.actor, item.label, item.detail, item.sources?.join(', ') ?? ''])]
   if (format === 'PDF') {
     const { jsPDF } = await import('jspdf')
     const doc = new jsPDF()
@@ -139,7 +156,7 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
   } else if (format === 'XLSX') {
     const xlsx = await import('xlsx')
     const book = xlsx.utils.book_new()
-    for (const [title, rows] of Object.entries({ Case: scope, Accounts: accounts, Messages: records, Indicators: indicators, Associations: associations, Classifications: classifications, Findings: findings, Clues: clues, Remarks: remarks, Audit: actions })) {
+    for (const [title, rows] of Object.entries({ Case: scope, Accounts: accounts, Messages: records, Indicators: indicators, Associations: associations, ...(data.archiveMatches.length && { Archived: archived }), Classifications: classifications, Findings: findings, Recommendations: recommendations, Clues: clues, Remarks: remarks, Audit: actions })) {
       xlsx.utils.book_append_sheet(book, xlsx.utils.aoa_to_sheet(rows), title)
     }
     bytes = xlsx.write(book, { type: 'array', bookType: 'xlsx' }) as ArrayBuffer
@@ -149,14 +166,16 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
       ['Record type', 'Case reference', 'Record ID', 'Type', 'Value', 'Status', 'Evidence references'],
       ['Case', caseFile.ref, caseFile.id, caseFile.category, caseFile.objective, caseFile.approval, ''],
       ...data.accountRows.map(item => ['Account', caseFile.ref, item.id, item.platform, `${item.counterpart} | ${item.account} | ${item.integration} | ${item.contact}`, item.status, '']),
-      ...[...data.messages, ...data.linkedRecords].map(item => ['Message', caseFile.ref, item.id, item.author, item.body, item.delivery, item.id]),
+      ...[...data.messages, ...data.linkedRecords].map(item => ['Message', caseFile.ref, item.id, item.author, item.body, item.deliveryUpdate?.status ?? item.delivery, [item.id, item.at, item.platformId, item.platformTime, item.page, item.historical ? 'Imported history' : '', item.interaction, item.sealedHash, item.attachmentIds?.join(', ')].filter(Boolean).join(' | ')]),
       ...data.indicators.map(item => ['Indicator', caseFile.ref, item.id, item.type, item.value, item.review, item.sources.join(' | ')]),
       ...data.associations.map(item => ['Association', caseFile.ref, item.id, item.tier, item.value, item.decision, item.sources.join(' | ')]),
+      ...data.archiveMatches.map(item => ['Archived match', caseFile.ref, item.caseRef, item.label, item.value, item.tier, item.sources.join(' | ')]),
       ...data.classification.map(item => ['Classification', caseFile.ref, item.account, item.category, `${item.stage} | ${item.reason}`, item.verification, item.sources.join(' | ')]),
       ...data.findings.map(item => ['Finding', caseFile.ref, item.account, item.label, item.value, item.review, item.sources.join(' | ')]),
       ...data.clues.map(({ clue, status, note }) => ['Clue', caseFile.ref, clue.id, clue.title, [clue.finding, clue.nextStep, note].filter(Boolean).join(' | '), status, clue.sources.join(' | ')]),
+      ...data.recommendations.map(item => ['Suggested follow-up', caseFile.ref, item.threadId, item.account, item.text, 'Pending', item.sources.join(' | ')]),
       ...remarks.slice(1).map(([id, type, value]) => ['Remark', caseFile.ref, id, type, value, '', '']),
-      ...data.actions.map(item => ['Audit', caseFile.ref, item.id, item.actor, item.detail, item.label, '']),
+      ...data.actions.map(item => ['Audit', caseFile.ref, item.id, item.actor, item.at + ' | ' + item.detail, item.label, item.sources?.join(' | ') ?? '']),
     ]
     bytes = new TextEncoder().encode(rows.map(row => row.map(csvCell).join(',')).join('\r\n')).buffer
     mime = 'text/csv;charset=utf-8'
