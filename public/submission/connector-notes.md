@@ -1,6 +1,6 @@
 # Authorized test integrations
 
-Use consenting testers, fictional content and approved accounts only. The **Live demo** server supports five messaging APIs and two local browser shops. The separate simulation workspace uses seeded cases. All five messaging adapters passed mock checks. Telegram also completed a live exchange with tester confirmation. Messenger and the other providers still require live verification.
+Use consenting testers, fictional content and approved accounts only. The **Live demo** server supports five messaging APIs and two local browser shops. The separate simulation workspace uses seeded cases. All five messaging adapters passed mock checks. Telegram and Messenger completed live exchanges with tester confirmation. Instagram, WhatsApp and X still require live verification.
 
 ## Local setup
 

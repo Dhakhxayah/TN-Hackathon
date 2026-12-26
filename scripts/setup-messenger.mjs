@@ -17,6 +17,7 @@ async function prompt(label, hidden = false) {
     return (await input.question(hidden ? '' : label)).trim()
   } finally {
     input.close()
+    process.stdin.pause()
     if (hidden) console.log()
   }
 }
@@ -34,6 +35,7 @@ async function setup() {
   process.env.CASE_TRACE_META_SECRET = secret
   process.env.CASE_TRACE_META_VERIFY = verify
   const { checkAccount, metaServer, parseMeta, providerError, inspectPageToken } = await import('../server/connectors.js')
+  console.log('Checking the Page ID and access token with Meta…')
   await checkAccount({ platform: 'Messenger', account, token }).catch(async error => {
     const detail = providerError('Messenger', error)
     if (detail.includes('does not match')) {
@@ -45,7 +47,7 @@ async function setup() {
     if (detail.includes('Authentication failed') || detail.includes('Access token rejected')) {
       throw new Error(detail + '. Generate a fresh Page access token in Messenger API Settings.')
     }
-    if (detail.includes('Permission denied') || detail.includes('missing permissions')) {
+    if (detail.includes('Permission denied') || detail.includes('missing permissions') || detail.includes('Invalid request parameter')) {
       console.log(detail)
       const appId = await prompt('App ID from App settings > Basic (press Enter to skip): ')
       if (!appId) throw new Error('Page access check failed.')
@@ -58,7 +60,11 @@ async function setup() {
   const marker = 'CASE TRACE ' + randomBytes(6).toString('hex')
   let saved = false
   const server = metaServer(payload => {
-    if (saved || payload.object !== 'page') return
+    if (saved) return
+    if (payload.object !== 'page' || !payload.entry?.some(entry => entry.id === account)) {
+      console.log('Signed event received for a different object or Page. Check the Page subscription.')
+      return
+    }
     for (const entry of payload.entry ?? []) {
       if (entry.id !== account) continue
       for (const event of entry.messaging ?? []) {
@@ -78,9 +84,15 @@ async function setup() {
         return
       }
     }
-  }, () => {})
-  await once(server, 'listening')
-  console.log('Page verified. Paste this Verify token into Meta only: ' + verify)
+    console.log('Signed Page event received. Send the exact setup message from the approved tester’s private Messenger chat.')
+  }, () => {}, message => console.log(message))
+  await once(server, 'listening').catch(error => {
+    if (error.code === 'EADDRINUSE') throw new Error('The webhook port is busy. Stop the other listener and retry.')
+    throw error
+  })
+  console.log('Page identity verified. Local webhook listening at http://127.0.0.1:' + server.address().port + '/webhook')
+  console.log('Use your public HTTPS tunnel URL followed by /webhook as the callback.')
+  console.log('Paste this Verify token into Meta only: ' + verify)
   console.log('Verify and save the callback, then subscribe the Page to messages.')
   console.log('Have your approved tester send this exact text to the Page in Messenger: ' + marker)
   console.log('Waiting for the signed test message. Keep this terminal open.')

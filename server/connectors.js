@@ -242,14 +242,16 @@ export function validSignature(bytes, signature, secret) {
   return timingSafeEqual(createHmac('sha256', secret).update(bytes).digest(), Buffer.from(signature.slice(7), 'hex'))
 }
 
-export function metaServer(receivePayload, status) {
+export function metaServer(receivePayload, status, onVerification) {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost')
     if (url.pathname !== '/webhook') return response.writeHead(404).end()
     if (request.method === 'GET') {
       if (url.searchParams.get('hub.mode') !== 'subscribe' || url.searchParams.get('hub.verify_token') !== verifyToken) {
+        onVerification?.('Verification rejected. Check the Verify token from this setup session.')
         return response.writeHead(403).end()
       }
+      onVerification?.('Webhook challenge accepted. Check the Page subscription for messages.')
       return response.end(url.searchParams.get('hub.challenge') ?? '')
     }
     if (request.method !== 'POST') return response.writeHead(405).end()
@@ -262,7 +264,10 @@ export function metaServer(receivePayload, status) {
         chunks.push(chunk)
       }
       const bytes = Buffer.concat(chunks)
-      if (!validSignature(bytes, request.headers['x-hub-signature-256'], metaSecret)) return response.writeHead(403).end()
+      if (!validSignature(bytes, request.headers['x-hub-signature-256'], metaSecret)) {
+        onVerification?.('Webhook signature rejected. Check the App Secret and the app that owns the callback.')
+        return response.writeHead(403).end()
+      }
       receivePayload(JSON.parse(bytes))
       response.end('OK')
     } catch {

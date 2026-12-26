@@ -30,7 +30,8 @@ Open **Live demo** from Command Center, set up the two demo passwords on first u
 
 ## Submission materials
 
-- [Live demo recording](public/submission/live-demo.webm) · [PDF report](public/submission/live-demo.pdf) · [CSV records](public/submission/live-demo.csv)
+- [Internal Test Sender recording](public/submission/live-demo.webm) · [PDF report](public/submission/live-demo.pdf) · [CSV records](public/submission/live-demo.csv)
+- [Live Telegram and Messenger walkthrough](docs/live-demo.md#submission-scope) · [Evaluation instructions](public/submission/run-instructions.md)
 
 - [Abstract with screenshots](public/submission/abstract.md)
 - [Sample PDF report](public/submission/sample-report.pdf)
