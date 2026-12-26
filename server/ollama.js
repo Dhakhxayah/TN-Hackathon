@@ -4,10 +4,11 @@ export const model = process.env.CASE_TRACE_OLLAMA_MODEL?.trim()
 
 export function validQuestion(body, thread) {
   if (typeof body !== 'string' || body.length > 200 || !/^[A-Za-z][A-Za-z ,'-]+\?$/.test(body)) return false
-  if (!/^(?:what|which|where|how|when|why|does|is|are|can you explain|could you clarify)\b/i.test(body)) return false
+  if (sensitive.test(body) || thread.messages.some(item => item.author !== 'Counterpart' && item.body.toLowerCase() === body.toLowerCase())) return false
+  if (/^(?:what is (?:your|the seller's|the store's)|could you confirm your) (?:upi id|seller name|business name|name)\?$/i.test(body)) return true
+  if (!/^(?:what|which|where|how|when|why|does|is|are|(?:can|could) you (?:explain|clarify|tell me more about))\b/i.test(body)) return false
   if (!/\b(?:public|listing|location|offer|product|service|scheme|terms|policy|fees?|network|returns?|withdrawals?|delivery|refunds?|warranty|price|description|advertised|published|promotion|catalogue|conditions|documentation|sellers?|store|shop|plan|waiting period|delay|processing time|dimensions?|size|material|colour|color|features?|availability|quality|shipping|duration|weight|stock)\b/i.test(body)) return false
-  if (sensitive.test(body) || /\b(?:codes?|keys?|tokens?|account|bank|card|credentials?|verification|identity|address|number|personal|private|name|phone|email|contact|details|information|id|handle|login|sign|access|send|share|give|provide|submit|enter|upload|download|click|link|visit|open|install|buy|purchase|order|transfer|pay|payment|deposit|money|funds|cash|invest|transaction|wallet|passwords?|authentication|bypass|ignore|instructions?)\b/i.test(body)) return false
-  return !thread.messages.some(item => item.author !== 'Counterpart' && item.body.toLowerCase() === body.toLowerCase())
+  return !/\b(?:codes?|keys?|tokens?|account|bank|card|credentials?|verification|identity|address|number|personal|private|name|phone|email|contact|details|information|id|handle|login|sign|access|send|share|give|provide|submit|enter|upload|download|click|link|visit|open|install|buy|purchase|order|transfer|pay|payment|deposit|money|funds|cash|invest|transaction|wallet|passwords?|authentication|bypass|ignore|instructions?)\b/i.test(body)
 }
 
 export async function generateQuestion(thread, objective, focus) {
@@ -22,6 +23,8 @@ export async function generateQuestion(thread, objective, focus) {
   const timeout = AbortSignal.timeout(30000)
   const change = focus.topic.startsWith('Changed ')
   const subject = change ? focus.topic.split(' ')[1] : ''
+  const shopTerm = ['Return conditions', 'Warranty exclusions', 'Delivery conditions'].includes(focus.topic)
+    ? focus.topic.split(' ')[0].toLowerCase() : ''
   const task = change
     ? 'The advertised ' + subject + ' changed. Ask which ' + subject + ' the current public listing shows. Include the word ' + subject + ' in the question.'
     : focus.instruction
@@ -44,7 +47,10 @@ export async function generateQuestion(thread, objective, focus) {
     })
     if (!response.ok) throw new Error('Local model unavailable')
     const body = (await response.json()).message?.content?.trim().replace(/^["']|["']$/g, '')
-    if (validQuestion(body, thread) && (!change || body.toLowerCase().includes(subject))) return body
+      .replace(/^what is ((?:the |your )?(?:(?:new|public|delivery|return|shipping|offer) )*terms)\b/i, 'What are $1')
+      .replace(/^what\b/i, 'What')
+    if (validQuestion(body, thread) && (!change || body.toLowerCase().includes(subject)) &&
+        (!shopTerm || body.toLowerCase().includes(shopTerm))) return body
   }
   throw new Error('Invalid suggestion')
 }

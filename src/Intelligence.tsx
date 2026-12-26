@@ -3,7 +3,7 @@ import { AlertTriangle, Check, Download, FileDown, FileText, Fingerprint, GitFor
 import { buildChain, consolidate, download, evidenceMessages, generateExport, reportData } from './evidence'
 import { liveExport, liveRequest } from './liveApi'
 import type { Format } from './evidence'
-import { caseAssociations, formatDate, formatTime } from './model'
+import { caseAssociations, formatDate, formatTime, platforms } from './model'
 import type { Association, Thread, Verification } from './model'
 import { accountProfile } from './profile'
 import type { ProfileFinding } from './profile'
@@ -31,6 +31,9 @@ export function Indicators() {
 
 export function Graph() {
   const { state, caseFile, dispatch, role, go } = useWorkspace()
+  const [importing, setImporting] = useState(false)
+  const [importError, setImportError] = useState('')
+  const [saving, setSaving] = useState(false)
   const matches = caseAssociations(state, caseFile.id)
   const [selected, setSelected] = useState('')
   const [decision, setDecision] = useState('')
@@ -45,7 +48,8 @@ export function Graph() {
     setReason('')
     setReview({ id: match.id, decision: value })
   }
-  return <><PageHead title="Intelligence graph" description="Trace relationships between accounts to their supporting evidence." />
+  return <><PageHead title="Intelligence graph" description="Trace relationships between accounts to their supporting evidence."
+    actions={caseFile.liveDemo && <button className="btn" onClick={() => { setImportError(''); setImporting(true) }}>Import prior record</button>} />
     <div className="notice warning"><AlertTriangle size={17} />A shared indicator does not mean the accounts belong to the same person.</div>
     <div className="graph-layout">
       <Panel title="Account relationships" action={<Badge>{`${filtered.length} associations`}</Badge>}>
@@ -61,8 +65,36 @@ export function Graph() {
         {filtered.length ? <div className="match-list">{filtered.map(item => <button key={item.id} className={`match-choice ${item.id === match?.id ? 'current' : ''}`} onClick={() => setSelected(item.id)}><strong>{item.label}</strong><span>{item.value}</span><span className="inline-meta"><Badge>{item.tier}</Badge><Badge>{item.decision}</Badge></span></button>)}</div> : <Empty title="No matches in this view" />}
       </Panel>
     </div>
-    {!!state.archiveMatches?.length && <Panel title="Matches in archived cases"><div className="panel-body stack">
-      {state.archiveMatches.map(item => <details key={item.sources.join('/') + item.label}>
+    {importing && <Modal title="Import prior intelligence" close={() => setImporting(false)}>
+      <form className="stack" onSubmit={async event => {
+        event.preventDefault()
+        const fields = Object.fromEntries(new FormData(event.currentTarget))
+        setSaving(true)
+        try {
+          await liveRequest('prior-record', { caseId: caseFile.id, ...fields })
+          setImporting(false)
+        } catch (error) {
+          setImportError((error as Error).message)
+        } finally {
+          setSaving(false)
+        }
+      }}>
+        <p>Use an authorized, non-sensitive source. Matches require investigator review.</p>
+        <label className="field">Prior case reference<input name="caseRef" required maxLength={100} /></label>
+        <label className="field">Source ID<input name="source" required maxLength={100} /></label>
+        <label className="field">Platform<select name="platform">{Object.keys(platforms).map(name => <option key={name}>{name}</option>)}</select></label>
+        <label className="field">Original message<textarea name="original" required maxLength={2000} rows={4} /></label>
+        {importError && <p role="alert">{importError}</p>}
+        <button className="btn primary" disabled={saving}>Import and compare</button>
+      </form>
+    </Modal>}
+    {!!state.priorRecords?.length && <Panel title="Imported intelligence"><div className="panel-body stack">
+      {state.priorRecords.map(item => <details key={item.caseRef + '/' + item.source}>
+        <summary>{item.caseRef} · {item.platform} · {item.source}</summary><p>{item.original}</p>
+      </details>)}
+    </div></Panel>}
+    {!!state.archiveMatches?.length && <Panel title="Matches in prior records"><div className="panel-body stack">
+      {state.archiveMatches.map(item => <details key={item.caseRef + '/' + item.sources.join('/') + item.label + item.value}>
         <summary>{item.caseRef} · {item.platform} · {item.label} · {item.value} · {item.tier}</summary>
         <p>{item.sources[1]} · {item.original}</p>
         <SourceButton ids={[item.sources[0]]} title={item.value}>View current message</SourceButton>

@@ -2,7 +2,7 @@ export const platforms = {
   Telegram: { mark: 'TG', color: 'sky', state: 'Connected', note: 'Inbound-first bot account', accounts: 1 },
   WhatsApp: { mark: 'WA', color: 'green', state: 'Connected', note: 'Simulated test number · reply window applies', accounts: 1 },
   Instagram: { mark: 'IG', color: 'pink', state: 'Restricted', note: 'Replies restricted to the permitted window', accounts: 1 },
-  Messenger: { mark: 'ME', color: 'blue', state: 'Pending approval', note: 'App review pending', accounts: 0 },
+  Messenger: { mark: 'ME', color: 'blue', state: 'Pending Approval', note: 'App review pending', accounts: 0 },
   X: { mark: 'X', color: 'muted', state: 'Error', note: 'Direct messaging permission unavailable', accounts: 0 },
   'E-commerce': { mark: 'EC', color: 'amber', state: 'Connected', note: 'Fictional storefronts · simulated browser', accounts: 2 },
 } as const
@@ -171,11 +171,12 @@ export interface AppState {
   caseAccess?: boolean
   evidenceChain?: { id: string; previous: string; hash: string }[]
   ollamaModel?: string
-  connectors?: Record<string, string>
+  connectors?: Record<string, { status: 'Connected' | 'Restricted' | 'Pending Approval' | 'Error'; detail: string }>
   availableLeads?: Lead[]
   historyPlatforms?: string[]
   deliveryUpdates?: Record<string, { status: string; at: string }>
   archiveMatches?: { caseRef: string; platform: Platform; label: string; tier: string; value: string; sources: string[]; original: string }[]
+  priorRecords?: { caseRef: string; platform: Platform; source: string; original: string }[]
   fraudReviews: Record<string, Verification>
   profileReviews?: Record<string, Verification>
   clueReviews?: Record<string, ClueReview>

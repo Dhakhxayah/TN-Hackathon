@@ -1,7 +1,7 @@
 import { makeIndicator, uid } from './model'
 import type { Indicator, Message, Thread } from './model'
 
-export const sensitive = /\b(?:o[.\s-]*t[.\s-]*p|pass(?:word|code|phrase)s?|pwd|pins?|cvv|secret|credentials?|recovery phrase|(?:verification|security|login|authentication|one[- ]time|2fa|sms) (?:code|password|number|passcode)|one[- ]time password|(?:auth|access|reset|confirmation|two[- ]factor) code)\b|^\s*\d{4,8}\s*$/i
+export const sensitive = /\b(?:o[.\s-]*t[.\s-]*p|pass(?:word|code|phrase)s?|pwd|pins?(?![ -]?code\s*(?:is\s+|[:=]\s*)?[1-9]\d{2}\s?\d{3}\b)|cvv|secret|credentials?|recovery phrase|(?:verification|security|login|authentication|one[- ]time|2fa|sms) (?:code|password|number|passcode)|one[- ]time password|(?:auth|access|reset|confirmation|two[- ]factor) code)\b|^\s*\d{4,8}\s*$/i
 
 export function normalize(type: string, value: string) {
   const clean = value.trim().replace(/\s+/g, ' ')
@@ -75,7 +75,7 @@ export function extractIndicators(message: Message) {
   take('Phone', /(?<![\w-])(?:\+?91[ -]?)?[6-9]\d{4}[ -]?\d{5}\b|\+\d{11,15}\b/g)
   const claims: [string, RegExp][] = [
     ['Scheme', /\b(?:the scheme is called|the scheme is named|advertised plan)\s+([^,;.!?\n]+)/gi],
-    ['Name', /\b(?:my name is|i am(?! (?:based|located|working|calling|from|here|in|with|offering)\b)|i'm(?! (?:based|located|working|calling|from|here|in|with|offering)\b)|name|seller name)\s*[:=]?\s*([^,;.!?\n]+)/gi],
+    ['Name', /\b(?:my name is\s+|(?:seller )?name\s*[:=]\s*|(?:i am|i['’]m)\s+)([^,;.!?\n]+)/gi],
     ['Alias', /\b(?:alias|also known as|go by|people call me)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
     ['Location', /\b(?:based in|located in|office in|location|operating from)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
     ['Associate', /\b(?:associate|partner|organisation|organization|company|work with|working with)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
@@ -86,6 +86,12 @@ export function extractIndicators(message: Message) {
   for (const [type, pattern] of claims) {
     for (const match of text.matchAll(pattern)) {
       const value = match[1].split(/\s+(?:and|with|at|uses|is|in|by)\s+/i)[0].trim()
+      if (type === 'Name') {
+        if (!/^\p{L}[\p{L}\p{M}'’-]*(?:\s+\p{L}[\p{L}\p{M}'’-]*){0,3}$/u.test(value)) continue
+        if (/^(?:i am|i['’]m)/i.test(match[0])) {
+          if (!/^\p{Lu}/u.test(value) || /^(?:\w+ing|based|located|from|here|ready|available|interested|happy|sorry|sure|online|busy|waiting|not|the|your)\b/i.test(value)) continue
+        }
+      }
       if (value && value.length <= 80 && !/^(?:the|a|an|to|for|of|with|is|was|are|will|can)\b/i.test(value)) add(type, value, true)
     }
   }
@@ -96,7 +102,7 @@ const exactTypes = new Set(['Phone', 'UPI ID', 'Wallet', 'Email', 'Bank account'
   'Payment reference', 'Profile URL', 'Website', 'Listing ID'])
 const weakTypes = new Set(['Platform account', 'Name', 'Alias', 'Location', 'Associate', 'Scheme', 'Product', 'Service', 'Domain', 'Username'])
 
-export function compareIndicators(indicators: Indicator[], other: Thread) {
+export function compareIndicators(indicators: Indicator[], other: Pick<Thread, 'indicators'>) {
   return indicators.flatMap(item => {
     if ((!exactTypes.has(item.type) && !weakTypes.has(item.type)) || item.review === 'Rejected') return []
     const value = normalize(item.type, item.value)

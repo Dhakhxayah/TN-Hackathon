@@ -8,7 +8,7 @@ import { model, generateQuestion } from './ollama.js'
 import { generateExport } from '../src/evidence.ts'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { blankCase, categories, initialLead, isLocalChannel, leadKey, simulatedMessenger, testChannel, timestamp, uid } from '../src/model.ts'
+import { blankCase, categories, initialLead, isLocalChannel, leadKey, platforms, simulatedMessenger, testChannel, timestamp, uid } from '../src/model.ts'
 import { nextFocus } from '../src/profile.ts'
 import { extractIndicators, sensitive } from '../src/extraction.ts'
 import { reducer, suggestAssociations } from '../src/store.ts'
@@ -129,7 +129,7 @@ export function createLiveDemo() {
 
   function commit(next) {
     const saved = appendEvidence(next)
-    if (next.threads.some(thread => thread.indicators !== state.threads.find(item => item.id === thread.id)?.indicators)) {
+    if (next.priorRecords !== state.priorRecords || next.threads.some(thread => thread.indicators !== state.threads.find(item => item.id === thread.id)?.indicators)) {
       saved.archiveMatches = records.matches(saved)
     }
     records.save(saved)
@@ -251,7 +251,7 @@ export function createLiveDemo() {
           return respond(409, 'Access or conversation changed. Try again.')
         }
         if (!history) {
-          engagement.setStatus(thread.platform, 'Authenticated · ' + thread.account)
+          engagement.setStatus(thread.platform, 'Authenticated · ' + thread.account, false, true)
           return respond(200)
         }
         if (!engagement.permitted(thread) || engagement.pending.has(thread.id)) return respond(409, 'Conversation changed.')
@@ -299,6 +299,20 @@ export function createLiveDemo() {
         return respond(200, undefined, { body })
       }
 
+      if (request.url === '/prior-record') {
+        const { caseRef, source, original, platform } = input
+        if (!Object.hasOwn(platforms, platform) || ![caseRef, source].every(value => typeof value === 'string' && /^[\w./-]{1,100}$/.test(value)) ||
+            caseRef === caseFile.ref || typeof original !== 'string' || !original.trim() || original.length > 2000 || sensitive.test(original)) {
+          return respond(400, 'Use a different case reference, a source ID and a non-sensitive original message.')
+        }
+        const priorRecords = state.priorRecords ?? []
+        if (priorRecords.some(record => record.caseRef === caseRef && record.source === source)) return respond(409, 'This source is already imported.')
+        if (!extractIndicators({ id: source, body: original }).length) return respond(400, 'No supported indicators found in the source.')
+        const event = { id: uid(), at: timestamp(), actor: session.role, kind: 'Evidence', caseId: caseFile.id,
+          label: 'Prior intelligence imported', detail: [caseRef, platform, source].join(' · ') }
+        commit({ ...state, priorRecords: [...priorRecords, { caseRef, source, original, platform }], events: [event, ...state.events] })
+        return respond(200)
+      }
       if (request.url === '/export') {
         const { format, threadId, includePending } = input
         if (!state.allowDownloads) return respond(403, 'The administrator has disabled downloads.')

@@ -7,21 +7,25 @@ const shops = {
     path: '/books', color: '#154d4a', product: 'Coastal Atlas', seller: 'Harbour Books',
     description: 'Product: Coastal Atlas. Seller name: Harbour Books. Contact: desk@example.test.',
     answer: 'Delivery takes five days. The listing ID is BOOK-204. Returns are accepted within a week.',
+    followUp: 'Only unopened books qualify for returns. The return policy excludes used books.',
   },
   'Field Supply': {
     path: '/supply', color: '#8b4015', product: 'Canvas field bag', seller: 'Field Supply',
     description: 'Product: Canvas field bag. Seller name: Field Supply. Email: DESK@example.test.',
     answer: 'The warranty covers the straps for one year. Listing ID: BAG-301. The price includes delivery.',
+    followUp: 'The warranty excludes normal wear and accidental damage.',
   },
 }
 
 const approvedSites = JSON.parse(process.env.CASE_TRACE_SHOPS || '[]').map(site => {
   const url = new URL(site.url)
-  const pages = [url, ...[site.listing, site.submit].filter(Boolean).map(value => new URL(value))]
+  const assets = (site.assets ?? []).map(value => new URL(value))
+  const pages = [url, ...[site.listing, site.submit].filter(Boolean).map(value => new URL(value)), ...assets]
   if (pages.some(page => page.protocol !== 'https:' || page.origin !== url.origin || page.username || page.password ||
       page.search || page.hash || page.port || !page.hostname.includes('.') || /^[0-9.]+$/.test(page.hostname) ||
       /\.(?:localhost|local|internal|lan)$/.test(page.hostname))) throw new Error('Invalid approved shop URL')
-  return { url: url.href, listing: site.listing && new URL(site.listing).href, submit: site.submit && new URL(site.submit).href }
+  return { url: url.href, listing: site.listing && new URL(site.listing).href, submit: site.submit && new URL(site.submit).href,
+    assets: assets.map(asset => asset.href) }
 })
 
 export function shopLeads() {
@@ -29,7 +33,7 @@ export function shopLeads() {
     platform: 'E-commerce', counterpart, account: 'Local browser', website: shop.path, contact: 'Initiate',
   })).concat(approvedSites.map(site => ({
     platform: 'E-commerce', counterpart: site.url, account: 'Approved browser', website: site.url, contact: 'Initiate',
-    notes: [site.listing, site.submit].filter(Boolean).join(' · '),
+    notes: [site.listing, site.submit, ...site.assets].filter(Boolean).join(' · '),
   })))
 }
 
@@ -60,13 +64,13 @@ export function serveShop(request, response) {
       button { border: 0; background: ${shop.color}; color: white; padding: 12px; cursor: pointer; align-self: center }
       dialog { border: 0; padding: 30px; max-width: 400px }
     </style>
-    <header>${shop.seller}</header><main>${listing}${home ? '' : contact}</main>
+    <header>${shop.seller} <a href="/sign-in">Sign in</a></header><main>${listing}${home ? '' : contact}</main>
     <script>
       const form = document.querySelector('form')
       if (form) form.onsubmit = event => {
         event.preventDefault()
         const log = document.querySelector('[role=log],output') || form.appendChild(document.createElement('output'))
-        log.textContent = ${JSON.stringify(shop.answer)}
+        log.textContent = ${changed ? JSON.stringify(shop.followUp) : JSON.stringify(shop.answer)}
       }
     </script></html>`)
 }
@@ -118,6 +122,14 @@ export async function visitShop(origin, counterpart, question, permitted, change
         if (result.status() !== 200 || !result.headers()['content-type']?.includes('text/html')) return route.abort()
         return route.fulfill({ response: result })
       }
+      const type = request.resourceType()
+      if (site?.assets.includes(url) && request.method() === 'GET' && ['script', 'stylesheet'].includes(type)) {
+        const result = await route.fetch({ maxRedirects: 0, timeout: 10000 })
+        const mime = result.headers()['content-type']?.split(';')[0].trim().toLowerCase()
+        const allowed = type === 'stylesheet' ? mime === 'text/css' : ['text/javascript', 'application/javascript'].includes(mime)
+        if (result.status() !== 200 || !allowed) return route.abort()
+        return route.fulfill({ response: result })
+      }
       if (site?.submit === url && request.method() === 'POST' && submitting && permitted()) {
         const payload = request.postData() ?? ''
         if (payload.length > 4096 || !payload.includes(encodeURIComponent(question).replaceAll('%20', '+')) &&
@@ -129,7 +141,10 @@ export async function visitShop(origin, counterpart, question, permitted, change
       }
       return route.abort()
     })
-    const unsupported = page.locator('input[type=password], iframe[src*="captcha"]').or(page.getByText(/captcha|sign in|log in/i))
+    const unsupported = page.locator('input[type=password], iframe[src*="captcha" i], iframe[title*="captcha" i]')
+      .or(page.getByText(/captcha|(?:sign|log) in (?:to|before|required)|(?:must|need to|please) (?:sign|log) in|authentication required/i))
+      .or(page.getByRole('dialog').filter({ hasText: /sign in|log in/i }))
+      .filter({ visible: true })
     await page.goto(base)
     if (await unsupported.count()) throw new Error('Unsupported authentication or CAPTCHA')
     if (listing) {
@@ -148,6 +163,7 @@ export async function visitShop(origin, counterpart, question, permitted, change
     const interaction = [base, page.url(), method].join(' · ')
     if (!question) return { body, page: page.url(), interaction }
     await field.fill(question)
+    if (await unsupported.count()) throw new Error('Unsupported authentication or CAPTCHA')
     if (!permitted()) throw new Error('Approval changed')
     const answer = page.getByRole('log').or(page.getByRole('status'))
     const before = await answer.count() ? await answer.innerText() : ''

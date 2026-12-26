@@ -132,6 +132,15 @@ export function nextFocus(state: AppState, thread: Thread) {
   if (change) return { topic: change.label, instruction: 'Ask which version of the public listing is current. Clarify the changed claim without quoting identifiers.', sources: change.sources }
   const request = profile.findings.find(item => relevant(item) && item.id.startsWith('request/'))
   if (request) return { topic: request.label, instruction: 'Ask what the public terms say about the fee or release condition.', sources: request.sources }
+  if (thread.platform === 'E-commerce' && latest && thread.messages.length > 1 && thread.messages.at(-2)?.author !== 'Counterpart') {
+    const terms = [
+      { pattern: /\breturns?\b/i, topic: 'Return conditions', instruction: 'Ask which products qualify for returns.' },
+      { pattern: /\bwarranty\b/i, topic: 'Warranty exclusions', instruction: 'Ask which types of damage the warranty covers.' },
+      { pattern: /\bdelivery\b/i, topic: 'Delivery conditions', instruction: 'Ask if the delivery terms vary by location.' },
+    ]
+    const term = terms.find(item => item.pattern.test(latest.body))
+    if (term) return { topic: term.topic, instruction: term.instruction, sources: [latest.id] }
+  }
   const match = profile.links.find(item => item.decision !== 'Rejected' && latest && item.sources.includes(latest.id))
   if (match) return { topic: match.label, instruction: 'Ask which public listing describes the offer. Do not mention other accounts or identifiers.', sources: match.sources }
   const pattern = profile.hypotheses.find(item => latest && item.sources.includes(latest.id))

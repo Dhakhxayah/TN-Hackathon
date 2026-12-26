@@ -26,7 +26,17 @@ Use **Edit case and scope** before approval to enter the fictional complaint ref
 
 In **Indicators**, use **Correct** to revise an extracted value. The source text stays intact, the corrected value returns to pending review and affected matches are recalculated. In **Account profiles**, compare accounts and review evidence for the proposed fraud category, repeated narratives, payment conditions and changed claims. Each finding has a source link. **Planner** and **Audit Log** show the evidence used to select an Ollama follow-up. The profile PDF uses the same download controls as other reports.
 
-## Three-minute walkthrough
+## Demonstration with Ollama
+
+Use the [supervised evaluation command](../public/submission/run-instructions.md#supervised-evaluation) to load the private Telegram and Messenger settings. The two-hour approval on LIVE-1804AFE9 has expired. Before new messages, choose **Engagement approval → Request scope change**, review the accounts and shops, submit and approve **Autonomous**. Leave room for five records per shop. The investigator should approve shortly before the session.
+
+Open each shop in **Unified Inbox**. Chrome reads the listing, submits an Ollama question and records the scripted seller answer. The planner selects a follow-up based on the answer. Chrome locates the changed enquiry control, submits the follow-up and records the second response. Check the two questions in **Planner** and the browser actions in **View source**. In **Suggest** mode, an investigator must send each draft.
+
+The conversation component passes the incoming message to the extraction rules. Those rules attach source IDs to indicators. The correlation component compares normalized values across accounts and prior records. The profile and reporting components use the findings and review decisions. The planner passes a focus and recent context to Ollama. The server checks the question and approval before delivery.
+
+In **Intelligence Graph → Import prior record**, enter one authorized prior case reference, source ID, platform and original non-sensitive message. For a fictional comparison, use TEST-001, MSG-001, Telegram and “Contact desk@example.test”. Expand **Matches in prior records** to compare the stored source with the shop messages. Imported text is separate from the current conversation and cannot initiate contact.
+
+## Three-minute walkthrough without Ollama
 
 | Step | What to do | What to say |
 | --- | --- | --- |
@@ -59,7 +69,7 @@ The default model is a small Naive Bayes classifier trained on synthetic example
 
 With `CASE_TRACE_OLLAMA_MODEL` configured, Autonomous mode asks Ollama for a new question based on the conversation. It checks the output before sending and rechecks approval, case access and conversation status after inference. A timeout or invalid answer pauses automation. In Suggest mode, Test Sender offers a classifier draft and **Draft with Ollama**. Connected accounts and the shops use Ollama for AI replies and hold suggestions for review.
 
-To check the safety gate, send “This is a fictional OTP” in a fresh test conversation. The investigator sees a pause and an alert. The server records a placeholder, encrypts the original separately and skips inference. Ordinary exports include the placeholder and the encrypted record hash. Resume only after review. To test matching across cases, archive the case, approve a new one and send the same fictional email with different capitalization. Open **Intelligence Graph** and expand **Matches in archived cases**.
+To check the safety gate, send “This is a fictional OTP” in a fresh test conversation. The investigator sees a pause and an alert. The server records a placeholder, encrypts the original separately and skips inference. Ordinary exports include the placeholder and the encrypted record hash. Resume only after review. To test matching across cases, archive the case, approve a new one and send the same fictional email with different capitalization. Open **Intelligence Graph** and expand **Matches in prior records**.
 
 ## Architecture of the working demo
 

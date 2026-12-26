@@ -8,15 +8,16 @@ import { isLocalChannel, uid, timestamp } from '../src/model.ts'
 
 export function createEngagement({ current, commit, validSnapshot, broadcast, seal, scopeAvailable }) {
   const status = Object.fromEntries(['Telegram', 'Messenger', 'Instagram', 'WhatsApp', 'X'].map(platform =>
-    [platform, 'Unavailable · configuration required']))
+    [platform, { status: 'Restricted', detail: 'Unavailable · configuration required' }]))
   resetStatus()
   const pending = new Map()
   let closed = false
 
-  function setStatus(platform, detail, polling = false) {
-    if (polling && /^(Test |Authenticated)/.test(status[platform])) return
-    if (status[platform] === detail || closed) return
-    status[platform] = detail
+  function setStatus(platform, detail, polling = false, connected = false) {
+    if (polling && status[platform]?.status === 'Connected') return
+    if (status[platform]?.detail === detail || closed) return
+    const restricted = /Permission denied|missing permissions|Rate limited/i.test(detail)
+    status[platform] = { status: connected || polling ? 'Connected' : restricted ? 'Restricted' : 'Error', detail }
     const state = current()
     if (state && /(?:HTTP |unavailable|Check connectivity)/.test(detail) && validSnapshot()) {
       const event = { id: uid(), at: timestamp(), actor: platform, kind: 'Alert', caseId: state.cases[0].id,
@@ -40,7 +41,7 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     if (permitted(thread)) commit(reducer(current(), { type: 'alert', threadId: thread.id, detail, role: 'Investigator' }))
   }
 
-  async function deliver(thread, action, origin, sessionCheck) {
+  async function deliver(thread, action, origin, sessionCheck, followUp = false) {
     const body = (action.message ?? thread.draft)?.trim()
     if (!permitted(thread, sessionCheck) || pending.has(thread.id) || !body) return false
     if (thread.platform === 'E-commerce' && (thread.messages.length + 2 > current().cases[0].maxMessages ||
@@ -58,7 +59,8 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     let answer
     try {
       if (thread.platform === 'E-commerce') {
-        answer = await visitShop(origin, thread.counterpart, body, () => permitted(thread, sessionCheck), thread.account === 'Local browser')
+        const changed = thread.account === 'Local browser' && thread.messages.some(item => item.author !== 'Counterpart')
+        answer = await visitShop(origin, thread.counterpart, body, () => permitted(thread, sessionCheck), changed)
         receipt = { delivery: 'Delivered', page: answer.page, interaction: answer.interaction }
       } else {
         receipt = await sendReply(thread, body)
@@ -83,23 +85,23 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     const event = { ...next.events[0], sources: [sent.id], detail }
     if (failure) Object.assign(event, { kind: 'Alert', label: 'Delivery failed' })
     commit({ ...state, threads: state.threads.map(item => item === latest ? merged : item), events: [event, ...state.events] })
-    setStatus(thread.platform, failure ? detail : 'Test exchange recorded')
-    if (answer && permitted(merged)) {
-      receive(merged, { body: answer.body, requestId: uid(), metadata: { page: answer.page, interaction: answer.interaction } }, origin, true)
+    setStatus(thread.platform, failure ? detail : 'Test exchange recorded', false, !failure)
+    if (answer && permitted(merged, sessionCheck)) {
+      receive(merged, { body: answer.body, requestId: uid(), sellerReply: true, metadata: { page: answer.page, interaction: answer.interaction } }, origin, sessionCheck, followUp)
     }
     for (const event of queued) receive(current().threads.find(item => item.id === thread.id), event)
     return !failure
   }
 
-  async function respond(thread, origin) {
-    if (!permitted(thread) || thread.status !== 'Active') return
+  async function respond(thread, origin, sessionCheck, followUp) {
+    if (!permitted(thread, sessionCheck) || thread.status !== 'Active') return
     if (thread.platform === 'E-commerce' && thread.messages.length + 2 > current().cases[0].maxMessages) {
       return pause(thread, 'Insufficient message budget for a shop exchange.')
     }
     if (!model) return pause(thread, 'Set CASE_TRACE_OLLAMA_MODEL to enable automated replies.')
     const focus = nextFocus(current(), thread)
     const question = await generateQuestion(thread, current().cases[0].objective, focus).catch(() => null)
-    if (!permitted(thread) || thread.status !== 'Active') return
+    if (!permitted(thread, sessionCheck) || thread.status !== 'Active') return
     if (!question) return pause(thread, 'Local model unavailable or reply failed validation. Review before resuming.')
     const state = current()
     const plan = { id: uid(), at: timestamp(), actor: 'Ollama', kind: 'Agent', caseId: thread.caseId, threadId: thread.id,
@@ -110,11 +112,11 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
       commit({ ...next, threads: next.threads.map(item => item.id === thread.id ? { ...item, draftSource: 'Ollama' } : item) })
       return
     }
-    await deliver(thread, { type: 'send', role: 'Investigator', threadId: thread.id, message: question, generated: true }, origin)
+    await deliver(thread, { type: 'send', role: 'Investigator', threadId: thread.id, message: question, generated: true }, origin, sessionCheck, followUp)
   }
 
-  function receive(thread, event, origin, final = false) {
-    if (!thread || !permitted(thread)) return false
+  function receive(thread, event, origin, sessionCheck, final = false) {
+    if (!thread || !permitted(thread, sessionCheck)) return false
     if (event.metadata?.platformTime && Date.parse(event.metadata.platformTime) < Date.parse(current().cases[0].approvedAt)) return false
     if (typeof event.body !== 'string' || !event.body.trim()) return false
     if (pending.has(thread.id)) {
@@ -138,11 +140,12 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     }
     commit(next)
     const updated = next.threads.find(item => item.id === thread.id)
-    if (connected && !final) setStatus(thread.platform, 'Test message received')
+    if (connected && thread.platform !== 'E-commerce') setStatus(thread.platform, 'Test message received', false, true)
     if (event.metadata?.attachmentIds?.length) {
       pause(updated, 'Attachment reference recorded. Review the original on the platform.')
     } else if (defer && !final) {
-      respond(updated, origin).catch(() => pause(updated, 'Reply processing failed. Review the conversation.'))
+      // One automatic follow-up per shop visit keeps an unattended seller loop bounded.
+      respond(updated, origin, sessionCheck, event.sellerReply).catch(() => pause(updated, 'Reply processing failed. Review the conversation.'))
     }
     return true
   }
@@ -156,13 +159,16 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
       listing = await visitShop(origin, thread.counterpart)
     } catch {
       pause(thread, 'Shop unavailable or unsupported interface. Check Chrome, authentication and CAPTCHA.')
+      setStatus(thread.platform, 'Shop unavailable · check browser and access requirements')
       return false
     } finally {
       pending.delete(thread.id)
     }
-    return permitted(thread, sessionCheck) && receive(thread, {
+    if (!permitted(thread, sessionCheck)) return false
+    setStatus(thread.platform, 'Listing and contact interface opened', false, true)
+    return receive(thread, {
       body: listing.body, requestId: uid(), metadata: { page: listing.page, interaction: listing.interaction },
-    }, origin)
+    }, origin, sessionCheck)
   }
 
   const stop = startConnectors(event => {
@@ -181,8 +187,8 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     } })
   }, setStatus, channel => current()?.threads.some(thread => connectionFor(thread) === channel && permitted(thread)))
   function resetStatus() {
-    for (const { platform } of channels) status[platform] = 'Configured · awaiting approved case'
-    status['E-commerce'] = 'Local test shops · Chrome required'
+    for (const { platform } of channels) status[platform] = { status: 'Pending Approval', detail: 'Configured · awaiting connection check' }
+    status['E-commerce'] = { status: 'Pending Approval', detail: 'Local test shops · Chrome required' }
   }
   return { receive, deliver, shop, pending, status, setStatus, permitted, resetStatus, close: () => { closed = true; stop() } }
 }

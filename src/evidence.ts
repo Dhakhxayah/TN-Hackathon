@@ -59,7 +59,7 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
     .map(question => ({ ...question, account: thread.counterpart, threadId: thread.id })))
   const accountRows = threads.map(item => ({
     id: item.id, platform: item.platform, counterpart: item.counterpart, account: item.account,
-    integration: isLocalChannel(item.platform) ? 'Local server' : caseFile.liveDemo ? state.connectors?.[item.platform] ?? 'Test account' : platforms[item.platform].state, status: item.status, contact: item.contact,
+    integration: isLocalChannel(item.platform) ? 'Connected' : caseFile.liveDemo ? state.connectors?.[item.platform]?.status ?? 'Restricted' : platforms[item.platform].state, status: item.status, contact: item.contact,
   }))
   const extraSourceIds = new Set([
     ...[associations, indicators, findings, classification, recommendations].flatMap(items => items.flatMap(item => item.sources)),
@@ -87,7 +87,7 @@ export function consolidate(state: AppState, caseFile: CaseFile, includePending:
     { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => line(`${item.at} | ${item.author} | ${item.delivery}${item.deliveryUpdate ? " → " + item.deliveryUpdate.status : ""}`, [item.id])), ...data.actions.map(item => line(`${item.at} | ${item.actor} | ${item.label} | ${item.detail}`, item.sources))] },
     { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => line(`${item.type}: ${item.value} | ${item.classification} | ${item.corrected ? 'Investigator correction | ' : ''}${item.review}${item.note ? ` | Investigator note: ${item.note}` : ''}`, item.sources)) },
     { title: 'Correlated accounts and shared indicators', lines: data.associations.map(item => line(`${item.threadIds.map(id => state.threads.find(thread => thread.id === id)?.counterpart ?? id).join(' / ')} | ${item.label}: ${item.value} | ${item.tier} | ${item.decision}`, item.sources)) },
-    ...(data.archiveMatches.length ? [{ title: 'Potential matches in archived cases', lines: data.archiveMatches.map(item =>
+    ...(data.archiveMatches.length ? [{ title: 'Potential matches in prior records', lines: data.archiveMatches.map(item =>
       line([item.caseRef, item.platform, item.label, item.value, item.tier, item.original].join(' | '), item.sources)) }] : []),
     { title: 'Suggested fraud classifications', lines: [...data.classification.map(item => line(`${item.account} | ${item.category} | ${item.stage} | ${item.verification} | ${item.reason}`, item.sources)), ...data.findings.map(item => line(`${item.account} | ${item.label}: ${item.value} | ${item.review}`, item.sources))] },
     { title: 'Supporting messages and evidence references', lines: [...data.messages, ...data.linkedRecords].map(item => line([item.body, item.platformId, item.platformTime, item.page, item.historical ? 'Imported history' : '', item.interaction, item.sealedHash, item.attachmentIds?.join(', ')].filter(Boolean).join(' | '), [item.id])) },
@@ -175,7 +175,7 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
       ...[...data.messages, ...data.linkedRecords].map(item => ['Message', caseFile.ref, item.id, item.author, item.body, item.deliveryUpdate?.status ?? item.delivery, [item.id, item.at, item.platformId, item.platformTime, item.page, item.historical ? 'Imported history' : '', item.interaction, item.sealedHash, item.attachmentIds?.join(', ')].filter(Boolean).join(' | ')]),
       ...data.indicators.map(item => ['Indicator', caseFile.ref, item.id, item.type, item.value, item.review, item.sources.join(' | ')]),
       ...data.associations.map(item => ['Association', caseFile.ref, item.id, item.tier, item.value, item.decision, item.sources.join(' | ')]),
-      ...data.archiveMatches.map(item => ['Archived match', caseFile.ref, item.caseRef, item.label, item.value, item.tier, item.sources.join(' | ')]),
+      ...data.archiveMatches.map(item => ['Prior record match', caseFile.ref, item.caseRef, item.label, item.value, item.tier, item.sources.join(' | ')]),
       ...data.classification.map(item => ['Classification', caseFile.ref, item.account, item.category, `${item.stage} | ${item.reason}`, item.verification, item.sources.join(' | ')]),
       ...data.findings.map(item => ['Finding', caseFile.ref, item.account, item.label, item.value, item.review, item.sources.join(' | ')]),
       ...data.clues.map(({ clue, status, note }) => ['Clue', caseFile.ref, clue.id, clue.title, [clue.finding, clue.nextStep, note].filter(Boolean).join(' | '), status, clue.sources.join(' | ')]),

@@ -106,6 +106,14 @@ function Investigator({ state, connected }: { state: AppState; connected: boolea
   const [source, setSource] = useState<{ ids: string[]; title?: string }>()
   const [error, setError] = useState('')
   const [restart, setRestart] = useState(false)
+  const [clock, setClock] = useState(Date.now())
+  const expiry = caseFile.approvedAt ? Date.parse(caseFile.approvedAt) + caseFile.maxHours * 3600000 : undefined
+  useEffect(() => {
+    if (!expiry) return
+    setClock(Date.now())
+    const timer = window.setTimeout(() => setClock(Date.now()), Math.max(0, expiry - Date.now()))
+    return () => window.clearTimeout(timer)
+  }, [expiry])
   const [page, query] = route.split('?')
   const [section, id] = page.split('/')
   const current = section === 'conversation' ? 'inbox' : section || (caseFile.approval === 'Approved' ? 'inbox' : 'approval')
@@ -148,6 +156,9 @@ function Investigator({ state, connected }: { state: AppState; connected: boolea
     </nav>
     {error && <div className="notice" role="status">{error}<button aria-label="Dismiss" onClick={() => setError('')}><X size={16} /></button></div>}
     {!connected && <p className="notice warning">Reconnecting. Check the local server before submitting changes.</p>}
+    {expiry && clock >= expiry && <div className="notice warning">Approval expired. Submit the scope for fresh approval before continuing.
+      <button className="btn" onClick={() => go('approval')}>Review scope</button>
+    </div>}
     {views[current] ?? <Approval id={caseFile.id} />}
     {source && <SourceDrawer {...source} close={() => setSource(undefined)} />}
     {restart && <Modal title="Start a new demo case?" close={() => setRestart(false)}>

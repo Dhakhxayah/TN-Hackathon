@@ -227,7 +227,7 @@ export function Inbox({ search }: { search: string }) {
     `${thread.counterpart} ${thread.messages.at(-1)?.body ?? ''}`.toLowerCase().includes(query.toLowerCase()))
   return <><PageHead title="Unified inbox" description={caseFile.liveDemo ? 'Choose a test conversation to review incoming messages and control replies.' : 'Review conversations and intervene in simulated engagements.'} />
     {caseFile.liveDemo && state.connectors && <Panel title="Test integrations"><div className="panel-body stack">
-      {Object.entries(state.connectors).map(([name, detail]) => <div key={name} className="inline-meta"><strong>{name}</strong><span>{detail}</span></div>)}
+      {Object.entries(state.connectors).map(([name, connection]) => <div key={name} className="inline-meta"><strong>{name}</strong><Badge>{connection.status}</Badge><span>{connection.detail}</span></div>)}
       {state.threads.some(item => item.platform === simulatedMessenger && item.status !== 'Out of scope') &&
         <div className="inline-meta"><strong>{simulatedMessenger}</strong><span>Local Test Sender</span></div>}
       {state.threads.filter(item => !isLocalChannel(item.platform) && item.platform !== 'E-commerce').map(item =>

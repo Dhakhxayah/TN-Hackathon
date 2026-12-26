@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chainInput, evidenceMessages } from '../src/evidence.ts'
-import { compareIndicators } from '../src/extraction.ts'
+import { compareIndicators, extractIndicators } from '../src/extraction.ts'
 import { timestamp, uid } from '../src/model.ts'
 
 function entry(message, previous) {
@@ -72,6 +72,14 @@ export function createRecords(directory, newCase) {
   }
   function matches(state) {
     const results = []
+    for (const record of state.priorRecords ?? []) {
+      const indicators = extractIndicators({ id: record.source, body: record.original })
+      for (const thread of state.threads) {
+        for (const match of compareIndicators(thread.indicators, { indicators })) {
+          results.push({ ...match, caseRef: record.caseRef, platform: record.platform, original: record.original })
+        }
+      }
+    }
     for (const name of readdirSync(directory).filter(name => /^LIVE-[A-F0-9]{8}\.json$/.test(name))) {
       const prior = JSON.parse(readFileSync(join(directory, name), 'utf8'))
       if (!verifyEvidence(prior)) continue
