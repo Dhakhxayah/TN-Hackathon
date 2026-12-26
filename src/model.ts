@@ -88,6 +88,7 @@ export interface Indicator {
 }
 
 export interface Thread {
+  modelFindings?: { source: string; category: string; quote: string }[]
   id: string
   caseId: string
   platform: Platform
@@ -160,6 +161,12 @@ export interface ExportItem {
   clueIds?: string[]
 }
 
+export interface ConnectionStatus {
+  status: 'Connected' | 'Restricted' | 'Pending Approval' | 'Error'
+  detail: string
+  checkedAt?: string
+}
+
 export interface AppState {
   cases: CaseFile[]
   threads: Thread[]
@@ -171,7 +178,8 @@ export interface AppState {
   caseAccess?: boolean
   evidenceChain?: { id: string; previous: string; hash: string }[]
   ollamaModel?: string
-  connectors?: Record<string, { status: 'Connected' | 'Restricted' | 'Pending Approval' | 'Error'; detail: string }>
+  connectors?: Record<string, ConnectionStatus>
+  accountConnections?: Record<string, ConnectionStatus>
   availableLeads?: Lead[]
   historyPlatforms?: string[]
   deliveryUpdates?: Record<string, { status: string; at: string }>
@@ -210,6 +218,23 @@ export function blankCase(): CaseFile {
 
 export function leadKey(lead: Pick<Lead, 'platform' | 'account' | 'counterpart'>) {
   return JSON.stringify([lead.platform, lead.account, lead.counterpart])
+}
+
+export function approvalExpired(file: CaseFile, now = Date.now()) {
+  return file.liveDemo && !!file.approvedAt && now >= Date.parse(file.approvedAt) + file.maxHours * 3600000
+}
+
+export function conversationStatus(state: AppState, file: CaseFile, thread: Thread) {
+  if (thread.status === 'Completed' || thread.status === 'Failed') return thread.status
+  if (thread.messages.at(-1)?.delivery === 'Failed' && thread.status === 'Paused') return 'Failed'
+  if (file.liveDemo && (approvalExpired(file) || state.paused || file.approval !== 'Approved' || thread.messages.length >= file.maxMessages)) return 'Paused'
+  return thread.status === 'Manual' || thread.status === 'Active' ? 'Active' : 'Paused'
+}
+
+export function connectionStatus(state: AppState, thread: Thread): ConnectionStatus {
+  if (isLocalChannel(thread.platform)) return { status: 'Connected', detail: 'Local test channel' }
+  if (thread.platform === 'E-commerce' && state.connectors?.[thread.platform]) return state.connectors[thread.platform]
+  return state.accountConnections?.[leadKey(thread)] ?? { status: 'Restricted', detail: 'Account configuration unavailable' }
 }
 
 export function makeThread(lead: Lead, caseId: string, id = uid()): Thread {

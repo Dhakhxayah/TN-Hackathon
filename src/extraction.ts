@@ -12,6 +12,7 @@ export function normalize(type: string, value: string) {
   }
   if (type === 'Wallet') return /^(?:0x|bc1)/i.test(clean) ? clean.toLowerCase() : clean
   if (type === 'Network' || type === 'IFSC') return clean.toUpperCase()
+  if (type === 'Fee') return clean.replace(/^(?:₹|rs\.?|inr)\s*/i, 'INR ').replaceAll(',', '')
   if (type === 'Website' || type === 'Profile URL') {
     try {
       return new URL(/^https?:\/\//i.test(clean) ? clean : 'https://' + clean).href
@@ -64,7 +65,7 @@ export function extractIndicators(message: Message) {
     ['Telegram ID', /\b(?:telegram (?:id|handle|username)|tg id|telegram(?=\s+@))\s*(?:is|[:=])?\s*(@?[\w-]+)/gi],
     ['WhatsApp ID', /\bwhatsapp (?:number|id)\s*(?:is\b|[:=])?\s*(\+?\d[\d -]{8,16}\d)/gi],
     ['WhatsApp ID', /\bwhatsapp (?:id|number|handle)\s*(?:is|[:=])?\s*(@?[\w-]+)/gi],
-    ['Bank account', /\b(?:bank (?:account(?: number)?|reference)|account (?:number|no\.?))\s*(?:is\b|[:=])?\s*([\w-]+)/gi],
+    ['Bank account', /\b(?:bank (?:account(?: number)?|reference)|account (?:number|no\.?))\s*(?:is\b|[:=])?\s*([\w-]*\d[\w-]*)/gi],
     ['IFSC', /\b[A-Z]{4}0[A-Z0-9]{6}\b/gi],
     ['Payment reference', /\b(?:payment (?:reference|ref)|transaction id|utr)\s*(?:is\b|[:=])?\s*([\w-]+)/gi],
     ['Listing ID', /\blisting id\s*(?:is\b|[:=])?\s*([\w-]+)/gi],
@@ -77,7 +78,7 @@ export function extractIndicators(message: Message) {
     ['Scheme', /\b(?:the scheme is called|the scheme is named|advertised plan)\s+([^,;.!?\n]+)/gi],
     ['Name', /\b(?:my name is\s+|(?:seller )?name\s*[:=]\s*|(?:i am|i['’]m)\s+)([^,;.!?\n]+)/gi],
     ['Alias', /\b(?:alias|also known as|go by|people call me)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
-    ['Location', /\b(?:based in|located in|office in|location|operating from)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
+    ['Location', /\b(?:based in|located in|office in|location|operating from|(?:i am|i['’]m|we are|we['’]re) from|(?:i|we) (?:live|work|operate) in)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
     ['Associate', /\b(?:associate|partner|organisation|organization|company|work with|working with)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
     ['Scheme', /\b(?:scheme|plan)\s*(?!is (?:called|named)\b)(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
     ['Product', /\b(?:product|we sell)\s*(?:is\b|[:=])?\s*([^,;.!?\n]+)/gi],
@@ -85,7 +86,7 @@ export function extractIndicators(message: Message) {
   ]
   for (const [type, pattern] of claims) {
     for (const match of text.matchAll(pattern)) {
-      const value = match[1].split(/\s+(?:and|with|at|uses|is|in|by)\s+/i)[0].trim()
+      const value = match[1].split(/\s+(?:and|with|at|uses|is|in|by|from|here|speaking|now|today|but)\b/i)[0].trim()
       if (type === 'Name') {
         if (!/^\p{L}[\p{L}\p{M}'’-]*(?:\s+\p{L}[\p{L}\p{M}'’-]*){0,3}$/u.test(value)) continue
         if (/^(?:i am|i['’]m)/i.test(match[0])) {
@@ -94,6 +95,9 @@ export function extractIndicators(message: Message) {
       }
       if (value && value.length <= 80 && !/^(?:the|a|an|to|for|of|with|is|was|are|will|can)\b/i.test(value)) add(type, value, true)
     }
+  }
+  for (const match of text.matchAll(/\bfee\s*(?:is(?: now)?|was|now|of|:|=|has (?:increased|changed) to)?\s*((?:₹|rs\.?|inr)\s*\d[\d,]*(?:\.\d{1,2})?)\b/gi)) {
+    add('Fee', match[1], true)
   }
   return [...found.values()]
 }

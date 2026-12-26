@@ -58,7 +58,12 @@ export function accountProfile(state: AppState, caseFile: CaseFile, thread: Thre
     }
   }
   const evidence = incoming.filter(message => sources.includes(message.id))
-  const requests = evidence.filter(message => paymentRequest.test(message.body) && unusualTerms.test(message.body))
+  for (const item of thread.modelFindings ?? []) {
+    if (!sources.includes(item.source)) continue
+    findings.push(finding('ollama/' + item.source, 'AI inference · ' + item.category, item.quote, [item.source]))
+  }
+  const requests = evidence.filter(message => paymentRequest.test(message.body) && unusualTerms.test(message.body) &&
+    !/\b(?:no (?:advance |upfront )?(?:fee|payment|deposit)|do not pay|never pay|no need to pay|fee is waived)\b/i.test(message.body))
   for (const request of requests) {
     findings.push(finding('request/' + request.id, 'Possible unusual payment request',
       'A payment or fee appears alongside an urgency, advance-payment or release condition.', [request.id]))
@@ -82,7 +87,7 @@ export function accountProfile(state: AppState, caseFile: CaseFile, thread: Thre
   }
   const lastClaims = new Map<string, typeof thread.indicators[number]>()
   for (const item of thread.indicators) {
-    if (item.review === 'Rejected' || !['Location', 'Name', 'Alias', 'Scheme', 'Associate', 'Product', 'Service'].includes(item.type)) continue
+    if (item.review === 'Rejected' || !['Location', 'Name', 'Alias', 'Scheme', 'Associate', 'Product', 'Service', 'Fee'].includes(item.type)) continue
     const prior = lastClaims.get(item.type)
     lastClaims.set(item.type, item)
     if (!prior || prior.value === item.value || prior.sources[0] === item.sources[0]) continue

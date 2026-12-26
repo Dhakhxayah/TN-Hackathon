@@ -2,7 +2,7 @@ import ConsolidatedRecord from './ConsolidatedRecord'
 import { cloneElement, isValidElement, useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, FileDown, Flag, Hand, Layers, ListChecks, Pause, Play, Plus, Send, ShieldCheck, Square, Trash2 } from 'lucide-react'
-import { accountFor, blankCase, categories, formatDate, formatTime, initialLead, isLocalChannel, leadKey, platforms, simulatedMessenger } from './model'
+import { accountFor, approvalExpired, blankCase, categories, connectionStatus, conversationStatus, formatDate, formatTime, initialLead, isLocalChannel, leadKey, platforms, simulatedMessenger } from './model'
 import type { CaseFile, Lead, Message, Mode, Thread } from './model'
 import { nextFocus } from './profile'
 import { liveRequest } from './liveApi'
@@ -172,7 +172,7 @@ export function Approval({ id }: { id: string }) {
   const threads = state.threads.filter(thread => thread.caseId === id && thread.status !== 'Out of scope' && thread.status !== 'Completed')
   const pending = item.approval === 'Awaiting approval'
   return <>
-    <PageHead title="Engagement approval" parent={item.liveDemo ? undefined : { title: 'Approvals & alerts', click: () => go('approvals') }} actions={<Badge dot>{item.approval}</Badge>} />
+    <PageHead title="Engagement approval" parent={item.liveDemo ? undefined : { title: 'Approvals & alerts', click: () => go('approvals') }} actions={<Badge dot>{approvalExpired(item) ? 'Expired' : item.approval}</Badge>} />
     <div className="dashboard-row">
       <Panel title="Proposed scope" action={item.liveDemo && <button className="btn" onClick={() => setEditing(true)}>{pending ? 'Edit case and scope' : 'Request scope change'}</button>}><ScopeSummary caseFile={item} /></Panel>
       <Panel title="Authorization" description="Review permissions and autonomy before approving.">
@@ -210,11 +210,11 @@ export function Approvals() {
 }
 
 function ThreadRows({ threads }: { threads: Thread[] }) {
-  const { go } = useWorkspace()
+  const { go, caseFile, state } = useWorkspace()
   if (!threads.length) return <Empty title="No matching conversations" />
   return <div className="thread-list">{threads.map(thread => <button className="thread-row" key={thread.id} onClick={() => go(`conversation/${thread.id}`)}>
     <PlatformIcon platform={thread.platform} /><span className="attention-copy"><strong>{thread.counterpart}</strong><small>{thread.platform}</small></span>
-    <span className="thread-preview">{thread.messages.at(-1)?.body ?? 'No messages recorded'}</span><Badge dot>{thread.status}</Badge><ChevronRight size={16} className="dim" />
+    <span className="thread-preview">{thread.messages.at(-1)?.body ?? 'No messages recorded'}</span><Badge dot>{caseFile.liveDemo && thread.status === 'Active' ? conversationStatus(state, caseFile, thread) : thread.status}</Badge><ChevronRight size={16} className="dim" />
   </button>)}</div>
 }
 
@@ -223,16 +223,18 @@ export function Inbox({ search }: { search: string }) {
   const [status, setStatus] = useState(new URLSearchParams(search).get('status') ?? '')
   const [platform, setPlatform] = useState('')
   const [query, setQuery] = useState('')
-  const threads = state.threads.filter(thread => thread.caseId === caseFile.id && (!status || thread.status === status) && (!platform || thread.platform === platform) &&
+  const threads = state.threads.filter(thread => thread.caseId === caseFile.id && (!status || (caseFile.liveDemo && thread.status === 'Active' ? conversationStatus(state, caseFile, thread) : thread.status) === status) && (!platform || thread.platform === platform) &&
     `${thread.counterpart} ${thread.messages.at(-1)?.body ?? ''}`.toLowerCase().includes(query.toLowerCase()))
   return <><PageHead title="Unified inbox" description={caseFile.liveDemo ? 'Choose a test conversation to review incoming messages and control replies.' : 'Review conversations and intervene in simulated engagements.'} />
     {caseFile.liveDemo && state.connectors && <Panel title="Test integrations"><div className="panel-body stack">
-      {Object.entries(state.connectors).map(([name, connection]) => <div key={name} className="inline-meta"><strong>{name}</strong><Badge>{connection.status}</Badge><span>{connection.detail}</span></div>)}
+      {Object.entries(state.connectors).filter(([name]) => !state.threads.some(thread => thread.platform === name && name !== 'E-commerce')).map(([name, connection]) => <div key={name} className="inline-meta"><strong>{name}</strong><Badge>{connection.status}</Badge><span>{connection.detail}</span></div>)}
       {state.threads.some(item => item.platform === simulatedMessenger && item.status !== 'Out of scope') &&
         <div className="inline-meta"><strong>{simulatedMessenger}</strong><span>Local Test Sender</span></div>}
       {state.threads.filter(item => !isLocalChannel(item.platform) && item.platform !== 'E-commerce').map(item =>
         <div key={item.id} className="inline-meta"><strong>{item.platform} · {item.account}</strong><span>Tester {item.counterpart}</span>
-          <Badge>{item.status}</Badge>
+          <Badge>{connectionStatus(state, item).status}</Badge>
+          <span>{connectionStatus(state, item).detail}</span>
+          <Badge>{approvalExpired(caseFile) && ['Active', 'Manual'].includes(item.status) ? 'Paused · approval expired' : item.status}</Badge>
           {state.events.some(event => event.threadId === item.id && event.label === 'Tester receipt confirmed') &&
             <Badge>Tester confirmed receipt</Badge>}
         </div>)}
@@ -293,6 +295,7 @@ export function Conversation({ id }: { id: string }) {
     } catch (error) { notify(String(error)) }
   }
   const control = (action: 'Pause' | 'Resume' | 'Take over' | 'Hand back' | 'Stop & close' | 'Escalate', rationale?: string) => dispatch({ type: 'control', threadId: id, control: action, role, reason: rationale })
+  const expired = approvalExpired(caseFile)
   const live = ['Active', 'Paused', 'Manual'].includes(thread.status)
   const writable = isInvestigator(role)
   const internal = caseFile.liveDemo
@@ -314,11 +317,11 @@ export function Conversation({ id }: { id: string }) {
     ? walletQuestionAsked ? 'Is there supporting documentation for that wallet reference?' : walletQuestion
     : 'Is there another contact or listing reference?')
   return <>
-    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>{external ? 'TEST ACCOUNT' : internal && thread.platform !== simulatedMessenger ? 'SYNTHETIC' : 'SIMULATED'}</Badge></>} />
+    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{expired && live ? 'Paused · approval expired' : thread.status}</Badge><Badge>{external ? 'TEST ACCOUNT' : internal && thread.platform !== simulatedMessenger ? 'SYNTHETIC' : 'SIMULATED'}</Badge></>} />
     <div className="conversation-toolbar">
       <div className="action-group">
-        {(thread.status === 'Active' || thread.status === 'Manual') && <button className="btn" disabled={!writable} onClick={() => control('Pause')}><Pause size={16} />Pause</button>}
-        {thread.status === 'Paused' && <button className="btn" disabled={!writable || state.paused} onClick={() => control('Resume')}><Play size={16} />Resume</button>}
+        {!expired && (thread.status === 'Active' || thread.status === 'Manual') && <button className="btn" disabled={!writable} onClick={() => control('Pause')}><Pause size={16} />Pause</button>}
+        {!expired && thread.status === 'Paused' && <button className="btn" disabled={!writable || state.paused} onClick={() => control('Resume')}><Play size={16} />Resume</button>}
         {live && (thread.status === 'Manual' ? <button className="btn" disabled={!writable || state.paused} onClick={() => setHandBack(true)}><Bot size={16} />{internal ? 'Resume automation' : 'Hand back to AI'}</button> : <button className="btn" disabled={!writable} onClick={() => control('Take over')}><Hand size={16} />Take over</button>)}
         {live && <><button className="btn" disabled={!writable} onClick={() => { control('Escalate'); notify('Conversation flagged for investigator review') }}><Flag size={16} />Escalate</button><button className="btn danger" disabled={!writable} onClick={() => setClosing(true)}><Square size={15} />Stop & close</button></>}
         {thread.status === 'Awaiting approval' && <button className="btn primary" onClick={() => go(caseFile.liveDemo ? 'approval' : `approval/${caseFile.id}`)}><ShieldCheck size={16} />Review engagement</button>}

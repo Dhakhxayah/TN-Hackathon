@@ -3,7 +3,7 @@ import { AlertTriangle, Check, Download, FileDown, FileText, Fingerprint, GitFor
 import { buildChain, consolidate, download, evidenceMessages, generateExport, reportData } from './evidence'
 import { liveExport, liveRequest } from './liveApi'
 import type { Format } from './evidence'
-import { caseAssociations, formatDate, formatTime, platforms } from './model'
+import { caseAssociations, formatDate, formatTime, isLocalChannel, platforms } from './model'
 import type { Association, Thread, Verification } from './model'
 import { accountProfile } from './profile'
 import type { ProfileFinding } from './profile'
@@ -32,6 +32,7 @@ export function Indicators() {
 export function Graph() {
   const { state, caseFile, dispatch, role, go } = useWorkspace()
   const [importing, setImporting] = useState(false)
+  const [batch, setBatch] = useState(false)
   const [importError, setImportError] = useState('')
   const [saving, setSaving] = useState(false)
   const matches = caseAssociations(state, caseFile.id)
@@ -68,10 +69,13 @@ export function Graph() {
     {importing && <Modal title="Import prior intelligence" close={() => setImporting(false)}>
       <form className="stack" onSubmit={async event => {
         event.preventDefault()
-        const fields = Object.fromEntries(new FormData(event.currentTarget))
+        const fields = new FormData(event.currentTarget)
         setSaving(true)
         try {
-          await liveRequest('prior-record', { caseId: caseFile.id, ...fields })
+          const file = fields.get('records')
+          if (file instanceof File && file.size > 512 * 1024) throw new Error('Choose a file smaller than 512 KB.')
+          const input = file instanceof File ? { records: JSON.parse(await file.text()) } : Object.fromEntries(fields)
+          await liveRequest('prior-record', { caseId: caseFile.id, ...input })
           setImporting(false)
         } catch (error) {
           setImportError((error as Error).message)
@@ -80,10 +84,17 @@ export function Graph() {
         }
       }}>
         <p>Use an authorized, non-sensitive source. Matches require investigator review.</p>
+        <label className="toggle-label"><input type="checkbox" checked={batch} onChange={event => { setBatch(event.target.checked); setImportError('') }} />Import a JSON file</label>
+        {batch ? <>
+          <label className="field">Prior records<input type="file" name="records" accept=".json,application/json" required /></label>
+          <p>Use an array of up to 50 records. Each needs caseRef, source, platform and original.</p>
+          <code>{'[{ "caseRef": "TEST-01", "source": "M1", "platform": "Telegram", "original": "Contact demo@example.test" }]'}</code>
+        </> : <>
         <label className="field">Prior case reference<input name="caseRef" required maxLength={100} /></label>
         <label className="field">Source ID<input name="source" required maxLength={100} /></label>
         <label className="field">Platform<select name="platform">{Object.keys(platforms).map(name => <option key={name}>{name}</option>)}</select></label>
         <label className="field">Original message<textarea name="original" required maxLength={2000} rows={4} /></label>
+        </>}
         {importError && <p role="alert">{importError}</p>}
         <button className="btn primary" disabled={saving}>Import and compare</button>
       </form>
@@ -225,8 +236,20 @@ export function Reports({ threadId, guided = false }: { threadId?: string; guide
   const { state, caseFile, dispatch, role, go, notify } = useWorkspace()
   const [includePending, setIncludePending] = useState(true)
   const [busy, setBusy] = useState<Format | null>(null)
+  const [checking, setChecking] = useState(false)
   const [error, setError] = useState('')
   const sections = consolidate(state, caseFile, includePending, threadId, { showCaseReference: false })
+  const accounts = state.threads.filter(item => item.caseId === caseFile.id && (!threadId || item.id === threadId) &&
+    !isLocalChannel(item.platform) && item.platform !== 'E-commerce' && item.status !== 'Out of scope')
+  async function checkConnections() {
+    setError('')
+    setChecking(true)
+    const results = await Promise.allSettled(accounts.map(item => liveRequest('connection', { caseId: caseFile.id, threadId: item.id })))
+    const errors = results.flatMap(result => result.status === 'rejected' ? [String(result.reason)] : [])
+    if (errors.length) setError(errors.join(' · '))
+    else notify('Account identities verified. See the report for check times and tester confirmations.')
+    setChecking(false)
+  }
   async function generate(format: Format) {
     setBusy(format); setError('')
     try {
@@ -242,8 +265,11 @@ export function Reports({ threadId, guided = false }: { threadId?: string; guide
   return <><PageHead title="Reports & exports" description={caseFile.liveDemo ? "The server generates each file from the saved case and records its SHA-256 hash." : "Build an evidence-linked case report and download structured records."} actions={guided && <ButtonLink onClick={() => go('lab')}>Return to guided demo</ButtonLink>} />
     <div className="report-layout">
       <Panel title="Export options"><div className="panel-body stack">
+        {caseFile.liveDemo && accounts.length > 0 && <button className="btn" disabled={checking || busy !== null} onClick={checkConnections}>
+          {checking ? 'Checking accounts…' : 'Check account connections'}
+        </button>}
         {!isInvestigator(role) ? <p className="dim">Only investigators can download case records.</p> : !state.allowDownloads && <p className="dim">An administrator has disabled downloads.</p>}<label className="toggle-label"><input type="checkbox" checked={includePending} onChange={event => setIncludePending(event.target.checked)} />Include unverified findings</label>
-        <div className="export-buttons">{(['PDF', 'CSV', 'XLSX'] as const).map(format => <button disabled={busy !== null || !canDownload(state, role)} className={`btn ${format === 'PDF' ? 'primary' : ''}`} key={format} onClick={() => generate(format)}><FileDown size={17} />{busy === format ? `Preparing ${format}…` : `Download ${format}`}</button>)}</div>{error && <p role="alert" className="form-error">{error}</p>}
+        <div className="export-buttons">{(['PDF', 'CSV', 'XLSX'] as const).map(format => <button disabled={checking || busy !== null || !canDownload(state, role)} className={`btn ${format === 'PDF' ? 'primary' : ''}`} key={format} onClick={() => generate(format)}><FileDown size={17} />{busy === format ? `Preparing ${format}…` : `Download ${format}`}</button>)}</div>{error && <p role="alert" className="form-error">{error}</p>}
       </div></Panel>
       <Panel title="Report preview" action={<Badge>{caseFile.liveDemo ? 'TEST ENVIRONMENT' : 'SIMULATED'}</Badge>}><ReportPreview sections={sections} /></Panel>
     </div>
@@ -286,6 +312,20 @@ export function Profiles({ fraud = false }: { fraud?: boolean }) {
   const indicators = thread.indicators.filter(item => item.type !== 'Location')
   const reviewButtons = (item: ProfileFinding) => <ReviewButtons value={item.review} update={review => dispatch({ type: 'profile-review', threadId: thread.id, fieldId: item.id, review, role })} />
   const followups = thread.followups ?? []
+  const latest = thread.messages.filter(item => item.author === 'Counterpart' && !item.sealedHash && item.body !== '[Sensitive message withheld]').at(-1)
+  async function analyzeLatest() {
+    if (!thread || !latest) return
+    setBusy(true)
+    try {
+      const response = await liveRequest('analyze', { caseId: caseFile.id, threadId: thread.id, messageId: latest.id })
+      const result = await response.json()
+      notify(result.found ? 'AI finding added for review.' : 'Ollama suggested no pattern for this message.')
+    } catch (error) {
+      notify((error as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function exportProfile() {
     if (!thread) return
@@ -315,6 +355,9 @@ export function Profiles({ fraud = false }: { fraud?: boolean }) {
             <div><small>Suspected category and stage</small><p>{profile.assessment.category} · {profile.assessment.stage}</p><p>{profile.assessment.reason}</p></div>
             <div className="action-group">
               <SourceButton ids={profile.assessment.sources}>Assessment evidence</SourceButton>
+              {caseFile.liveDemo && state.ollamaModel && latest && <button className="btn"
+                disabled={busy || thread.modelFindings?.some(item => item.source === latest.id)}
+                onClick={analyzeLatest}>Analyze latest message with Ollama</button>}
               <ReviewButtons label="assessment" value={profile.assessment.verification} disabled={!profile.assessment.sources.length} update={review => dispatch({ type: 'fraud', threadId: thread.id, review, role })} />
             </div>
             {!fraud && <div className="action-group">

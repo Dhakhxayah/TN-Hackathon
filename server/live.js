@@ -4,7 +4,7 @@ import { createRecords, appendEvidence, verifyEvidence } from './records.js'
 import { channels, checkAccount, connectionFor, historyPlatforms, providerError, readHistory } from './connectors.js'
 import { createEngagement } from './engagement.js'
 import { shopLeads, serveShop } from './shops.js'
-import { model, generateQuestion } from './ollama.js'
+import { model, generateQuestion, analyzeMessage } from './ollama.js'
 import { generateExport } from '../src/evidence.ts'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -95,7 +95,7 @@ async function readBody(request) {
   request.setEncoding('utf8')
   for await (const chunk of request) {
     body += chunk
-    if (body.length > 16384) throw new Error('Request too large')
+    if (body.length > (request.url === '/prior-record' ? 512 * 1024 : 16384)) throw new Error('Request too large')
   }
   return JSON.parse(body)
 }
@@ -122,7 +122,8 @@ export function createLiveDemo() {
         events: state.events.filter(item => item.actor === 'Administrator'),
       }
     } else {
-      data = state.caseAccess ? { ...state, historyPlatforms, availableLeads: availableLeads(), ollamaModel: model, connectors: engagement.status } : { denied: true }
+      data = state.caseAccess ? { ...state, historyPlatforms, availableLeads: availableLeads(), ollamaModel: model,
+        connectors: engagement.status, accountConnections: engagement.accountConnections } : { denied: true }
     }
     client.write('data: ' + JSON.stringify(data) + '\n\n')
   }
@@ -244,14 +245,14 @@ export function createLiveDemo() {
           else await checkAccount(channel)
         } catch (error) {
           const detail = providerError(thread.platform, error)
-          engagement.setStatus(thread.platform, detail)
+          engagement.setStatus(thread, detail)
           return respond(502, detail)
         }
         if (sessions.get(request) !== session || !state.caseAccess || !state.threads.includes(thread) || !validSnapshot()) {
           return respond(409, 'Access or conversation changed. Try again.')
         }
         if (!history) {
-          engagement.setStatus(thread.platform, 'Authenticated · ' + thread.account, false, true)
+          engagement.setStatus(thread, 'Account identity verified', false, true)
           return respond(200)
         }
         if (!engagement.permitted(thread) || engagement.pending.has(thread.id)) return respond(409, 'Conversation changed.')
@@ -299,19 +300,47 @@ export function createLiveDemo() {
         return respond(200, undefined, { body })
       }
 
-      if (request.url === '/prior-record') {
-        const { caseRef, source, original, platform } = input
-        if (!Object.hasOwn(platforms, platform) || ![caseRef, source].every(value => typeof value === 'string' && /^[\w./-]{1,100}$/.test(value)) ||
-            caseRef === caseFile.ref || typeof original !== 'string' || !original.trim() || original.length > 2000 || sensitive.test(original)) {
-          return respond(400, 'Use a different case reference, a source ID and a non-sensitive original message.')
+      if (request.url === '/analyze') {
+        const thread = state.threads.find(item => item.id === input.threadId)
+        const message = thread?.messages.find(item => item.id === input.messageId && item.author === 'Counterpart')
+        if (!model || !message || message.sealedHash || message.body === '[Sensitive message withheld]' || sensitive.test(message.body)) {
+          return respond(409, 'Select an unsealed incoming message and enable local Ollama.')
         }
-        const priorRecords = state.priorRecords ?? []
-        if (priorRecords.some(record => record.caseRef === caseRef && record.source === source)) return respond(409, 'This source is already imported.')
-        if (!extractIndicators({ id: source, body: original }).length) return respond(400, 'No supported indicators found in the source.')
-        const event = { id: uid(), at: timestamp(), actor: session.role, kind: 'Evidence', caseId: caseFile.id,
-          label: 'Prior intelligence imported', detail: [caseRef, platform, source].join(' · ') }
-        commit({ ...state, priorRecords: [...priorRecords, { caseRef, source, original, platform }], events: [event, ...state.events] })
-        return respond(200)
+        if (thread.modelFindings?.some(item => item.source === message.id)) return respond(409, 'This message already has an AI finding.')
+        const finding = await analyzeMessage(thread, message).catch(() => undefined)
+        const latest = state.threads.find(item => item.id === thread.id)
+        if (sessions.get(request) !== session || !state.caseAccess || state.cases[0] !== caseFile ||
+            !latest?.messages.includes(message) || latest.modelFindings?.some(item => item.source === message.id) || !validSnapshot()) {
+          return respond(409, 'The source or access changed. Try again.')
+        }
+        if (finding === undefined) return respond(502, 'Ollama was unavailable or returned a finding without a matching source quote.')
+        const event = { id: uid(), at: timestamp(), actor: 'Ollama', kind: 'Agent', caseId: caseFile.id, threadId: thread.id,
+          label: 'Local message analysis', detail: finding?.category ?? 'No pattern suggested', sources: [message.id] }
+        const updated = finding ? { ...latest, modelFindings: [...latest.modelFindings ?? [], finding] } : latest
+        commit({ ...state, threads: state.threads.map(item => item === latest ? updated : item), events: [event, ...state.events] })
+        return respond(200, undefined, { found: !!finding })
+      }
+      if (request.url === '/prior-record') {
+        const batch = input.records ?? [input]
+        if (!Array.isArray(batch) || !batch.length || batch.length > 50) return respond(400, 'Import 1–50 records at a time.')
+        const priorRecords = [...state.priorRecords ?? []]
+        const events = []
+        for (const [index, record] of batch.entries()) {
+          const { caseRef, source, original, platform } = record ?? {}
+          const row = 'Record ' + (index + 1) + ' · '
+          if (typeof platform !== 'string' || !Object.hasOwn(platforms, platform) ||
+              ![caseRef, source].every(value => typeof value === 'string' && /^[\w./-]{1,100}$/.test(value)) ||
+              caseRef === caseFile.ref || typeof original !== 'string' || !original.trim() || original.length > 2000 || sensitive.test(original)) {
+            return respond(400, row + 'Use a different case reference, a source ID, a supported platform and a non-sensitive original message.')
+          }
+          if (priorRecords.some(item => item.caseRef === caseRef && item.source === source)) return respond(409, row + 'This source is already imported.')
+          if (!extractIndicators({ id: source, body: original }).length) return respond(400, row + 'No supported indicators found in the source.')
+          priorRecords.push({ caseRef, source, original, platform })
+          events.push({ id: uid(), at: timestamp(), actor: session.role, kind: 'Evidence', caseId: caseFile.id,
+            label: 'Prior intelligence imported', detail: [caseRef, platform, source].join(' · ') })
+        }
+        commit({ ...state, priorRecords, events: [...events, ...state.events] })
+        return respond(200, undefined, { count: batch.length })
       }
       if (request.url === '/export') {
         const { format, threadId, includePending } = input
@@ -320,7 +349,8 @@ export function createLiveDemo() {
             (threadId !== undefined && !state.threads.some(thread => thread.id === threadId))) {
           return respond(400, 'Check the requested report format and scope.')
         }
-        const { item, blob } = await generateExport({ ...state, connectors: engagement.status }, caseFile, format, includePending, threadId)
+        const { item, blob } = await generateExport({ ...state, connectors: engagement.status,
+          accountConnections: engagement.accountConnections }, caseFile, format, includePending, threadId)
         const bytes = Buffer.from(await blob.arrayBuffer())
         if (sessions.get(request) !== session || !state.caseAccess || !state.allowDownloads) {
           return respond(403, 'Download permission changed.')

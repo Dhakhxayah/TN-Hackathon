@@ -289,7 +289,7 @@ export function reducer(state: AppState, action: Action): AppState {
     const field = [...profile.findings, ...profile.contradictions].find(item => item.id === action.fieldId)
     if (!field || field.review === action.review) return state
     const profileReviews = { ...state.profileReviews, [`${thread.id}/${field.id}`]: action.review }
-    return log({ ...state, profileReviews }, 'Evidence', action.role, `Profile field ${action.review.toLowerCase()}`, field.label, thread.caseId, thread.id)
+    return log({ ...state, profileReviews }, 'Evidence', action.role, `Profile field ${action.review.toLowerCase()}`, field.label, thread.caseId, thread.id, { sources: field.sources })
   }
 
   if (action.type === 'follow-up') {

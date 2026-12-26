@@ -4,20 +4,25 @@ import { visitShop } from './shops.js'
 import { reducer } from '../src/store.ts'
 import { nextFocus } from '../src/profile.ts'
 import { sensitive } from '../src/extraction.ts'
-import { isLocalChannel, uid, timestamp } from '../src/model.ts'
+import { isLocalChannel, leadKey, uid, timestamp } from '../src/model.ts'
 
 export function createEngagement({ current, commit, validSnapshot, broadcast, seal, scopeAvailable }) {
   const status = Object.fromEntries(['Telegram', 'Messenger', 'Instagram', 'WhatsApp', 'X'].map(platform =>
     [platform, { status: 'Restricted', detail: 'Unavailable · configuration required' }]))
+  const accountConnections = {}
   resetStatus()
   const pending = new Map()
   let closed = false
 
-  function setStatus(platform, detail, polling = false, connected = false) {
-    if (polling && status[platform]?.status === 'Connected') return
-    if (status[platform]?.detail === detail || closed) return
+  function setStatus(target, detail, polling = false, connected = false) {
+    const platform = target.platform
+    const previous = platform === 'E-commerce' ? status[platform] : accountConnections[leadKey(target)]
+    if (closed || (polling && previous?.status === 'Connected')) return
+    if (!connected && previous?.detail === detail) return
     const restricted = /Permission denied|missing permissions|Rate limited/i.test(detail)
-    status[platform] = { status: connected || polling ? 'Connected' : restricted ? 'Restricted' : 'Error', detail }
+    const result = { status: connected || polling ? 'Connected' : restricted ? 'Restricted' : 'Error', detail, checkedAt: timestamp() }
+    status[platform] = result
+    if (platform !== 'E-commerce') accountConnections[leadKey(target)] = result
     const state = current()
     if (state && /(?:HTTP |unavailable|Check connectivity)/.test(detail) && validSnapshot()) {
       const event = { id: uid(), at: timestamp(), actor: platform, kind: 'Alert', caseId: state.cases[0].id,
@@ -85,7 +90,7 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     const event = { ...next.events[0], sources: [sent.id], detail }
     if (failure) Object.assign(event, { kind: 'Alert', label: 'Delivery failed' })
     commit({ ...state, threads: state.threads.map(item => item === latest ? merged : item), events: [event, ...state.events] })
-    setStatus(thread.platform, failure ? detail : 'Test exchange recorded', false, !failure)
+    setStatus(thread, failure ? detail : 'Test exchange recorded', false, !failure)
     if (answer && permitted(merged, sessionCheck)) {
       receive(merged, { body: answer.body, requestId: uid(), sellerReply: true, metadata: { page: answer.page, interaction: answer.interaction } }, origin, sessionCheck, followUp)
     }
@@ -140,7 +145,7 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     }
     commit(next)
     const updated = next.threads.find(item => item.id === thread.id)
-    if (connected && thread.platform !== 'E-commerce') setStatus(thread.platform, 'Test message received', false, true)
+    if (connected && thread.platform !== 'E-commerce') setStatus(thread, 'Test message received', false, true)
     if (event.metadata?.attachmentIds?.length) {
       pause(updated, 'Attachment reference recorded. Review the original on the platform.')
     } else if (defer && !final) {
@@ -159,13 +164,13 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
       listing = await visitShop(origin, thread.counterpart)
     } catch {
       pause(thread, 'Shop unavailable or unsupported interface. Check Chrome, authentication and CAPTCHA.')
-      setStatus(thread.platform, 'Shop unavailable · check browser and access requirements')
+      setStatus(thread, 'Shop unavailable · check browser and access requirements')
       return false
     } finally {
       pending.delete(thread.id)
     }
     if (!permitted(thread, sessionCheck)) return false
-    setStatus(thread.platform, 'Listing and contact interface opened', false, true)
+    setStatus(thread, 'Listing and contact interface opened', false, true)
     return receive(thread, {
       body: listing.body, requestId: uid(), metadata: { page: listing.page, interaction: listing.interaction },
     }, origin, sessionCheck)
@@ -187,8 +192,12 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     } })
   }, setStatus, channel => current()?.threads.some(thread => connectionFor(thread) === channel && permitted(thread)))
   function resetStatus() {
-    for (const { platform } of channels) status[platform] = { status: 'Pending Approval', detail: 'Configured · awaiting connection check' }
+    for (const channel of channels) {
+      const initial = { status: 'Pending Approval', detail: 'Configured · awaiting connection check' }
+      status[channel.platform] = initial
+      accountConnections[leadKey(channel)] = initial
+    }
     status['E-commerce'] = { status: 'Pending Approval', detail: 'Local test shops · Chrome required' }
   }
-  return { receive, deliver, shop, pending, status, setStatus, permitted, resetStatus, close: () => { closed = true; stop() } }
+  return { receive, deliver, shop, pending, status, accountConnections, setStatus, permitted, resetStatus, close: () => { closed = true; stop() } }
 }

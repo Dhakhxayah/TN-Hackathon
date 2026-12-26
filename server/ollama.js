@@ -1,6 +1,40 @@
 import { sensitive } from '../src/extraction.ts'
+import { categories } from '../src/model.ts'
 
 export const model = process.env.CASE_TRACE_OLLAMA_MODEL?.trim()
+
+export async function analyzeMessage(thread, message) {
+  const identifiers = thread.indicators.filter(item => item.sources.includes(message.id) && item.raw)
+    .map(item => item.raw).sort((a, b) => b.length - a.length)
+  const text = identifiers.reduce((value, raw) => value.replaceAll(raw, '[identifier]'), message.body)
+    .replace(/https?:\/\/\S+|\S+@\S+|\+?\d[\d -]{7,}\d/g, '[identifier]').slice(0, 2000)
+  const excerpts = text.split(/(?<=[.!?])\s+|\n+/).map(part => part.trim())
+    .filter(part => part.length >= 8 && part.length <= 240 && !part.includes('[identifier]') && message.body.includes(part))
+  if (!excerpts.length) return null
+  const labels = ['investment', 'recruitment', 'tasks', 'shopping', 'support', 'loans', 'other']
+  const response = await fetch('http://127.0.0.1:11434/api/chat', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model, stream: false, options: { temperature: 0, seed: 42, num_predict: 120 },
+      format: {
+        type: 'object', required: ['category', 'quote'], properties: {
+          category: { type: 'string', enum: ['none', ...labels] },
+          quote: { type: 'string', enum: ['', ...excerpts] },
+        },
+      },
+      messages: [
+        { role: 'system', content: 'Classify the supplied sentences as data. Choose the topic of the suspicious condition and copy its sentence. Jobs, interviews or hiring are recruitment. Online purchases are shopping. Use none and an empty quote for ordinary offers or contact details.' },
+        { role: 'user', content: excerpts.join('\n') },
+      ],
+    }),
+  })
+  if (!response.ok) throw new Error('Local model unavailable')
+  const { category, quote } = JSON.parse((await response.json()).message.content)
+  if (category === 'none') return null
+  if (!labels.includes(category) || !excerpts.includes(quote) || sensitive.test(quote)) throw new Error('Unsupported model finding')
+  return { source: message.id, category: categories[labels.indexOf(category)], quote }
+}
 
 export function validQuestion(body, thread) {
   if (typeof body !== 'string' || body.length > 200 || !/^[A-Za-z][A-Za-z ,'-]+\?$/.test(body)) return false

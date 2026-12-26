@@ -1,6 +1,6 @@
 import { reportClues } from './clues'
 import type { AppState, CaseFile, ExportItem, Message } from './model'
-import { caseAssociations, isLocalChannel, platforms, simulatedMessenger, timestamp, uid } from './model'
+import { approvalExpired, caseAssociations, connectionStatus, conversationStatus, isLocalChannel, platforms, simulatedMessenger, timestamp, uid } from './model'
 import { accountProfile } from './profile'
 
 export async function sha256(input: BufferSource | string) {
@@ -33,7 +33,11 @@ export function evidenceMessages(threads: AppState['threads']) {
 
 export function reportData(state: AppState, caseFile: CaseFile, includePending: boolean, threadId?: string) {
   const caseThreads = state.threads.filter(item => item.caseId === caseFile.id)
-  const threads = caseThreads.filter(item => !threadId || item.id === threadId)
+  const threads = caseThreads.filter(item => {
+    if (threadId) return item.id === threadId
+    if (!caseFile.liveDemo || item.messages.length || item.indicators.length || item.annotations.length || item.followups?.length) return true
+    return item.status !== 'Out of scope' && !isLocalChannel(item.platform)
+  })
   const threadIds = new Set(threads.map(thread => thread.id))
   const messages = evidenceMessages(threads).map(message => ({
     ...message, deliveryUpdate: state.deliveryUpdates?.[message.id],
@@ -46,7 +50,7 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
   const clues = reportClues(state, caseFile.id, threadId).filter(item => includePending || item.status !== 'Needs review')
   const clueIds = new Set(clues.map(item => item.clue.id))
   const actions = state.events.filter(item => (item.caseId === caseFile.id || (item.kind === 'Control' && !item.caseId)) &&
-    (!threadId || !item.threadId || item.threadId === threadId) && (!item.clueId || clueIds.has(item.clueId)))
+    (!item.threadId || threadIds.has(item.threadId)) && (!item.clueId || clueIds.has(item.clueId)))
   const profiles = threads.map(thread => ({ thread, ...accountProfile(state, caseFile, thread) }))
   const classification = profiles.filter(item => includePending || item.assessment.verification === 'Accepted').map(({ thread, assessment }) => ({
     account: thread.counterpart, ...assessment,
@@ -57,10 +61,22 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
     .filter(question => includePending || [...findings, ...classification].some(item =>
       item.account === thread.counterpart && question.sources.every(id => item.sources.includes(id))))
     .map(question => ({ ...question, account: thread.counterpart, threadId: thread.id })))
-  const accountRows = threads.map(item => ({
-    id: item.id, platform: item.platform, counterpart: item.counterpart, account: item.account,
-    integration: isLocalChannel(item.platform) ? 'Connected' : caseFile.liveDemo ? state.connectors?.[item.platform]?.status ?? 'Restricted' : platforms[item.platform].state, status: item.status, contact: item.contact,
-  }))
+  const expired = approvalExpired(caseFile)
+  const approval = expired ? 'Expired' : caseFile.approval
+  const accountRows = threads.map(item => {
+    const connection = connectionStatus(state, item)
+    const integration = caseFile.liveDemo || isLocalChannel(item.platform) ? connection.status : platforms[item.platform].state
+    const status = conversationStatus(state, caseFile, item)
+    const detail = [item.status === 'Manual' && 'Manual control', item.status === 'Out of scope' && item.status,
+      item.status === 'Awaiting approval' && item.status, expired && 'Approval expired', state.paused && 'Case paused',
+      caseFile.liveDemo && item.messages.length >= caseFile.maxMessages && 'Message limit reached'].filter(Boolean).join(' · ')
+    return {
+      id: item.id, platform: item.platform, counterpart: item.counterpart, account: item.account,
+      integration, checkedAt: connection.checkedAt, connectionDetail: caseFile.liveDemo ? connection.detail : '',
+      status, detail, contact: item.contact,
+      confirmedAt: actions.find(event => event.threadId === item.id && event.label === 'Tester receipt confirmed')?.at,
+    }
+  })
   const extraSourceIds = new Set([
     ...[associations, indicators, findings, classification, recommendations].flatMap(items => items.flatMap(item => item.sources)),
     ...clues.flatMap(item => item.clue.sources),
@@ -71,7 +87,7 @@ export function reportData(state: AppState, caseFile: CaseFile, includePending: 
     ...message, deliveryUpdate: state.deliveryUpdates?.[message.id],
   }))
   const reportThreads = threads.map(thread => ({ ...thread, indicators: thread.indicators.filter(item => indicators.includes(item)) }))
-  return { threads: reportThreads, accountRows, messages, indicators, associations, archiveMatches, approvals, actions, classification, findings, recommendations, clues, linkedRecords }
+  return { threads: reportThreads, accountRows, approval, messages, indicators, associations, archiveMatches, approvals, actions, classification, findings, recommendations, clues, linkedRecords }
 }
 
 function line(text: string, sources: string[] = []) { return { text, sources } }
@@ -79,10 +95,12 @@ function line(text: string, sources: string[] = []) { return { text, sources } }
 export function consolidate(state: AppState, caseFile: CaseFile, includePending: boolean, threadId?: string, { showCaseReference = true } = {}) {
   const data = reportData(state, caseFile, includePending, threadId)
   return [
-    { title: 'Case information', lines: [[showCaseReference ? caseFile.ref : '', caseFile.category, caseFile.investigator].filter(Boolean).join(' | '), `Objective: ${caseFile.objective}`, `Engagement approval: ${caseFile.approval}`, caseFile.maxMessages + ' messages per conversation · ' + caseFile.maxHours + ' hours', caseFile.complaintRef ?? '', caseFile.references, caseFile.background].filter(Boolean).map(text => line(text)) },
+    { title: 'Case information', lines: [[showCaseReference ? caseFile.ref : '', caseFile.category, caseFile.investigator].filter(Boolean).join(' | '), `Objective: ${caseFile.objective}`, `Engagement approval: ${data.approval}`, caseFile.maxMessages + ' messages per conversation · ' + caseFile.maxHours + ' hours', caseFile.complaintRef ?? '', caseFile.references, caseFile.background].filter(Boolean).map(text => line(text)) },
     { title: 'Platforms and accounts involved', lines: data.accountRows.map(item => {
       const label = item.platform === simulatedMessenger ? item.platform : `${item.platform} (${caseFile.liveDemo ? 'TEST' : 'SIMULATED'})`
-      return line(`${label} | Counterpart: ${item.counterpart} | Engaging account: ${item.account} | Integration: ${item.integration} | Conversation: ${item.status} | ${item.contact}`)
+      return line([label, 'Counterpart: ' + item.counterpart, 'Engaging account: ' + item.account,
+        'Integration: ' + item.integration, item.connectionDetail, item.checkedAt && 'Checked: ' + item.checkedAt,
+        'Conversation: ' + item.status, item.detail, item.contact, item.confirmedAt && 'Tester confirmed receipt: ' + item.confirmedAt].filter(Boolean).join(' | '))
     }) },
     { title: 'Conversation summary and timeline', lines: [...data.messages.map(item => line(`${item.at} | ${item.author} | ${item.delivery}${item.deliveryUpdate ? " → " + item.deliveryUpdate.status : ""}`, [item.id])), ...data.actions.map(item => line(`${item.at} | ${item.actor} | ${item.label} | ${item.detail}`, item.sources))] },
     { title: 'Extracted investigative identifiers', lines: data.indicators.map(item => line(`${item.type}: ${item.value} | ${item.classification} | ${item.corrected ? 'Investigator correction | ' : ''}${item.review}${item.note ? ` | Investigator note: ${item.note}` : ''}`, item.sources)) },
@@ -118,8 +136,9 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
   const mode = !caseFile.liveDemo ? 'SIMULATED' : includesSimulation
     ? 'AUTHORIZED TEST ENVIRONMENT · INCLUDES SIMULATED MESSENGER'
     : 'AUTHORIZED TEST ENVIRONMENT'
-  const scope = [['Case reference', caseFile.ref], ['Mode', mode], ['Exported', at], ['Objective', caseFile.objective], ['Complaint', caseFile.complaintRef ?? ''], ['References', caseFile.references]]
-  const accounts = [['Conversation', 'Platform', 'Counterpart', 'Engaging account', 'Integration', 'Conversation status', 'Contact mode'], ...data.accountRows.map(item => [item.id, item.platform, item.counterpart, item.account, item.integration, item.status, item.contact])]
+  const scope = [['Case reference', caseFile.ref], ['Mode', mode], ['Exported', at], ['Engagement approval', data.approval], ['Objective', caseFile.objective], ['Complaint', caseFile.complaintRef ?? ''], ['References', caseFile.references]]
+  const accounts = [['Conversation', 'Platform', 'Counterpart', 'Engaging account', 'Integration', 'Conversation status', 'Contact mode', 'Connection detail', 'Last checked', 'Conversation detail', 'Tester confirmation'],
+    ...data.accountRows.map(item => [item.id, item.platform, item.counterpart, item.account, item.integration, item.status, item.contact, item.connectionDetail, item.checkedAt ?? '', item.detail, item.confirmedAt ?? ''])]
   const records = [['Message ID', 'Conversation', 'Timestamp', 'Author', 'Delivery', 'Original text', 'Platform ID', 'Platform time', 'Page', 'Attachments', 'Interaction', 'Sealed record hash'], ...[...data.messages, ...data.linkedRecords].map(item => [item.id, item.threadId, item.at, item.author, item.deliveryUpdate?.status ?? item.delivery, item.body, item.platformId ?? '', item.platformTime ?? '', item.page ?? '', item.attachmentIds?.join(', ') ?? '', item.interaction ?? '', item.sealedHash ?? ''])]
   const indicators = [['Identifier', 'Type', 'Classification', 'Verification', 'Evidence', 'Investigator note', 'Correction', 'Original extraction'], ...data.indicators.map(item => [item.value, item.type, item.classification, item.review, item.sources.join(', '), item.note ?? '', item.corrected ? 'Investigator correction' : '', item.raw ?? ''])]
   const associations = [['Account A', 'Account B', 'Shared indicator', 'Match', 'Decision', 'Evidence'], ...data.associations.map(item => [...item.threadIds, item.value, item.tier, item.decision, item.sources.join(', ')])]
@@ -170,8 +189,9 @@ export async function generateExport(state: AppState, caseFile: CaseFile, format
   } else if (format === 'CSV') {
     const rows = [
       ['Record type', 'Case reference', 'Record ID', 'Type', 'Value', 'Status', 'Evidence references'],
-      ['Case', caseFile.ref, caseFile.id, caseFile.category, caseFile.objective, caseFile.approval, ''],
-      ...data.accountRows.map(item => ['Account', caseFile.ref, item.id, item.platform, `${item.counterpart} | ${item.account} | ${item.integration} | ${item.contact}`, item.status, '']),
+      ['Case', caseFile.ref, caseFile.id, caseFile.category, caseFile.objective, data.approval, ''],
+      ...data.accountRows.map(item => ['Account', caseFile.ref, item.id, item.platform, [item.counterpart, item.account, item.integration, item.contact,
+        item.connectionDetail, item.checkedAt, item.detail, item.confirmedAt && 'Tester confirmed receipt: ' + item.confirmedAt].filter(Boolean).join(' | '), item.status, '']),
       ...[...data.messages, ...data.linkedRecords].map(item => ['Message', caseFile.ref, item.id, item.author, item.body, item.deliveryUpdate?.status ?? item.delivery, [item.id, item.at, item.platformId, item.platformTime, item.page, item.historical ? 'Imported history' : '', item.interaction, item.sealedHash, item.attachmentIds?.join(', ')].filter(Boolean).join(' | ')]),
       ...data.indicators.map(item => ['Indicator', caseFile.ref, item.id, item.type, item.value, item.review, item.sources.join(' | ')]),
       ...data.associations.map(item => ['Association', caseFile.ref, item.id, item.tier, item.value, item.decision, item.sources.join(' | ')]),
