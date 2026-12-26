@@ -1,5 +1,5 @@
 import { associationClue, caseClues } from './clues'
-import { testChannel, addDemoCoverage, makeIndicator, makeThread, seed, timestamp, uid, leadKey } from './model'
+import { isLocalChannel, simulatedMessenger, addDemoCoverage, makeIndicator, makeThread, seed, timestamp, uid, leadKey } from './model'
 import type { AppState, CaseFile, ClueReview, Event, Indicator, Message, Mode, Role, Thread } from './model'
 import { compareIndicators, extractIndicators, normalize, sensitive } from './extraction'
 import { selectReply } from './replies'
@@ -67,6 +67,7 @@ function replaceThread(state: AppState, thread: Thread) {
 function addMessage(thread: Thread, author: Message['author'], body: string): Message {
   return {
     id: `${thread.id}-MSG-${thread.messages.length + 1}`, threadId: thread.id, author, body, at: timestamp(),
+    ...(thread.platform === simulatedMessenger && { interaction: simulatedMessenger }),
     delivery: author === 'Counterpart' ? 'Received' : 'Delivered',
   }
 }
@@ -107,6 +108,13 @@ function findAssociations(state: AppState, thread: Thread, indicators: Indicator
     }
   }
   return additions
+}
+
+export function suggestAssociations(state: AppState, thread: Thread, indicators: Indicator[]) {
+  const matches = findAssociations(state, thread, indicators)
+  if (!matches.length) return state
+  return log({ ...state, associations: [...state.associations, ...matches] }, 'Agent', 'Shared identifier suggested',
+    matches.map(item => item.value).join(', '), thread.caseId, thread.id, 'Rule engine', { sources: matches.flatMap(item => item.sources) })
 }
 
 export function reducer(state: AppState, action: Action): AppState {
@@ -314,7 +322,7 @@ export function reducer(state: AppState, action: Action): AppState {
     if (control === 'Pause' && (status === 'Active' || status === 'Manual')) return record({ ...thread, status: 'Paused', sendAt: undefined }, 'Control', 'Conversation paused', thread.counterpart)
     if (control === 'Resume' && status === 'Paused' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', 'Conversation resumed', thread.counterpart)
     if (control === 'Take over' && status !== 'Manual') return record({ ...thread, status: 'Manual', sendAt: undefined, draft: caseFile.liveDemo ? undefined : thread.draft }, 'Control', 'Investigator took over', thread.counterpart)
-    if (control === 'Hand back' && status === 'Manual' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', thread.platform === testChannel ? 'Control returned to automation' : 'Control returned to AI', thread.counterpart)
+    if (control === 'Hand back' && status === 'Manual' && !state.paused) return record({ ...thread, status: 'Active' }, 'Control', isLocalChannel(thread.platform) ? 'Control returned to automation' : 'Control returned to AI', thread.counterpart)
     if (control === 'Stop & close' && action.reason?.trim()) return record({ ...thread, status: 'Completed', draft: undefined, sendAt: undefined }, 'Control', 'Conversation closed', action.reason)
     return state
   }
@@ -332,7 +340,7 @@ export function reducer(state: AppState, action: Action): AppState {
   const active = thread.status === 'Active' && !state.paused && approved && withinLimits
   const connected = caseFile.liveDemo && action.type === 'receive' && action.connected
   const intake = active || (connected && approved && withinLimits && !state.paused && thread.status === 'Manual')
-  if (action.type === 'receive' && intake && (connected || (thread.platform === testChannel && !thread.draft))) {
+  if (action.type === 'receive' && intake && (connected || (isLocalChannel(thread.platform) && !thread.draft))) {
     if (thread.messages.some(message => message.requestId === action.requestId)) return state
     const blocked = sensitive.test(action.body)
     const body = blocked ? '[Sensitive message withheld]' : action.body
@@ -357,14 +365,13 @@ export function reducer(state: AppState, action: Action): AppState {
       result = log(result, 'Agent', 'Indicators extracted', indicators.map(item => item.type).join(', '), thread.caseId, thread.id, 'Rule engine', { sources: [inbound.id] })
     }
     if (canReply) {
-      result = log(result, 'Agent', next.draft ? 'Reply suggested' : 'Reply sent to Test Sender', reply, thread.caseId, thread.id, 'Local classifier', { sources: [inbound.id] })
+      const destination = thread.platform === simulatedMessenger ? simulatedMessenger : 'Test Sender'
+      result = log(result, 'Agent', next.draft ? 'Reply suggested' : 'Reply sent to ' + destination, reply, thread.caseId, thread.id, 'Local classifier', { sources: [inbound.id] })
     }
-    const matches = findAssociations(state, thread, indicators)
-    if (!matches.length) return result
-    return log({ ...result, associations: [...result.associations, ...matches] }, 'Agent', 'Shared identifier suggested', matches.map(item => item.value).join(', '), thread.caseId, thread.id, 'Rule engine', { sources: matches.flatMap(item => item.sources) })
+    return suggestAssociations(result, thread, indicators)
   }
 
-  if (action.type === 'simulate' && active && !caseFile.liveDemo && thread.platform !== testChannel) {
+  if (action.type === 'simulate' && active && !caseFile.liveDemo && !isLocalChannel(thread.platform)) {
     if (action.variant === 'blocked') {
       return record({ ...thread, flags: [...thread.flags, 'Blocked action · Credential or OTP request prevented by policy P-03.'] },
         'Alert', 'Simulated OTP request blocked', 'The policy stopped the draft before it could be sent.', 'Policy engine')
@@ -399,7 +406,7 @@ export function reducer(state: AppState, action: Action): AppState {
     if (action.automatic && (!active || !thread.sendAt || thread.sendAt > Date.now())) return state
     const body = (action.message ?? thread.draft)?.trim()
     if (!body || (thread.contact === 'Inbound only' && !thread.messages.some(item => item.author === 'Counterpart' && !item.historical))) return state
-    if (caseFile.liveDemo && (sensitive.test(body) || (thread.platform !== testChannel && !action.receipt))) return state
+    if (caseFile.liveDemo && (sensitive.test(body) || (!isLocalChannel(thread.platform) && !action.receipt))) return state
     const author = action.generated ? 'Ollama' : thread.status === 'Manual' ? 'Investigator' : caseFile.liveDemo ? thread.draftSource ?? 'Investigator' : 'AI agent'
     const sent = { ...addMessage(thread, author, body), ...action.receipt }
     return record({

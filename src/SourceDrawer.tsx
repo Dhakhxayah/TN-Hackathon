@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronRight, X } from 'lucide-react'
 import { buildChain, evidenceMessages } from './evidence'
-import { formatDate, formatTime, testChannel } from './model'
+import { formatDate, formatTime, simulatedMessenger, testChannel } from './model'
 import { Badge, Empty, PlatformIcon, useWorkspace } from './ui'
 import { liveRequest } from './liveApi'
 
@@ -98,7 +98,7 @@ export default function SourceDrawer({ ids, title, close }: { ids: string[]; tit
         const end = start + (raw?.length ?? 0)
         const hash = result?.messages === messages ? result.hashes?.get(id) ?? 'Unavailable' : 'Computing…'
         return <article className="source-record" key={id}>
-          <div className="inline-meta"><PlatformIcon platform={thread.platform} small /><strong>{thread.platform}</strong><Badge>{caseFile.liveDemo ? thread.platform === testChannel ? 'SYNTHETIC' : 'TEST ACCOUNT' : 'SIMULATED'}</Badge></div>
+          <div className="inline-meta"><PlatformIcon platform={thread.platform} small /><strong>{thread.platform}</strong><Badge>{!caseFile.liveDemo || thread.platform === simulatedMessenger ? 'SIMULATED' : thread.platform === testChannel ? 'SYNTHETIC' : 'TEST ACCOUNT'}</Badge></div>
           <p className="dim">{thread.counterpart} · {message.author}</p>
           <blockquote>{start < 0 ? message.body : <>{message.body.slice(0, start)}<mark>{message.body.slice(start, end)}</mark>{message.body.slice(end)}</>}</blockquote>
           <small>{message.id} · {formatDate(message.at)} · {formatTime(message.at)} · {message.delivery}{state.deliveryUpdates?.[id] && " → " + state.deliveryUpdates[id].status}</small>

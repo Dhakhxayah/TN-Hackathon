@@ -2,7 +2,7 @@ import ConsolidatedRecord from './ConsolidatedRecord'
 import { cloneElement, isValidElement, useEffect, useId, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, Bot, Check, ChevronRight, CircleAlert, FileDown, Flag, Hand, Layers, ListChecks, Pause, Play, Plus, Send, ShieldCheck, Square, Trash2 } from 'lucide-react'
-import { accountFor, blankCase, categories, formatDate, formatTime, initialLead, leadKey, platforms, testChannel } from './model'
+import { accountFor, blankCase, categories, formatDate, formatTime, initialLead, isLocalChannel, leadKey, platforms, simulatedMessenger } from './model'
 import type { CaseFile, Lead, Message, Mode, Thread } from './model'
 import { nextFocus } from './profile'
 import { liveRequest } from './liveApi'
@@ -131,7 +131,7 @@ function ArrowUpRightIcon() { return <ChevronRight size={15} /> }
 
 function LiveScope({ file, close }: { file: CaseFile; close: () => void }) {
   const { state, role, dispatch } = useWorkspace()
-  const [form, setForm] = useState(file)
+  const [form, setForm] = useState({ ...file, complaintRef: file.complaintRef ?? '' })
   const [selected, setSelected] = useState(file.leads.map(leadKey))
   const choices = (state.availableLeads ?? []).filter(lead =>
     !state.threads.some(thread => thread.status === 'Completed' && leadKey(thread) === leadKey(lead)))
@@ -141,7 +141,7 @@ function LiveScope({ file, close }: { file: CaseFile; close: () => void }) {
     dispatch({ type: 'scope', caseId: file.id, revision: file.scopeRevision, role, scope: { ...form, leads } })
     close()
   }}>
-    <Field label="Complaint reference"><input maxLength={100} value={form.complaintRef ?? ''} onChange={event => setForm({ ...form, complaintRef: event.target.value })} /></Field>
+    <Field label="Complaint reference"><input maxLength={100} value={form.complaintRef} onChange={event => setForm({ ...form, complaintRef: event.target.value })} /></Field>
     <Field label="Complaint date"><input type="date" required value={form.date} onChange={event => setForm({ ...form, date: event.target.value })} /></Field>
     <Field label="Suspected category" wide><select value={form.category} onChange={event => setForm({ ...form, category: event.target.value })}>{categories.map(category => <option key={category}>{category}</option>)}</select></Field>
     <Field label="Background" wide><textarea rows={2} maxLength={1000} value={form.background} onChange={event => setForm({ ...form, background: event.target.value })} /></Field>
@@ -228,7 +228,9 @@ export function Inbox({ search }: { search: string }) {
   return <><PageHead title="Unified inbox" description={caseFile.liveDemo ? 'Choose a test conversation to review incoming messages and control replies.' : 'Review conversations and intervene in simulated engagements.'} />
     {caseFile.liveDemo && state.connectors && <Panel title="Test integrations"><div className="panel-body stack">
       {Object.entries(state.connectors).map(([name, detail]) => <div key={name} className="inline-meta"><strong>{name}</strong><span>{detail}</span></div>)}
-      {state.threads.filter(item => item.platform !== testChannel && item.platform !== 'E-commerce').map(item =>
+      {state.threads.some(item => item.platform === simulatedMessenger && item.status !== 'Out of scope') &&
+        <div className="inline-meta"><strong>{simulatedMessenger}</strong><span>Local Test Sender</span></div>}
+      {state.threads.filter(item => !isLocalChannel(item.platform) && item.platform !== 'E-commerce').map(item =>
         <div key={item.id} className="inline-meta"><strong>{item.platform} · {item.account}</strong><span>Tester {item.counterpart}</span>
           <Badge>{item.status}</Badge>
           {state.events.some(event => event.threadId === item.id && event.label === 'Tester receipt confirmed') &&
@@ -294,7 +296,7 @@ export function Conversation({ id }: { id: string }) {
   const live = ['Active', 'Paused', 'Manual'].includes(thread.status)
   const writable = isInvestigator(role)
   const internal = caseFile.liveDemo
-  const external = internal && thread.platform !== testChannel
+  const external = internal && !isLocalChannel(thread.platform)
   const hasBudget = thread.messages.length < caseFile.maxMessages && (caseFile.id === 'demo-case' || !caseFile.approvedAt || Date.now() - Date.parse(caseFile.approvedAt) < caseFile.maxHours * 3600000)
   const replyPermitted = (!external && thread.contact !== 'Inbound only') || thread.messages.some(item => item.author === 'Counterpart' && !item.historical)
   const canDraft = active && hasBudget
@@ -312,7 +314,7 @@ export function Conversation({ id }: { id: string }) {
     ? walletQuestionAsked ? 'Is there supporting documentation for that wallet reference?' : walletQuestion
     : 'Is there another contact or listing reference?')
   return <>
-    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>{external ? 'TEST ACCOUNT' : internal ? 'SYNTHETIC' : 'SIMULATED'}</Badge></>} />
+    <PageHead title={thread.counterpart} description={thread.platform} parent={{ title: 'Unified inbox', click: () => go('inbox') }} actions={<><Badge dot>{thread.status}</Badge><Badge>{external ? 'TEST ACCOUNT' : internal && thread.platform !== simulatedMessenger ? 'SYNTHETIC' : 'SIMULATED'}</Badge></>} />
     <div className="conversation-toolbar">
       <div className="action-group">
         {(thread.status === 'Active' || thread.status === 'Manual') && <button className="btn" disabled={!writable} onClick={() => control('Pause')}><Pause size={16} />Pause</button>}
@@ -346,7 +348,7 @@ export function Conversation({ id }: { id: string }) {
         {layer === 'Original' && <div className="messages">
           {!thread.messages.length && <Empty title="No messages yet" description={external ? thread.platform === 'E-commerce' ? 'Open the approved shop to inspect its listing and contact interface.' : 'Send a fictional message from the authorized test account.' : internal ? 'Send a fictional message from Test Sender in another window.' : 'An approved simulation can receive the first fictional message.'} />}
           {thread.messages.map(message => <article key={message.id} className={`message ${message.author === 'Counterpart' ? 'incoming' : 'outgoing'}`}><div className="message-meta"><strong>{message.author}</strong><span>{thread.platform} · {formatTime(message.at)}</span></div><div className="message-bubble"><MessageBody message={message} thread={thread} />
-            {(message.sealedHash || message.attachmentIds?.length || message.page || message.platformId) && <SourceButton ids={[message.id]} />}</div><div className="message-meta bottom"><span>{message.id}{message.platformId && ` · ${message.platformId}`}</span><span>{message.historical && 'History · '}{state.deliveryUpdates?.[message.id]?.status ?? message.delivery}</span></div></article>)}
+            {(message.sealedHash || message.attachmentIds?.length || message.page || message.platformId || thread.platform === simulatedMessenger) && <SourceButton ids={[message.id]} />}</div><div className="message-meta bottom"><span>{message.id}{message.platformId && ` · ${message.platformId}`}</span><span>{message.historical && 'History · '}{state.deliveryUpdates?.[message.id]?.status ?? message.delivery}</span></div></article>)}
           {typing && <p className="dim">Preparing a simulated incoming message…</p>}
         </div>}
         {(layer === 'AI summary' || layer === 'Summary') && <div className="panel-body stack"><Badge>{internal ? 'Local analysis' : 'AI inference'}</Badge><p>{thread.indicators.length} source-linked indicators and {caseAssociations.length} suggested associations have been recorded.</p>{thread.indicators.map(item => <SourceButton ids={item.sources} key={item.id} title={item.value}>{item.type}: {item.value}</SourceButton>)}</div>}

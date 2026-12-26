@@ -1,0 +1,52 @@
+<template>
+<style>
+#opening {position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif}
+
+#opening .paper,#opening .identity{position:absolute;inset:0 0 910px;height:910px;background:#f6f3e9;color:#17287c}
+#opening .tag{margin:105px 180px 48px;font-weight:700;font-size:30px;letter-spacing:4px}
+#opening .quote{margin:0 180px 30px;padding:40px 56px;background:white;border-left:8px solid #17287c;color:#16203a;font-size:46px;line-height:1.38;box-shadow:0 6px 24px #16203a0d}
+#opening b{display:block;font-size:31px;margin-bottom:15px;color:#5c6684}
+#opening em{font-style:normal;background:linear-gradient(#f6dc80,#f6dc80) left center / 0% 100% no-repeat}
+#opening .question{font-size:64px;font-weight:700;margin:58px 180px;letter-spacing:-2px}
+#opening .identity{background:#17287c;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#opening .brand{font-size:154px;letter-spacing:-6px;font-weight:900}
+#opening .accentLine{width:780px;height:5px;background:#f6dc80;margin:25px 0 45px}
+#opening .tagline{font-size:52px}
+#opening .team{margin-top:90px;font-size:29px;letter-spacing:7px;color:#f6dc80}
+
+</style>
+<div id="opening" data-composition-id="opening" data-width="1920" data-height="1080">
+
+<div class="paper" data-layout-allow-overlap data-layout-allow-occlusion>
+  <div class="tag">INVESTMENT FRAUD &nbsp; / &nbsp; FICTIONAL CASE</div>
+  <div class="quote first"><b>Demo Desk A</b>The listing shows <em>tradepro88@ybl</em> and +91 90000 11111.</div>
+  <div class="quote second"><b>Demo Desk B</b>The offer uses <em>tradepro88@ybl</em>. Contact demo@example.test.</div>
+  <div class="question">Where do the stories connect?</div>
+</div>
+<div class="identity" data-layout-allow-overflow>
+  <div class="brand">CASE TRACE</div>
+  <div class="accentLine"></div>
+  <div class="tagline">Follow the evidence back to the message.</div>
+  <div class="team">TN CYBER CRIME WING</div>
+</div>
+</div>
+<script>
+(()=>{
+  const tl=gsap.timeline({paused:true})
+  
+tl.fromTo("#opening .first",{x:-70},{x:0,duration:.65,ease:"power4.out"},0)
+tl.fromTo("#opening .second",{x:100,opacity:0},{x:0,opacity:1,duration:.65,ease:"power4.out"},.65)
+tl.to("#opening em",{backgroundSize:"100% 100%",duration:.55,stagger:.22,ease:"power2.inOut"},1.48)
+tl.fromTo("#opening .question",{y:40,opacity:0},{y:0,opacity:1,duration:.6,ease:"power4.out"},3.3)
+tl.fromTo("#opening .identity",{y:920},{y:0,duration:.72,ease:"power3.inOut"},6.67)
+tl.fromTo("#opening .brand",{y:28},{y:0,duration:.55,ease:"power4.out"},7.18)
+tl.fromTo("#opening .accentLine",{scaleX:0},{scaleX:1,duration:.72,ease:"power3.out"},7.4)
+tl.fromTo("#opening .tagline",{opacity:0,y:26},{opacity:1,y:0,duration:.5},8.05)
+tl.fromTo("#opening .team",{opacity:0},{opacity:1,duration:.6},9.45)
+tl.to("#opening .paper",{y:-920,duration:.72,ease:"power3.inOut"},6.67)
+tl.to("#opening .identity",{scale:1.06,duration:3.4,ease:"sine.inOut"},11.4)
+
+  window.__timelines["opening"]=tl
+})()
+</script>
+</template>

@@ -1,0 +1,29 @@
+Two different accounts. One payment ID. How would you spot the connection in a hundred messages?
+
+Case Trace helps investigators follow a clue back to the exact words that support it. Let's try it with a fictional investment offer.
+
+From the command center, I open the live demo. I review the limits and authorize automatic replies.
+
+In the test sender, I send a payment ID and a phone number. Watch the question that comes back.
+
+The investigator sees both identifiers immediately. I can pause the conversation and block new messages.
+
+When I resume, a wallet reference prompts a question about its network.
+
+Now I switch to a second account and type a new offer. Look closely at the payment ID.
+
+Case Trace flags the same ID twice. I open the source, check the original wording, and accept the finding.
+
+The graph connects the two accounts. I can compare both messages before I approve the link.
+
+I record my reason. The evidence supports a shared payment ID. We still need to verify who controls each account.
+
+Here's how it works. A local Node server checks permissions, extracts identifiers, and saves the case. It pushes updates to both views.
+
+An offline classifier uses recent messages and identifiers to select a question from an approved list.
+
+The evidence vault checks a chain of hashes. Change a test copy, and verification fails. Reset it, and the originals pass.
+
+Even after a reload, the decision is there. I download the PDF and the server records its fingerprint.
+
+With Case Trace, the next investigator can start with the conclusion and trace it all the way back to the message.

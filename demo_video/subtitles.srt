@@ -1,0 +1,212 @@
+1
+00:00:00,120 --> 00:00:01,386
+Two different accounts.
+
+2
+00:00:01,536 --> 00:00:03,189
+One payment ID.
+
+3
+00:00:03,339 --> 00:00:05,076
+How would you spot the connection
+
+4
+00:00:05,111 --> 00:00:06,713
+in a hundred messages?
+
+5
+00:00:07,153 --> 00:00:10,322
+Case Trace helps investigators follow a clue
+
+6
+00:00:10,357 --> 00:00:12,697
+back to the exact words that support it.
+
+7
+00:00:12,847 --> 00:00:15,621
+Let's try it with a fictional investment offer.
+
+8
+00:00:16,053 --> 00:00:17,586
+From the command center,
+
+9
+00:00:17,621 --> 00:00:19,842
+I open the live demo. I
+
+10
+00:00:19,877 --> 00:00:23,210
+review the limits and authorize automatic replies.
+
+11
+00:00:23,653 --> 00:00:25,101
+In the test sender,
+
+12
+00:00:25,136 --> 00:00:28,004
+I send a payment ID and a phone number.
+
+13
+00:00:28,154 --> 00:00:30,261
+Watch the question that comes back.
+
+14
+00:00:30,720 --> 00:00:34,374
+The investigator sees both identifiers immediately.
+
+15
+00:00:34,524 --> 00:00:36,609
+I can pause the conversation
+
+16
+00:00:36,644 --> 00:00:38,291
+and block new messages.
+
+17
+00:00:38,753 --> 00:00:39,902
+When I resume,
+
+18
+00:00:39,937 --> 00:00:41,241
+a wallet reference
+
+19
+00:00:41,276 --> 00:00:43,609
+prompts a question about its network.
+
+20
+00:00:44,053 --> 00:00:46,134
+Now I switch to a second account
+
+21
+00:00:46,169 --> 00:00:47,797
+and type a new offer.
+
+22
+00:00:47,947 --> 00:00:50,057
+Look closely at the payment ID.
+
+23
+00:00:50,487 --> 00:00:53,286
+Case Trace flags the same ID twice.
+
+24
+00:00:53,436 --> 00:00:54,846
+I open the source,
+
+25
+00:00:54,881 --> 00:00:56,559
+check the original wording,
+
+26
+00:00:56,594 --> 00:00:58,204
+and accept the finding.
+
+27
+00:00:58,653 --> 00:01:00,686
+The graph connects the two accounts.
+
+28
+00:01:00,836 --> 00:01:03,263
+I can compare both messages before
+
+29
+00:01:03,298 --> 00:01:04,595
+I approve the link.
+
+30
+00:01:05,053 --> 00:01:06,774
+I record my reason.
+
+31
+00:01:06,924 --> 00:01:09,949
+The evidence supports a shared payment ID.
+
+32
+00:01:10,099 --> 00:01:11,848
+We still need to verify
+
+33
+00:01:11,883 --> 00:01:13,806
+who controls each account.
+
+34
+00:01:14,253 --> 00:01:15,617
+Here's how it works.
+
+35
+00:01:15,767 --> 00:01:17,605
+A local Node server checks
+
+36
+00:01:17,640 --> 00:01:21,244
+permissions, extracts identifiers, and saves the case.
+
+37
+00:01:21,394 --> 00:01:23,559
+It pushes updates to both views.
+
+38
+00:01:24,020 --> 00:01:26,750
+An offline classifier uses recent
+
+39
+00:01:26,785 --> 00:01:28,919
+messages and identifiers
+
+40
+00:01:28,954 --> 00:01:30,378
+to select a question
+
+41
+00:01:30,413 --> 00:01:31,760
+from an approved list.
+
+42
+00:01:32,220 --> 00:01:34,857
+The evidence vault checks a chain of hashes.
+
+43
+00:01:35,007 --> 00:01:36,485
+Change a test copy,
+
+44
+00:01:36,520 --> 00:01:38,225
+and verification fails.
+
+45
+00:01:38,375 --> 00:01:40,575
+Reset it, and the originals pass.
+
+46
+00:01:41,020 --> 00:01:42,540
+Even after a reload,
+
+47
+00:01:42,575 --> 00:01:44,222
+the decision is there.
+
+48
+00:01:44,372 --> 00:01:46,288
+I download the PDF
+
+49
+00:01:46,323 --> 00:01:48,783
+and the server records its fingerprint.
+
+50
+00:01:49,220 --> 00:01:51,918
+With Case Trace, the next investigator
+
+51
+00:01:51,953 --> 00:01:53,819
+can start with the conclusion
+
+52
+00:01:53,854 --> 00:01:55,139
+and trace it all the
+
+53
+00:01:55,174 --> 00:01:56,722
+way back to the message.
+

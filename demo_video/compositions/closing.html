@@ -1,0 +1,39 @@
+<template>
+<style>
+#closing {position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif}
+
+#closing .sheet{position:absolute;inset:0 0 auto;height:910px;background:#f6f3e9;overflow:hidden}
+#closing img{position:absolute;left:0;top:0;width:1920px;transform-origin:center top}
+#closing .line{position:absolute;left:150px;top:651px;width:1610px;height:5px;background:#c99a2e;transform-origin:left}
+#closing .endplate{position:absolute;inset:0 0 auto;height:910px;color:white;background:#17287c;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#closing .name{font-size:126px;font-weight:900;letter-spacing:-4px}
+#closing .rule{width:650px;height:6px;background:#f6dc80;margin:30px 0 48px}
+#closing .last{font-size:52px}
+
+</style>
+<div id="closing" data-composition-id="closing" data-width="1920" data-height="1080">
+
+<div class="sheet" data-layout-allow-occlusion>
+  <img src="assets/report.png" alt="Downloaded investigation report" data-layout-allow-overflow>
+  <div class="line"></div>
+</div>
+<div class="endplate">
+  <div class="name">CASE TRACE</div>
+  <div class="rule"></div>
+  <div class="last">Every link leads back to the evidence.</div>
+</div>
+</div>
+<script>
+(()=>{
+  const tl=gsap.timeline({paused:true})
+  
+tl.fromTo("#closing img",{y:-30},{y:-1695,duration:3.5,ease:"power2.inOut"},.65)
+tl.fromTo("#closing .line",{scaleX:0},{scaleX:1,duration:.7},3.98)
+tl.fromTo("#closing .endplate",{y:920},{y:0,duration:.63,ease:"power3.inOut"},5.02)
+tl.fromTo("#closing .rule",{scaleX:0},{scaleX:1,duration:.5},5.52)
+tl.fromTo("#closing .last",{opacity:0,y:25},{opacity:1,y:0,duration:.55},5.78)
+
+  window.__timelines["closing"]=tl
+})()
+</script>
+</template>

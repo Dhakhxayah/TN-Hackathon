@@ -40,6 +40,14 @@ In **Indicators**, use **Correct** to revise an extracted value. The source text
 
 For manual intervention, use **Take over** after a message arrives. Write a fictional reply and click **Send**. The sender sees the reply immediately. Use **Resume automation → Confirm approved scope** to return to rule-based responses.
 
+## Messenger rehearsal alongside Telegram
+
+New cases include **Messenger (simulated)** when no Messenger account is configured. To keep the saved Telegram exchange, open **Engagement approval → Request scope change**, select **Messenger (simulated) · Demo Seller** alongside Telegram, submit and approve **Autonomous** mode.
+
+Open **Test Sender**, select **Messenger (simulated) · Demo Seller**, click **Sample delivery change** and send the message. In **Unified Inbox**, open **Demo Seller** to see the reply and inspect the sources. In **Intelligence Graph**, compare the two messages containing `demo@example.test`. The simulated conversation uses Ollama when configured and the local classifier otherwise. Its messages and exports carry a simulation label. Telegram supplies the live platform evidence for this rehearsal.
+
+When the Messenger Page is ready, start preview with the [Messenger configuration](../public/submission/connector-notes.md#telegram-and-messenger) and select the real Page and tester in a fresh scope. The simulated conversation stays available separately for review.
+
 ## Four backend checks
 
 1. In **Evidence Vault**, select **Verify integrity**. The server checks the saved case against the SHA-256 chain recorded at intake. Select **Simulate tampering** and verify again to see **Tamper detected**. Select **Reset tamper demo** and verify again. The test alters a copy only.
@@ -91,4 +99,8 @@ The chain is stored alongside the case and does not provide independent custody 
 
 ## Submission scope
 
-The [connector setup](../public/submission/connector-notes.md) lists the supported functions, account requirements and test procedure. Local checks covered both Playwright shops, model-generated replies, exact and weak matches, archived case comparisons, intervention and export. The five provider adapters were exercised with mocked responses. Local checks covered 24 extracted indicator types, a changed location claim, a repeated recruitment narrative, an advance fee request and all four report formats. E1 still requires recorded end-to-end exchanges on two authorized messaging platforms. The earlier recording and example exports use the internal channel. [Problem statement, pages 11–12](../agentcontext/Agentic%20AI-Powered%20Interactive%20Honeypots%20for%20Cybercrime%20Suspect%20Identification%20and%20Profiling.pdf)
+The [connector setup](../public/submission/connector-notes.md) lists the supported functions, account requirements and test procedure. Local checks covered both Playwright shops, model-generated replies, exact and weak matches, archived case comparisons, intervention and export. The five provider adapters were exercised with mocked responses. Local checks covered 24 extracted indicator types, a changed location claim, a repeated recruitment narrative, an advance fee request and all four report formats. Telegram completed a live exchange with a recorded Ollama reply and tester confirmation. E1 still requires a second authorized messaging platform. The earlier recording and example exports use the internal channel. [Problem statement, pages 11–12](../agentcontext/Agentic%20AI-Powered%20Interactive%20Honeypots%20for%20Cybercrime%20Suspect%20Identification%20and%20Profiling.pdf)
+
+For a Telegram-only walkthrough, start preview with the [private Telegram configuration](../public/submission/connector-notes.md#telegram-and-messenger). Open **Unified Inbox → Telegram** to review case LIVE-1804AFE9. The [Telegram screenshot](telegram-test.png) shows the question and reply at 10:16 pm IST on 25 December 2026. Provider message IDs 5 and 6 correspond to CASE TRACE sources LIVE-1804AFE9-3-MSG-1 and LIVE-1804AFE9-3-MSG-2. The investigator recorded receipt against both sources. The extracted email is pending review.
+
+To send a new message after the approval window expires, open **Engagement approval → Request scope change**, select the authorized Telegram conversation, submit the scope and approve **Autonomous** mode. Send a fresh fictional message from the configured tester’s private bot chat after approval.

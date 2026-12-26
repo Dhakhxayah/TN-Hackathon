@@ -8,17 +8,19 @@ import { model, generateQuestion } from './ollama.js'
 import { generateExport } from '../src/evidence.ts'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { blankCase, categories, initialLead, leadKey, testChannel, timestamp, uid } from '../src/model.ts'
+import { blankCase, categories, initialLead, isLocalChannel, leadKey, simulatedMessenger, testChannel, timestamp, uid } from '../src/model.ts'
 import { nextFocus } from '../src/profile.ts'
 import { extractIndicators, sensitive } from '../src/extraction.ts'
-import { reducer } from '../src/store.ts'
+import { reducer, suggestAssociations } from '../src/store.ts'
 
 const directory = process.env.CASE_TRACE_DEMO_DIR || join(homedir(), '.case-trace', 'live-demo')
 
 function availableLeads() {
   return [...['Demo Desk A', 'Demo Desk B'].map(counterpart => ({
     ...initialLead(), platform: testChannel, counterpart, account: 'Local Test Sender',
-  })), ...channels.map(({ platform, account, counterpart }) => ({
+  })), {
+    ...initialLead(), platform: simulatedMessenger, counterpart: 'Demo Seller', account: 'Local Test Sender',
+  }, ...channels.map(({ platform, account, counterpart }) => ({
     ...initialLead(), platform, account, counterpart,
   })), ...shopLeads().map(lead => ({ ...initialLead(), ...lead }))]
 }
@@ -37,7 +39,8 @@ function newCase() {
     ref: 'LIVE-' + uid().slice(0, 8).toUpperCase(),
     objective: 'Review fictional offers, public listings and voluntarily shared identifiers in approved test conversations.',
     background: 'A fictional investment offer appeared under two different account names.',
-    leads: availableLeads().filter(lead => !lead.website.startsWith('https:')),
+    leads: availableLeads().filter(lead => !lead.website.startsWith('https:') &&
+      (lead.platform !== simulatedMessenger || !channels.some(channel => channel.platform === 'Messenger'))),
   }
   const empty = {
     cases: [], threads: [], associations: [], events: [], exports: [],
@@ -273,8 +276,9 @@ export function createLiveDemo() {
         const updated = { ...thread, messages: [...thread.messages, ...messages], indicators: [...thread.indicators, ...indicators] }
         const event = { id: uid(), at: timestamp(), actor: session.role, caseId: caseFile.id, threadId: thread.id, kind: 'Evidence',
           label: 'Authorized history imported', detail: messages.length + ' earlier records', sources: messages.map(item => item.id) }
-        commit({ ...state, threads: state.threads.map(item => item === thread ? updated : item), events: [event, ...state.events],
-          fraudReviews: { ...state.fraudReviews, [thread.id]: 'Pending' } })
+        const imported = { ...state, threads: state.threads.map(item => item === thread ? updated : item), events: [event, ...state.events],
+          fraudReviews: { ...state.fraudReviews, [thread.id]: 'Pending' } }
+        commit(suggestAssociations(imported, updated, indicators))
         return respond(200, undefined, { count: messages.length })
       }
 
@@ -342,7 +346,7 @@ export function createLiveDemo() {
       const sessionCheck = () => sessions.get(request) === session
       const origin = 'http://127.0.0.1:' + request.socket.localPort + '/api/live/shop'
       if (action.type === 'receive') {
-        if (thread?.platform !== testChannel) return respond(403, 'Test Sender only accepts internal conversations.')
+        if (!thread || !isLocalChannel(thread.platform)) return respond(403, 'Test Sender only accepts local conversations.')
         if (thread.messages.some(message => message.requestId === action.requestId)) return respond(200)
         const accepted = engagement.receive(thread, { body: action.body, requestId: action.requestId })
         return accepted ? respond(200) : respond(409, 'Check approval, pause, pending drafts and case limits.')

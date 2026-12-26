@@ -1,0 +1,67 @@
+<template>
+<style>
+#system {position:absolute;inset:0;overflow:hidden;font-family:Inter,sans-serif}
+
+#system .pipeline,#system .model{position:absolute;inset:0 0 auto;height:910px;background:#f6f3e9;color:#17287c;padding:120px 160px;box-sizing:border-box}
+#system .header{font-weight:700;font-size:72px;letter-spacing:-2.5px}
+#system .flow{margin-top:115px;display:flex;align-items:center;justify-content:space-between}
+#system strong{display:block;font-weight:700;font-size:46px;margin-bottom:26px}
+#system span{display:block;font-size:33px;line-height:1.6;color:#414c6d}
+#system .server{background:#17287c;color:#fff;padding:58px 65px}
+#system .server span{color:#fff}
+#system .rail{flex:1;height:5px;background:#c6bda2;margin:0 24px;position:relative}
+#system .rail i{position:absolute;top:-8px;left:0;background:#c99a2e;width:21px;height:21px;border-radius:50%}
+#system .detail{font-size:33px;margin-top:94px;color:#414c6d}
+#system .model{color:white;background:#17287c}
+#system .explain{font-size:40px;margin-top:92px;color:#f6dc80}
+#system .context{font-size:50px;margin-top:25px}
+#system .rule{height:5px;margin:52px 0;background:#f6dc80;transform-origin:left}
+#system .answer{font-size:56px;font-weight:700}
+#system .model .detail{color:#e4e8f7;margin-top:55px}
+
+</style>
+<div id="system" data-composition-id="system" data-width="1920" data-height="1080">
+
+<div class="pipeline" data-layout-allow-overlap data-layout-allow-occlusion>
+  <div class="header">How a message reaches the investigator</div>
+  <div class="flow">
+    <div class="origin"><strong>Test Sender</strong><span>Fictional message</span></div>
+    <div class="rail"><i></i></div>
+    <div class="server"><strong>Node.js server</strong><span>Check permissions</span><span>Extract identifiers</span><span>Save the JSON case</span></div>
+    <div class="rail"><i></i></div>
+    <div class="target"><strong>Both views</strong><span>Live updates</span></div>
+  </div>
+  <div class="detail">Server-sent events deliver each saved update.</div>
+</div>
+<div class="model">
+  <div class="header">How the next question gets chosen</div>
+  <div class="explain">Offline Naive Bayes classifier</div>
+  <div class="context">Recent messages + extracted identifiers</div>
+  <div class="rule"></div>
+  <div class="answer">“Which network does that wallet reference use?”</div>
+  <div class="detail">An approved question from the recorded exchange</div>
+</div>
+</div>
+<script>
+(()=>{
+  const tl=gsap.timeline({paused:true})
+  
+tl.fromTo("#system .origin",{x:-85,opacity:0},{x:0,opacity:1,duration:.5,ease:"power3.out"},.45)
+tl.fromTo("#system .server",{y:40,opacity:0},{y:0,opacity:1,duration:.58},1.3)
+tl.fromTo("#system .server span",{opacity:.25},{opacity:1,duration:.4,stagger:1.2},3.3)
+tl.to("#system .rail:nth-child(2) i",{x:105,duration:1},1)
+tl.fromTo("#system .target",{opacity:0,x:50},{opacity:1,x:0,duration:.55},6.8)
+tl.fromTo("#system .detail",{opacity:0},{opacity:1,duration:.5},7)
+tl.to("#system .pipeline",{x:-1920,duration:.67,ease:"power3.inOut"},9.45)
+tl.fromTo("#system .model",{x:1920},{x:0,duration:.67,ease:"power3.inOut"},9.45)
+tl.to("#system .rail:nth-child(4) i",{x:215,duration:1.1,ease:"power2.inOut"},7.1)
+tl.fromTo("#system .explain",{opacity:0},{opacity:1,duration:.48},10.3)
+tl.fromTo("#system .context",{y:34,opacity:0},{y:0,opacity:1,duration:.5},12)
+tl.fromTo("#system .rule",{scaleX:0},{scaleX:1,duration:.65,ease:"power2.inOut"},14.05)
+tl.fromTo("#system .answer",{y:32,opacity:0},{y:0,opacity:1,duration:.5},14.6)
+tl.fromTo("#system .model .detail",{opacity:0},{opacity:1,duration:.5},15.8)
+
+  window.__timelines["system"]=tl
+})()
+</script>
+</template>

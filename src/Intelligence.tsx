@@ -129,8 +129,9 @@ export function Evidence({ threadId }: { threadId?: string }) {
       const { item, blob } = caseFile.liveDemo
         ? await liveExport(caseFile.id, 'JSON', true, threadId)
         : await generateExport(state, caseFile, 'JSON', true, threadId)
+      const { mode } = JSON.parse(await blob.text())
       download(blob, item.name)
-      const manifest = { mode: caseFile.liveDemo ? 'AUTHORIZED TEST ENVIRONMENT' : 'SIMULATED', case: caseFile.ref, file: item.name, sha256: item.hash, bytes: item.size, exportedAt: item.at }
+      const manifest = { mode, case: caseFile.ref, file: item.name, sha256: item.hash, bytes: item.size, exportedAt: item.at }
       download(new Blob([JSON.stringify(manifest, null, 2)], { type: 'application/json' }), item.name.replace('.json', '.manifest.json'))
       if (!caseFile.liveDemo) dispatch({ type: 'export', file: item, role })
       notify('Evidence package and manifest downloaded')

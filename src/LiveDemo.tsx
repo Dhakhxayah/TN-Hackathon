@@ -6,7 +6,7 @@ import { Audit } from './Support'
 import SourceDrawer from './SourceDrawer'
 import { SignIn, Administration, type Permissions } from './LiveAccess'
 import { liveRequest } from './liveApi'
-import { formatTime, leadKey, testChannel, uid } from './model'
+import { formatTime, isLocalChannel, leadKey, simulatedMessenger, uid } from './model'
 import type { AppState, Role, Thread } from './model'
 import type { Action } from './store'
 import { Badge, Modal, PageHead, Panel, Workspace } from './ui'
@@ -86,7 +86,7 @@ export default function LiveDemo({ sender }: { sender: boolean }) {
         }}>Sign out</button>
       </div>
     </header>
-    <div className="mode-bar"><strong>{sender ? 'Internal Test Channel' : 'Authorized test environment'}</strong>
+    <div className="mode-bar"><strong>{sender ? 'Local test conversations' : 'Authorized test environment'}</strong>
       <span>Fictional data only · {'cases' in snapshot && snapshot.ollamaModel ? snapshot.ollamaModel : 'Local classifier for Test Sender'}</span>
     </div>
     <main className="main-content">
@@ -166,14 +166,15 @@ function Investigator({ state, connected }: { state: AppState; connected: boolea
 }
 
 function TestSender({ state, connected }: { state: AppState; connected: boolean }) {
-  const choices = state.threads.filter(item => item.platform === testChannel && item.status !== 'Out of scope')
+  const choices = state.threads.filter(item => isLocalChannel(item.platform) && item.status !== 'Out of scope')
   const [threadId, setThreadId] = useState(choices[0]?.id)
   const [body, setBody] = useState('')
   const [requestId, setRequestId] = useState(uid)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const thread = choices.find(item => item.id === threadId)
-  if (!thread) return <PageHead title="Test Sender" description="No internal test conversation is included in this scope." />
+  if (!thread) return <PageHead title="Test Sender" description="No local test conversation is included in this scope." />
+  const simulated = thread.platform === simulatedMessenger
   const caseFile = state.cases[0]
   const expired = caseFile.approvedAt && Date.now() >= Date.parse(caseFile.approvedAt) + caseFile.maxHours * 3600000
   const blocked = !connected ? 'Waiting for the local server.'
@@ -203,13 +204,14 @@ function TestSender({ state, connected }: { state: AppState; connected: boolean 
         <form className="panel-body stack" onSubmit={send}>
           <label className="field">Test conversation
             <select disabled={busy} value={threadId} onChange={event => { setThreadId(event.target.value); changeBody('') }}>
-              {choices.map(item => <option key={item.id} value={item.id}>{item.counterpart}</option>)}
+              {choices.map(item => <option key={item.id} value={item.id}>{item.platform === simulatedMessenger ? item.platform + ' · ' : ''}{item.counterpart}</option>)}
             </select>
           </label>
           <label className="field">Fictional message
             <textarea required maxLength={1000} rows={5} disabled={busy} value={body} onChange={event => changeBody(event.target.value)} />
           </label>
           <div className="action-group">
+            {simulated && <button type="button" className="btn" disabled={busy} onClick={() => changeBody('The delivery policy changed. Contact demo@example.test.')}>Sample delivery change</button>}
             <button type="button" className="btn" disabled={busy} onClick={() => changeBody('The listing shows tradepro88@ybl and +91 90000 11111.')}>Sample contact</button>
             <button type="button" className="btn" disabled={busy} onClick={() => changeBody('The offer also lists T-DEMO-WALLET-502.')}>Sample wallet</button>
           </div>
@@ -218,7 +220,7 @@ function TestSender({ state, connected }: { state: AppState; connected: boolean 
           <button className="btn primary" disabled={busy || !!blocked || !body.trim()}><Send size={16} />Send message</button>
         </form>
       </Panel>
-      <Panel title={thread.counterpart}>
+      <Panel title={simulated ? simulatedMessenger + ' · ' + thread.counterpart : thread.counterpart}>
         <div className="messages" aria-live="polite">
           {!thread.messages.length && <p className="dim">Messages and replies will appear here.</p>}
           {thread.messages.map(message => <SenderMessage key={message.id} message={message} />)}

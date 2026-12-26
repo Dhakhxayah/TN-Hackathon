@@ -1,6 +1,6 @@
 # Authorized test integrations
 
-Use consenting testers, fictional content and approved accounts only. The **Live demo** server supports five messaging APIs and two local browser shops. The separate simulation workspace uses seeded cases. The messaging adapters were checked with mocked providers. Live provider exchanges still require account access and verification.
+Use consenting testers, fictional content and approved accounts only. The **Live demo** server supports five messaging APIs and two local browser shops. The separate simulation workspace uses seeded cases. All five messaging adapters passed mock checks. Telegram also completed a live exchange with tester confirmation. Messenger and the other providers still require live verification.
 
 ## Local setup
 
@@ -26,6 +26,14 @@ Each tester variable accepts comma-separated numeric IDs. A Telegram bot uses a 
 Open a configured conversation and use **Check authentication** to verify the account ID. This checks the account endpoint. Sending and receiving still depend on the provider's messaging permissions and webhook or polling configuration. The server records sanitized error codes without provider response bodies or credentials.
 
 ## Telegram and Messenger
+
+For the saved Telegram demonstration, start Ollama and use the private configuration created by `scripts/setup-telegram.py`. Node loads the bot and tester settings for this process.
+
+```sh
+CASE_TRACE_OLLAMA_MODEL=qwen2.5:0.5b node --env-file="$HOME/.case-trace/telegram.env" node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 4173 --strictPort
+```
+
+For a second exchange on Messenger, run `node scripts/setup-messenger.mjs` in a private terminal with the authorized Page ID, Page token and app secret. Follow its prompts to verify the webhook and receive the tester's signed setup message. Stop the setup listener before starting preview. Add `--env-file="$HOME/.case-trace/messenger.env"` immediately after the Telegram environment file argument above. Create a new case for the two accounts and approve the scope before sending the demonstration messages. The setup message only establishes the tester ID.
 
 Set the following variables in the server process environment before starting preview. Use a private shell or a secret manager. Keep tokens out of browser code, source control and screenshots.
 

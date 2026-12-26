@@ -4,7 +4,7 @@ import { visitShop } from './shops.js'
 import { reducer } from '../src/store.ts'
 import { nextFocus } from '../src/profile.ts'
 import { sensitive } from '../src/extraction.ts'
-import { testChannel, uid, timestamp } from '../src/model.ts'
+import { isLocalChannel, uid, timestamp } from '../src/model.ts'
 
 export function createEngagement({ current, commit, validSnapshot, broadcast, seal, scopeAvailable }) {
   const status = Object.fromEntries(['Telegram', 'Messenger', 'Instagram', 'WhatsApp', 'X'].map(platform =>
@@ -45,7 +45,7 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     if (!permitted(thread, sessionCheck) || pending.has(thread.id) || !body) return false
     if (thread.platform === 'E-commerce' && (thread.messages.length + 2 > current().cases[0].maxMessages ||
         !thread.messages.some(item => item.author === 'Counterpart' && item.page))) return false
-    const external = thread.platform !== testChannel
+    const external = !isLocalChannel(thread.platform)
     if (external && !validQuestion(body, thread)) return false
     const next = reducer(current(), { ...action, receipt: external ? { delivery: 'Sent' } : undefined })
     if (next === current()) return false
@@ -118,13 +118,13 @@ export function createEngagement({ current, commit, validSnapshot, broadcast, se
     if (event.metadata?.platformTime && Date.parse(event.metadata.platformTime) < Date.parse(current().cases[0].approvedAt)) return false
     if (typeof event.body !== 'string' || !event.body.trim()) return false
     if (pending.has(thread.id)) {
-      if (thread.platform === testChannel || thread.platform === 'E-commerce') return false
+      if (isLocalChannel(thread.platform) || thread.platform === 'E-commerce') return false
       const queue = pending.get(thread.id)
       if (queue.length >= current().cases[0].maxMessages - thread.messages.length - 1) return false
       if (!queue.some(item => item.requestId === event.requestId)) queue.push(event)
       return true
     }
-    const connected = thread.platform !== testChannel
+    const connected = !isLocalChannel(thread.platform)
     const defer = connected || Boolean(model && thread.mode === 'Autonomous')
     const next = reducer(current(), {
       type: 'receive', role: 'Investigator', threadId: thread.id, connected, defer,

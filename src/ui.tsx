@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef } from 'react'
 import type { Dispatch, ReactNode } from 'react'
 import { ArrowUpRight, Check, ChevronRight, CircleAlert, FileSearch, Fingerprint, Globe2, Instagram, Link2, MessageCircle, MessageSquare, Send, X } from 'lucide-react'
 import type { AppState, CaseFile, Platform, Role } from './model'
-import { formatTime, platforms, testChannel } from './model'
+import { formatTime, isLocalChannel, platforms, simulatedMessenger } from './model'
 import type { Action } from './store'
 
 export interface Services {
@@ -26,8 +26,8 @@ export function useWorkspace() {
 const platformIcons = { Telegram: Send, WhatsApp: MessageCircle, Instagram, Messenger: MessageSquare, X, 'E-commerce': Globe2 }
 
 export function PlatformIcon({ platform, small = false }: { platform: Platform; small?: boolean }) {
-  const Icon = platform === testChannel ? MessageSquare : platformIcons[platform]
-  const color = platform === testChannel ? 'sky' : platforms[platform].color
+  const Icon = isLocalChannel(platform) ? MessageSquare : platformIcons[platform]
+  const color = isLocalChannel(platform) ? (platform === simulatedMessenger ? 'blue' : 'sky') : platforms[platform].color
   return <span title={platform} className={`platform-icon ${color} ${small ? 'small' : ''}`}><Icon size={small ? 15 : 19} /></span>
 }
 

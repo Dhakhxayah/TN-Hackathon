@@ -1,0 +1,687 @@
+%PDF-1.3
+%ºß¬à
+3 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 4 0 R
+>>
+endobj
+4 0 obj
+<<
+/Length 6157
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F2 19 Tf
+21.8499999999999979 TL
+0 g
+51.0236220472441033 785.1970866141732586 Td
+(Investigation report) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 762.5199212598424765 Td
+(INTERNAL TEST CHANNEL - SYNTHETIC | Exported 2026-12-25T11:00:35.715Z) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 732.7561417322834814 Td
+(Case information) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 717.1655905511811397 Td
+(LIVE-956FE6D3 | Investment / trading fraud | Insp. Demo) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 701.5750393700786844 Td
+(Objective: Review fictional contact and payment identifiers in two test conversations.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 685.9844881889763428 Td
+(Engagement approval: Approved) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 670.3939370078740012 Td
+(A fictional investment offer appeared under two different account names.) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 640.6301574803148924 Td
+(Platforms and accounts involved) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 625.0396062992125508 Td
+(Internal Test Channel \(SYNTHETIC\) | Counterpart: Demo Desk A | Engaging account: Local Test Sender |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 609.4490551181102092 Td
+(Integration: Local server | Conversation: Active | Inbound only) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 593.8585039370078675 Td
+(Internal Test Channel \(SYNTHETIC\) | Counterpart: Demo Desk B | Engaging account: Local Test Sender |) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 578.2679527559055259 Td
+(Integration: Local server | Conversation: Active | Inbound only) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 548.5041732283464171 Td
+(Conversation summary and timeline) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 532.9136220472440755 Td
+(2026-12-25T10:59:39.835Z | Counterpart | Received [LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 517.3230708661417339 Td
+(2026-12-25T10:59:39.837Z | Local classifier | Delivered [LIVE-956FE6D3-1-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 501.7325196850393354 Td
+(2026-12-25T10:59:48.322Z | Counterpart | Received [LIVE-956FE6D3-1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 486.1419685039369369 Td
+(2026-12-25T10:59:48.322Z | Local classifier | Delivered [LIVE-956FE6D3-1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 470.5514173228345953 Td
+(2026-12-25T10:59:57.181Z | Counterpart | Received [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 454.9608661417322537 Td
+(2026-12-25T10:59:57.182Z | Local classifier | Delivered [LIVE-956FE6D3-2-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 439.3703149606298552 Td
+(2026-12-25T11:00:17.154Z | Investigator | Association approved | tradepro88@ybl · Both messages contain the) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 423.7797637795275136 Td
+(same payment ID. [LIVE-956FE6D3-2-MSG-1, LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 408.1892125984251152 Td
+(2026-12-25T11:00:04.136Z | Investigator | Indicator accepted | tradepro88@ybl) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 392.5986614173227736 Td
+(2026-12-25T10:59:57.182Z | Internal Test Channel | Synthetic message received | Demo Desk B) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 377.0081102362204319 Td
+(2026-12-25T10:59:48.323Z | Internal Test Channel | Synthetic message received | Demo Desk A) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 361.4175590551180335 Td
+(2026-12-25T10:59:46.403Z | Investigator | Conversation resumed | Demo Desk A) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 345.8270078740156919 Td
+(2026-12-25T10:59:44.249Z | Investigator | Conversation paused | Demo Desk A) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 330.2364566929132934 Td
+(2026-12-25T10:59:39.837Z | Internal Test Channel | Synthetic message received | Demo Desk A) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 314.6459055118109518 Td
+(2026-12-25T10:59:33.942Z | Investigator | Engagement scope approved | Review fictional contact and payment) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 299.0553543307086102 Td
+(identifiers in two test conversations.) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 283.4648031496062686 Td
+(2026-12-25T10:59:29.857Z | Investigator | Engagement approval requested | LIVE-956FE6D3) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 253.7010236220471597 Td
+(Extracted investigative identifiers) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 238.1104724409448181 Td
+(Phone: +91 90000 11111 | Observed identifier | Pending [LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 222.5199212598424765 Td
+(UPI ID: tradepro88@ybl | Observed identifier | Accepted [LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 206.9293700787401349 Td
+(Wallet: T-DEMO-WALLET-502 | Observed identifier | Pending [LIVE-956FE6D3-1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 191.3388188976376796 Td
+(Email: demo@example.test | Observed identifier | Pending [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 175.748267716535338 Td
+(UPI ID: tradepro88@ybl | Observed identifier | Pending [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 145.9844881889763428 Td
+(Correlated accounts and shared indicators) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 130.3939370078738875 Td
+(Demo Desk B / Demo Desk A | Shared upi id: tradepro88@ybl | Exact | Approved [LIVE-956FE6D3-2-MSG-1,) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 114.8033858267715459 Td
+(LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 85.0396062992125508 Td
+(Suggested fraud classifications) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 69.4490551181100955 Td
+(Demo Desk A | Investment / trading fraud | Payment reference disclosed | Pending | The proposed stage follows) Tj
+ET
+endstream
+endobj
+5 0 obj
+<</Type /Page
+/Parent 1 0 R
+/Resources 2 0 R
+/MediaBox [0 0 595.2799999999999727 841.8899999999999864]
+/Contents 6 0 R
+>>
+endobj
+6 0 obj
+<<
+/Length 3017
+>>
+stream
+0.5670000000000001 w
+0 G
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 785.1970866141732586 Td
+(from payment identifiers captured in source records. [LIVE-956FE6D3-1-MSG-1, LIVE-956FE6D3-1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 769.6065354330708033 Td
+(Demo Desk B | Investment / trading fraud | Payment reference disclosed | Pending | The proposed stage follows) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 754.0159842519684616 Td
+(from payment identifiers captured in source records. [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 738.42543307086612 Td
+(Demo Desk A | Payment references: Payment details appear in the original records. | Pending) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 722.8348818897637784 Td
+([LIVE-956FE6D3-1-MSG-1, LIVE-956FE6D3-1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 707.2443307086614368 Td
+(Demo Desk B | Payment references: Payment details appear in the original records. | Pending) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 691.6537795275589815 Td
+([LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 661.8899999999999864 Td
+(Supporting messages and evidence references) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 646.2994488188976447 Td
+(The listing shows tradepro88@ybl and +91 90000 11111. [LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 630.7088976377951894 Td
+(What name is displayed alongside that payment ID? [LIVE-956FE6D3-1-MSG-2]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 615.1183464566928478 Td
+(The offer also lists T-DEMO-WALLET-502. [LIVE-956FE6D3-1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 599.5277952755905062 Td
+(Which network does that wallet reference use? [LIVE-956FE6D3-1-MSG-4]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 583.9372440944881646 Td
+(The offer uses tradepro88@ybl. Contact demo@example.test. [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 568.346692913385823 Td
+(Which public listing includes those contact details? [LIVE-956FE6D3-2-MSG-2]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 538.5829133858267141 Td
+(Unverified information requiring further examination) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 522.9923622047243725 Td
+(Phone: +91 90000 11111 [LIVE-956FE6D3-1-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 507.4018110236219741 Td
+(Wallet: T-DEMO-WALLET-502 [LIVE-956FE6D3-1-MSG-3]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 491.8112598425196325 Td
+(Email: demo@example.test [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 476.2207086614172908 Td
+(UPI ID: tradepro88@ybl [LIVE-956FE6D3-2-MSG-1]) Tj
+ET
+BT
+/F2 12 Tf
+13.7999999999999989 TL
+0 g
+51.0236220472441033 446.4569291338582389 Td
+(Investigative follow-up and remarks) Tj
+ET
+BT
+/F1 10 Tf
+11.5 TL
+0 g
+51.0236220472441033 430.8663779527558404 Td
+(No records in scope.) Tj
+ET
+endstream
+endobj
+1 0 obj
+<</Type /Pages
+/Kids [3 0 R 5 0 R ]
+/Count 2
+>>
+endobj
+7 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+8 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+9 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+10 0 obj
+<<
+/Type /Font
+/BaseFont /Helvetica-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+11 0 obj
+<<
+/Type /Font
+/BaseFont /Courier
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+12 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+13 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-Oblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+14 0 obj
+<<
+/Type /Font
+/BaseFont /Courier-BoldOblique
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+15 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Roman
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+16 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Bold
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+17 0 obj
+<<
+/Type /Font
+/BaseFont /Times-Italic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+18 0 obj
+<<
+/Type /Font
+/BaseFont /Times-BoldItalic
+/Subtype /Type1
+/Encoding /WinAnsiEncoding
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+19 0 obj
+<<
+/Type /Font
+/BaseFont /ZapfDingbats
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+20 0 obj
+<<
+/Type /Font
+/BaseFont /Symbol
+/Subtype /Type1
+/FirstChar 32
+/LastChar 255
+>>
+endobj
+2 0 obj
+<<
+/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]
+/Font <<
+/F1 7 0 R
+/F2 8 0 R
+/F3 9 0 R
+/F4 10 0 R
+/F5 11 0 R
+/F6 12 0 R
+/F7 13 0 R
+/F8 14 0 R
+/F9 15 0 R
+/F10 16 0 R
+/F11 17 0 R
+/F12 18 0 R
+/F13 19 0 R
+/F14 20 0 R
+>>
+/XObject <<
+>>
+>>
+endobj
+21 0 obj
+<<
+/Producer (jsPDF 4.2.1)
+/Title (Investigation report - LIVE-956FE6D3)
+/CreationDate (D:20261225163035+05'30')
+>>
+endobj
+22 0 obj
+<<
+/Type /Catalog
+/Pages 1 0 R
+/OpenAction [3 0 R /FitH null]
+/PageLayout /OneColumn
+>>
+endobj
+xref
+0 23
+0000000000 65535 f 
+0000009567 00000 n 
+0000011392 00000 n 
+0000000015 00000 n 
+0000000152 00000 n 
+0000006361 00000 n 
+0000006498 00000 n 
+0000009630 00000 n 
+0000009755 00000 n 
+0000009885 00000 n 
+0000010018 00000 n 
+0000010156 00000 n 
+0000010280 00000 n 
+0000010409 00000 n 
+0000010541 00000 n 
+0000010677 00000 n 
+0000010805 00000 n 
+0000010932 00000 n 
+0000011061 00000 n 
+0000011194 00000 n 
+0000011296 00000 n 
+0000011642 00000 n 
+0000011774 00000 n 
+trailer
+<<
+/Size 23
+/Root 22 0 R
+/Info 21 0 R
+/ID [ <0AA256D5EE0DA6A4184D827471C8A097> <0AA256D5EE0DA6A4184D827471C8A097> ]
+>>
+startxref
+11878
+%%EOF

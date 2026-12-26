@@ -8,7 +8,12 @@ export const platforms = {
 } as const
 
 export const testChannel = 'Internal Test Channel'
-export type Platform = keyof typeof platforms | typeof testChannel
+export const simulatedMessenger = 'Messenger (simulated)'
+export type Platform = keyof typeof platforms | typeof testChannel | typeof simulatedMessenger
+
+export function isLocalChannel(platform: Platform): platform is typeof testChannel | typeof simulatedMessenger {
+  return platform === testChannel || platform === simulatedMessenger
+}
 export type Verification = 'Pending' | 'Accepted' | 'Rejected'
 export type Mode = 'Suggest' | 'Supervised' | 'Autonomous'
 export type Status = 'Awaiting approval' | 'Active' | 'Paused' | 'Manual' | 'Completed' | 'Failed' | 'Out of scope'

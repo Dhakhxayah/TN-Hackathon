@@ -43,6 +43,11 @@ export function connectionFor(thread) {
 }
 
 async function api(url, token, body, signal) {
+  if (token && metaSecret && url.startsWith(graph + '/')) {
+    const proof = createHmac('sha256', metaSecret).update(token).digest('hex')
+    if (body) body = { ...body, appsecret_proof: proof }
+    else url += (url.includes('?') ? '&' : '?') + 'appsecret_proof=' + proof
+  }
   const response = await fetch(url, {
     method: body ? 'POST' : 'GET',
     headers: { 'Content-Type': 'application/json', ...(token && { Authorization: 'Bearer ' + token }) },
@@ -51,10 +56,22 @@ async function api(url, token, body, signal) {
   const data = await response.json().catch(() => null)
   if (!response.ok || !data || data.error || data.ok === false || data.errors?.length) {
     const code = data?.error?.code ?? data?.error_code
-    const reason = code === 190 || response.status === 401 ? 'Authentication failed' :
+    const subcode = data?.error?.error_subcode
+    const reason = code === 100 && /appsecret_proof|app secret proof/i.test(data?.error?.message) ? 'App Secret proof rejected' :
+      code === 100 && /access token/i.test(data?.error?.message) ? 'Access token rejected' :
+      code === 100 && subcode === 33 ? 'Page object unavailable or missing permissions' :
+      code === 100 && /permission|pages_show_list|pages_messaging/i.test(data?.error?.message) ? 'Permission denied' :
+      code === 100 && /unsupported version|version.*deprecated/i.test(data?.error?.message) ? 'Unsupported Graph API version' :
+      code === 100 ? 'Invalid request parameter' :
+      code === 190 || response.status === 401 ? 'Authentication failed' :
       response.status === 403 || code === 10 || code === 200 ? 'Permission denied' :
       response.status === 429 ? 'Rate limited' : response.status === 409 ? 'Conflicting poller or webhook' : 'API request failed'
-    const error = new Error(reason + ' · HTTP ' + response.status + (Number.isInteger(code) ? ' · code ' + code : ''))
+    const permissions = ['pages_messaging', 'pages_manage_metadata', 'pages_show_list', 'pages_read_engagement']
+      .filter(name => data?.error?.message?.includes(name))
+    const error = new Error(reason + ' · HTTP ' + response.status +
+      (Number.isInteger(code) ? ' · code ' + code : '') +
+      (Number.isInteger(subcode) ? ' · subcode ' + subcode : '') +
+      (permissions.length ? ' · Meta mentioned ' + permissions.join(', ') : ''))
     error.provider = true
     throw error
   }
@@ -63,6 +80,23 @@ async function api(url, token, body, signal) {
 
 export function providerError(platform, error) {
   return platform + ' · ' + (error.provider ? error.message : 'Check connectivity, permissions or response format')
+}
+
+export async function inspectPageToken(appId, token, account) {
+  const url = graph + '/debug_token?input_token=' + encodeURIComponent(token)
+  const result = await api(url, appId + '|' + metaSecret)
+  const info = result.data
+  if (!info?.is_valid) return 'Meta reports an invalid or expired token.'
+  if (info.app_id !== appId) return 'The token belongs to a different Meta app.'
+  if (info.type !== 'PAGE') return 'Select a Page access token, not a personal or app token.'
+  if (info.profile_id && info.profile_id !== account) return 'The token belongs to a different Facebook Page.'
+  const required = ['pages_messaging', 'pages_manage_metadata']
+  const missing = required.filter(name => !info.scopes?.includes(name))
+  if (missing.length) return 'Missing permissions: ' + missing.join(', ')
+  const restricted = info.granular_scopes?.some(scope => required.includes(scope.scope) &&
+    scope.target_ids?.length && !scope.target_ids.includes(account))
+  if (restricted) return 'The selected Page is outside the permissions granted to this app.'
+  return 'Valid Page token with messaging and webhook permissions. Check the permissions Meta listed for the Page identity request.'
 }
 
 export async function checkAccount(channel) {
@@ -74,7 +108,8 @@ export async function checkAccount(channel) {
     id = (await api(x + '/users/me', token)).data?.id
   } else {
     const base = platform === 'Instagram' ? instagram : graph
-    id = (await api(base + '/' + account + '?fields=id', token)).id
+    const target = platform === 'Messenger' ? 'me' : account
+    id = (await api(base + '/' + target + '?fields=id', token)).id
   }
   if (String(id) !== account) {
     const error = new Error('Authenticated account does not match the configured ID')
@@ -207,7 +242,7 @@ export function validSignature(bytes, signature, secret) {
   return timingSafeEqual(createHmac('sha256', secret).update(bytes).digest(), Buffer.from(signature.slice(7), 'hex'))
 }
 
-function metaServer(receive, status) {
+export function metaServer(receivePayload, status) {
   const server = createServer(async (request, response) => {
     const url = new URL(request.url, 'http://localhost')
     if (url.pathname !== '/webhook') return response.writeHead(404).end()
@@ -228,7 +263,7 @@ function metaServer(receive, status) {
       }
       const bytes = Buffer.concat(chunks)
       if (!validSignature(bytes, request.headers['x-hub-signature-256'], metaSecret)) return response.writeHead(403).end()
-      for (const event of parseMeta(JSON.parse(bytes))) receive(event)
+      receivePayload(JSON.parse(bytes))
       response.end('OK')
     } catch {
       response.writeHead(400).end()
@@ -245,7 +280,9 @@ function metaServer(receive, status) {
 export function startConnectors(receive, status, approved) {
   const controllers = []
   const webhook = channels.some(item => ['Messenger', 'Instagram', 'WhatsApp'].includes(item.platform))
-    ? metaServer(receive, status) : null
+    ? metaServer(payload => {
+      for (const event of parseMeta(payload)) receive(event)
+    }, status) : null
   const pollers = channels.filter(item => item.platform === 'X' || item.platform === 'Telegram')
   const botAccounts = new Set()
   for (const channel of pollers) {
